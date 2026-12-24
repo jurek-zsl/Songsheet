@@ -197,7 +197,13 @@ A word and a number, also between the sound and the colon:
 | `res` | 0 to 100 | Makes `cut` whistle. 10 is usual. |
 | `lowcut` | 10 to 10000 | Takes away the deep part below this many hertz |
 | `chorus` | 0 to 100 | Thick and watery |
-| `duck` | 0 to 100 | Makes room for every kick |
+| `duck` | 0 to 100 | Makes room for every kick. `duck 60 by snare` makes room for another line. |
+| `deep` | -24 to 24 | The low part, louder or softer, in decibels: under 200 hertz |
+| `mid` | -24 to 24 | The same for the middle, around 1000 hertz |
+| `bright` | -24 to 24 | The same for the high part, above 4000 hertz |
+| `squeeze` | 0 to 100 | A compressor: loud and quiet places come closer together |
+| `phaser` | 0 to 100 | Slowly turning, like wind |
+| `flanger` | 0 to 100 | Slowly sweeping, like a jet |
 | `wobble` | a length | Opens and closes `cut` in time: `1/8` |
 | `gate` | a length | Chops the sound in time: `1/16` |
 | `attack` | 0 to 5000 | How slowly a note starts, in thousandths of a second |
@@ -215,6 +221,40 @@ supersaw reverb 40 cut 300>9000 duck 60: Am | F | C | G
 bass drive 30 cut 900 wobble 1/4>1/16: A1 | F1 | C2 | G1
 ```
 
+For a change that is not one straight line, name more values, and with `@` the bar each one is reached in, counted from 0: `cut 300>6000@8>800@12>12000`. The last one without a place is reached at the end of the part.
+
+### Making room
+
+`duck` turns a line down at every kick. With `by` and a name it does that for another line: at each stroke of a drum, or for as long as any other sound is heard, such as a voice.
+
+```
+pad duck 70: Am | F | C | G
+guitar duck 50 by snare: Am | F | C | G
+strings duck 60 by lead: Am9 | Fmaj9 | Cmaj9 | G6
+kick: x...x...x...x...
+snare: ....x.......x...
+lead: . . . . | E5 - D5 - | . . . . | D5 - B4 -
+```
+
+### Buses
+
+A bus is a group of lines that are mixed first and then treated as one. Write a `bus` line with a name and effects, and send lines to it with `to`:
+
+```
+bus drumkit: squeeze 60 drive 15 bright 3
+bus band: reverb 25 duck 50
+
+kick to drumkit: x...x...x...x...
+snare to drumkit: ....x.......x...
+hat to drumkit: x.x.x.x.x.x.x.x.
+strings to band: Am | F | C | G
+piano to band: Am | F | C | G
+```
+
+- A bus takes all effects of the table above except those of the notes: `attack`, `release`, `transpose`, `human` and `slices`.
+- A `bus` line above the parts is for the whole song. The same name under a part changes it for that part; what it does not name stays.
+- A bus goes to the master, not into another bus.
+
 ## Master
 
 `master:` changes everything together. Above the parts it is for the whole song. Under a part it is for that part, and what it does not name stays as it is above.
@@ -227,7 +267,7 @@ piano reverb 40 delay 30: Am9 | Fmaj9
 | Word | Numbers | Does |
 | --- | --- | --- |
 | `loud` | 0 to 100 | Pushes everything to the front |
-| `volume`, `drive`, `crush`, `cut`, `res`, `lowcut`, `width` | as above | For the whole song |
+| `volume`, `drive`, `crush`, `cut`, `res`, `lowcut`, `width`, `deep`, `mid`, `bright`, `squeeze`, `phaser`, `flanger` | as above | For the whole song |
 | `tape` | 0 to 100 | Wavers like a cassette |
 | `space` | 0 to 100 | How big the reverb room is. 40 if you do not write it. |
 | `repeats` | 0 to 95 | How many echoes `delay` makes. 45 if you do not write it. |
@@ -279,6 +319,23 @@ soft-buzz: Cm9
 | `vibrato` | 0 to 100 | A trembling pitch |
 | `octave` | -3 to 3 | Moves it by octaves |
 | `bend` | -48 to 48 | Starts this many half steps off, and slides quickly to the note |
+| `fade`, `sustain` | 5 to 20000, 0 to 100 | The note falls in this many thousandths of a second to this loudness, and stays there |
+| `lowpass` `highpass` `bandpass` `notch` | | What `cut` does: keeps what is below it (usual), above it, around it, or all but that |
+| `partials` | up to 32 numbers | A wave of your own: how loud each partial is, from 0 to 100: `partials 100,0,50,0,25` |
+| `morph` | 10 to 60000 | With `partials 100>20,80>0,0,100` the wave goes from one list to the next in this many thousandths of a second |
+| `fm-fall` | 5 to 20000 | How quickly `fm` fades, for bells and struck sounds |
+| `sway` | 0.05 to 40 | A slow movement, so many times a second |
+| `sway-cut`, `sway-loud`, `sway-pitch` | 0 to 100, 0 to 100, 0 to 1200 | What `sway` moves, and how much; pitch in hundredths of a half step |
+
+```
+sound tines: sine fm 45 ratio 7 fm-fall 250 fade 1800 sustain 0
+sound breathing: partials 100,60,30>100,10,80,0,40 x3 detune 12 spread 70 morph 3000 cut 2500 sway 0.3 sway-cut 50 attack 400 release 1500
+sound siren: saw bandpass cut 900 res 40 sustain 100 sway 5 sway-pitch 80
+
+tines: E5 G5 B5 G5 | D5 G5 A5 G5
+breathing: Em9 | Gmaj9
+siren volume 30: B4 - - - | A4 - - -
+```
 
 A sound can start from one of your own that stands above it, or from `sub`, `reese`, `acid`, `clav`, `supersaw`, `stab`, `hoover`, `synthstrings` or `brass`. The other sounds that come with Noctave are not made this way: naming one gives a plain saw.
 

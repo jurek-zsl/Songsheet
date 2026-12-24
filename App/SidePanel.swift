@@ -53,6 +53,14 @@ struct MixerView: View {
                         if open.contains(.track(track.id)) { Effects(model: model, holder: .track(track.id), set: track.knobs, specs: all.knobs) }
                     }
                 }
+                ForEach(model.section?.buses ?? [], id: \.name) { bus in
+                    VStack(alignment: .leading, spacing: 6) {
+                        opener(.bus(bus.name), "\(bus.name) bus")
+                        KnobRow(model: model, holder: .bus(bus.name), word: "volume", knob: bus.knobs["volume"], spec: all.knobs["volume"]!, label: nil)
+                        Meter(name: bus.name, playing: Conductor.shared.owner === model && Conductor.shared.bar?.section == model.part)
+                        if open.contains(.bus(bus.name)) { Effects(model: model, holder: .bus(bus.name), set: bus.knobs, specs: all.knobs.filter { all.bus.contains($0.key) }) }
+                    }
+                }
                 Divider()
                 master("Master", .master, model.report.master, all.master)
                 if let section = model.section, !section.name.isEmpty, !section.master.isEmpty { master("Master in \(section.name)", .part, section.master, all.master) }
@@ -149,11 +157,11 @@ struct Effects: View {
         }
         .padding(.leading, 15).padding(.vertical, 2)
     }
-    private var isTrack: Bool { if case .track = holder { true } else { false } }
+    private var isTrack: Bool { switch holder { case .track, .bus: true; default: false } }
     /// Something that can be heard, to start from.
     private static func first(_ word: String, _ spec: Catalog.Spec) -> String {
         if spec.isRate { return word == "gate" ? "1/16" : word == "time" ? "3/16" : "1/8" }
-        return ["cut": "2000", "lowcut": "200", "volume": "80", "width": "150", "pan": "-30", "attack": "20", "release": "300", "transpose": "12", "slices": "8", "res": "40", "space": "60", "repeats": "60", "loud": "40"][word] ?? "30"
+        return ["cut": "2000", "lowcut": "200", "volume": "80", "width": "150", "pan": "-30", "attack": "20", "release": "300", "transpose": "12", "slices": "8", "res": "40", "space": "60", "repeats": "60", "loud": "40", "deep": "4", "mid": "-4", "bright": "4", "vibrato": "40", "dynamics": "80", "late": "15"][word] ?? "30"
     }
 }
 

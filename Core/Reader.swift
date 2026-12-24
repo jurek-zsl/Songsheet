@@ -42,6 +42,12 @@ public struct Report: Codable, Sendable, Equatable {
         public let start: Int
         public let tracks: [Int]
         public let master: [String: Knob]
+        public let buses: [Bus]
+    }
+    /// Lines that are mixed together first.
+    public struct Bus: Codable, Sendable, Equatable {
+        public let name: String
+        public let knobs: [String: Knob]
     }
     public let tempo: Double
     public let swing: Double
@@ -121,7 +127,8 @@ public struct Catalog: Sendable {
     public let words: [String: String]
     public let knobs: [String: Spec]
     public let master: [String: Spec]
-    public let make: [String: [Double]]
+    /// The numbers that a bus takes.
+    public let bus: Set<String>
     public let waves: [String]
     public let chords: [String]
     public let rates: [String]
@@ -147,7 +154,7 @@ public struct Catalog: Sendable {
         words = all["words"] as? [String: String] ?? [:]
         knobs = specs("knobs")
         master = specs("master")
-        make = all["make"] as? [String: [Double]] ?? [:]
+        bus = Set(all["bus"] as? [String] ?? [])
         waves = all["waves"] as? [String] ?? []
         chords = all["chords"] as? [String] ?? []
         rates = all["rates"] as? [String] ?? []
@@ -159,10 +166,11 @@ public final class Reader: @unchecked Sendable {
     public static let shared = Reader()
 
     public enum Holder: Sendable, Hashable {
-        case track(Int), master, part
+        case track(Int), bus(String), master, part
         var key: Any {
             switch self {
             case .track(let id): id
+            case .bus(let name): "bus:" + name
             case .master: "master"
             case .part: "part"
             }

@@ -257,7 +257,13 @@ function Score() {
     res: [0, 100, 10, 1, 'Makes cut whistle'],
     lowcut: [10, 10000, 10, 1, 'Takes away the deep part below this many hertz'],
     chorus: [0, 100, 0, 1, 'Thick and watery'],
-    duck: [0, 100, 0, 1, 'Makes room for every kick'],
+    duck: [0, 100, 0, 1, 'Makes room for every kick, or for another line: duck 60 by snare'],
+    deep: [-24, 24, 0, 1, 'The low part of the sound, in decibels'],
+    mid: [-24, 24, 0, 1, 'The middle of the sound, in decibels'],
+    bright: [-24, 24, 0, 1, 'The high part of the sound, in decibels'],
+    squeeze: [0, 100, 0, 1, 'Loud and quiet places closer together'],
+    phaser: [0, 100, 0, 1, 'Slowly turning, like wind'],
+    flanger: [0, 100, 0, 1, 'Slowly sweeping, like a jet'],
     wobble: ['rate', 'Opens and closes cut in time: 1/8'],
     gate: ['rate', 'Chops the sound in time: 1/16'],
     attack: [0, 5000, -1, 0, 'How slowly a note starts, in thousandths of a second'],
@@ -280,6 +286,12 @@ function Score() {
     lowcut: [10, 10000, 10, 1, 'Thins the whole song'],
     width: [0, 200, 100, 1, 'How wide'],
     tape: [0, 100, 0, 1, 'Wavers like a cassette'],
+    deep: [-24, 24, 0, 1, 'The low part of the song, in decibels'],
+    mid: [-24, 24, 0, 1, 'The middle of the song, in decibels'],
+    bright: [-24, 24, 0, 1, 'The high part of the song, in decibels'],
+    squeeze: [0, 100, 0, 1, 'Loud and quiet places closer together'],
+    phaser: [0, 100, 0, 1, 'Slowly turning, like wind'],
+    flanger: [0, 100, 0, 1, 'Slowly sweeping, like a jet'],
     space: [0, 100, 40, 0, 'How big the reverb room is'],
     repeats: [0, 95, 45, 0, 'How many echoes delay makes'],
     time: ['rate', 'How far apart the echoes are: 3/16'],
@@ -302,7 +314,24 @@ function Score() {
     vibrato: [0, 100],
     octave: [-3, 3],
     bend: [-48, 48],
+    fade: [5, 20000],
+    sustain: [0, 100],
+    'fm-fall': [5, 20000],
+    sway: [0.05, 40],
+    'sway-cut': [0, 100],
+    'sway-loud': [0, 100],
+    'sway-pitch': [0, 1200],
+    partials: ['list'],
+    morph: [10, 60000],
   };
+  // what a sound of your own could not have in 1.0. A sound of the song with such a name goes first.
+  var MADE_LATER = { fade: 1, sustain: 1, 'fm-fall': 1, sway: 1, 'sway-cut': 1, 'sway-loud': 1, 'sway-pitch': 1, partials: 1, morph: 1 };
+  var FILTERS = { lowpass: 1, highpass: 1, bandpass: 1, notch: 1 };
+  // what a bus can do: everything that works on the finished sound
+  var BUS = {};
+  'volume pan width reverb delay drive crush cut res lowcut deep mid bright squeeze chorus phaser flanger duck wobble gate'.split(' ').forEach(function (k) {
+    BUS[k] = KNOBS[k];
+  });
   var WAVES = { saw: 1, square: 1, pulse: 1, tri: 1, sine: 1 };
   var CHORDS = {
     '': [0, 4, 7],
@@ -532,6 +561,18 @@ function Score() {
       places = [],
       placed = false;
     if (!parts.length || parts.length > 32) return null;
+    if (spec[0] === 'list') {
+      // how loud each partial is: 100,50,30 and other such lists after >
+      var frames = parts.map(function (p) {
+        return /^\d{1,3}(\.\d+)?(,\d{1,3}(\.\d+)?){0,31}$/.test(p) ? p.split(',').map(Number) : null;
+      });
+      return parts.length <= 8 &&
+        frames.every(function (f) {
+          return f && f.some(Boolean) && Math.max.apply(null, f) <= 100;
+        })
+        ? { frames: frames }
+        : null;
+    }
     if (parts.length >= 2 && spec[0] !== 'rate' && spec.length > 3 && !spec[3]) return null;
     parts = parts.map(function (p, i) {
       var m = /^(.+)@(\d{1,4}(?:\.\d+)?)$/.exec(p);
@@ -595,7 +636,21 @@ function Score() {
     }
     return even ? a * Math.pow(b / a, x) : a + (b - a) * x;
   }
+  function busAt(song, sect, name) {
+    // a bus of the song, with what the part changes in it
+    var o = { knobs: {}, by: '' };
+    [song.buses, sect && sect.buses].forEach(function (b) {
+      b = b && has(b, name) && b[name];
+      if (!b) return;
+      Object.keys(b.knobs).forEach(function (k) {
+        o.knobs[k] = b.knobs[k];
+      });
+      if (b.by) o.by = b.by;
+    });
+    return o;
+  }
   function wanted(name, spec) {
+    if (spec[0] === 'list') return 'Write ' + name + ' and how loud each partial is, from 0 to 100, such as ' + name + ' 100,50,30 or ' + name + ' 100>20,80,60';
     if (spec[0] === 'rate') return 'Write ' + name + ' and a length such as 1/8 or 1/16.';
     return 'Write ' + name + ' and a number from ' + spec[0] + ' to ' + spec[1] + '.';
   }
@@ -1450,8 +1505,12 @@ function Score() {
     // "sound growl2: saw x3 square detune 20 cut 200>2000 drive 40", or starting from a sound that is there
     function recipe(name, words, from) {
       var made = { waves: [], like: '' },
-        voices = 0;
-      settings(words, from, MAKE, made, function (w, a, b, only) {
+        voices = 0,
+        known = {};
+      Object.keys(MAKE).forEach(function (k) {
+        if (!has(MADE_LATER, k) || !mine(k)) known[k] = MAKE[k];
+      });
+      settings(words, from, known, made, function (w, a, b, only) {
         var m = /^x(\d{1,2})$/.exec(w);
         if (m && +m[1] >= 1 && +m[1] <= 9) {
           voices = +m[1];
@@ -1473,8 +1532,13 @@ function Score() {
           if (!only) made.like = w;
           return true;
         }
+        if (has(FILTERS, w)) {
+          if (!only) made.type = w;
+          return true;
+        }
         return false;
       });
+      if (made.partials && made.waves.indexOf('partials') < 0) made.waves = made.waves.concat('partials');
       if (voices) made.voices = voices;
       song.sounds[name] = made;
     }
@@ -1616,8 +1680,24 @@ function Score() {
       return 'There is no scale called "' + name + '". Try ' + list(SCALES) + ', or make one with  scale mine: 0 204 ...';
     }
     // "key D bayati" and "tuning just" among the words of a track
+    var others = []; // the lines and buses that a line names, looked up when everything is read
+    function other(w, words_of, words, after, a, b) {
+      var m = /^\s+([A-Za-z][\w-]*)/.exec(words.slice(after)),
+        from;
+      if (!m) {
+        bad(a, b, w === 'to' ? 'Write the bus that this line goes to, such as  to band.' : 'Write the line that it makes room for, such as  duck 60 by snare.');
+        return after;
+      }
+      from = b + m[0].length - m[1].length;
+      mark('word', a, b);
+      mark('section', from, from + m[1].length);
+      words_of[w] = m[1].toLowerCase();
+      others.push([w, words_of[w], from, from + m[1].length, section]);
+      return after + m[0].length;
+    }
     function takes(words_of) {
       return function (w, words, after, a, b) {
+        if (w === 'to' || (w === 'by' && words_of.knobs.duck)) return other(w, words_of, words, after, a, b);
         if (w !== 'key' && w !== 'tuning') return 0;
         var m = /^\s+(\S+)(?:\s+(\S+))?/.exec(words.slice(after)),
           h = words_of.ctx || hand(),
@@ -1844,6 +1924,20 @@ function Score() {
         );
         return;
       }
+      if ((m = /^\s*bus\s+([A-Za-z][\w-]*)\s*:?(?=\s|$)(.*)$/i.exec(line)) && !mine('bus') && !/:/.test(m[2])) {
+        name = m[1].toLowerCase();
+        mark('word', a, a + 3);
+        first = from + line.length - m[2].length;
+        mark('section', a + 3 + line.slice(a - from + 3).search(/\S/), first);
+        if (name === 'constructor' || name === '__proto__') return bad(a, b, 'Try another name for this bus.');
+        var bus = { knobs: {}, spot: { start: a, name: first, end: b, at: {} } };
+        (section || song).buses = (section || song).buses || {};
+        (section || song).buses[name] = bus;
+        settings(m[2], first, BUS, bus.knobs, null, bus.spot.at, function (w, words, after, x, y) {
+          return w === 'by' && bus.knobs.duck ? other(w, bus, words, after, x, y) : 0;
+        });
+        return;
+      }
       if ((m = /^\s*(sound|sample)\s+([A-Za-z][\w-]*)\s*:?\s*(.*)$/i.exec(line)) && !/^\s*:/.test(m[3])) {
         name = m[2].toLowerCase();
         var rest = from + line.length - m[3].length;
@@ -1937,6 +2031,20 @@ function Score() {
       bad(a, b, 'Start a line with a sound and a colon, such as  piano: C4 E4 G4');
     });
 
+    others.forEach(function (o) {
+      var there = false;
+      song.sections.concat([{ tracks: always }]).forEach(function (s) {
+        if (o[0] === 'to') there = there || !!((song.buses && has(song.buses, o[1])) || (o[4] ? s === o[4] || (o[4].like && o[4].like.part === s) : true) && s.buses && has(s.buses, o[1]));
+        else
+          there =
+            there ||
+            s.tracks.some(function (t) {
+              return (t.drum || t.sound) === o[1] || (t.sound === 'drums' && !t.drum && has(DRUMS, o[1]));
+            });
+      });
+      if (!there) bad(o[2], o[3], o[0] === 'to' ? 'There is no bus called "' + o[1] + '". Write a line such as  bus ' + o[1] + ': squeeze 40  above the parts.' : 'There is no line called "' + o[1] + '" to make room for.');
+    });
+
     // a part that is like another one has its lines too, but its own lines take the place of those with the same name
     song.sections.forEach(function (s) {
       if (!s.like) return;
@@ -1950,6 +2058,12 @@ function Score() {
         if (s[k] === undefined && s.like.part[k] !== undefined) s[k] = s.like.part[k];
       });
       if (!hands[part] && hands[s.like.part.hand]) hands[part] = hands[s.like.part.hand];
+      if (s.like.part.buses) {
+        s.buses = s.buses || {};
+        Object.keys(s.like.part.buses).forEach(function (k) {
+          if (!has(s.buses, k)) s.buses[k] = s.like.part.buses[k];
+        });
+      }
       Object.keys(s.like.part.master).forEach(function (k) {
         if (!has(s.master, k)) s.master[k] = s.like.part.master[k];
       });
@@ -2534,6 +2648,9 @@ function Score() {
     WORDS: WORDS,
     KNOBS: KNOBS,
     MASTER: MASTER,
+    BUS: BUS,
+    FILTERS: FILTERS,
+    busAt: busAt,
     MAKE: MAKE,
     CHORDS: CHORDS,
     WAVES: WAVES,

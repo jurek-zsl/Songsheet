@@ -532,7 +532,10 @@ function Engine() {
       vib = (r.vibrato || 0) * 0.0004,
       blocks = Math.ceil(n / 32) + 1,
       pitch = new Float32Array(blocks),
-      hold = len * RATE;
+      hold = len * RATE,
+      sway = r.sway ? [r['sway-cut'] || 0, r['sway-loud'] || 0, r['sway-pitch'] || 0] : [0, 0, 0],
+      extra = r.partials || r['fm-fall'] ? { frames: r.partials && r.partials.frames, morph: (r.morph || 1000) / 1000, fall: r['fm-fall'] } : null;
+    if (r.sway && !sway[0] && !sway[1] && !sway[2]) sway[r.cut || r.fall ? 0 : 1] = 40;
     f *= Math.pow(2, r.octave || 0);
     if (voices < waves.length) voices = waves.length;
     for (i = 0; i < blocks; i++) {
@@ -540,6 +543,7 @@ function Engine() {
       pitch[i] =
         Math.exp(g * bent((i * 32) / hold) + bend * Math.exp(-t * 28)) *
         (1 + vib * Math.sin(TAU * 5.4 * t) * Math.min(1, t * 3));
+      if (sway[2]) pitch[i] *= Math.pow(2, (sway[2] / 1200) * Math.sin(TAU * r.sway * t));
     }
     for (v = 0; v < voices; v++) {
       var place = voices > 1 ? (v / (voices - 1)) * 2 - 1 : 0,
@@ -557,7 +561,8 @@ function Engine() {
         a * Math.min(1, 1 + side),
         pitch,
         ((r.fm || 0) / 100) * 6,
-        r.ratio || 2
+        r.ratio || 2,
+        extra
       );
     }
     if (r.sub) wave(L, R, 'sine', f / 2, 0, r.sub * 0.0045, r.sub * 0.0045, pitch, 0, 1);
@@ -570,7 +575,10 @@ function Engine() {
       high(L, f * r.thin);
       high(R, f * r.thin);
     }
-    if (r.cut || r.fall) {
+    if (sway[0] || (r.type && r.type !== 'lowpass')) {
+      hollow(L, r, sway[0]);
+      if (r.spread || r.noise) hollow(R, r, sway[0]);
+    } else if (r.cut || r.fall) {
       var cut = r.cut || 400;
       sweep(L, cut + (r.fall || 0), cut, (r.decay || 250) / 1000, r.res || 0);
       sweep(R, cut + (r.fall || 0), cut, (r.decay || 250) / 1000, r.res || 0);
@@ -579,13 +587,15 @@ function Engine() {
       heat(L, r.drive / 100);
       heat(R, r.drive / 100);
     }
-    var fall = r.fade ? Math.exp(-6.9 / ((r.fade / 1000) * RATE)) : 1,
+    var held = r.sustain === undefined ? null : r.sustain / 100,
+      fall = r.fade || held !== null ? Math.exp(-6.9 / (((r.fade || 300) / 1000) * RATE)) : 1,
       e = r.gain || 1,
       A = Math.max(1, attack * RATE),
       B = Math.max(1, release * RATE),
       x;
     for (i = 0; i < n; i++) {
-      x = e;
+      x = held === null ? e : held + (1 - held) * e;
+      if (sway[1]) x *= 1 - (sway[1] / 100) * (0.5 - 0.5 * Math.cos((TAU * r.sway * i) / RATE));
       if (i < A) x *= i / A;
       if (i > hold) {
         x *= Math.max(0, 1 - (i - hold) / B);
@@ -597,7 +607,58 @@ function Engine() {
     }
     return r.spread ? [L, R] : [L, L];
   }
-  function wave(L, R, kind, f, p, gl, gr, pitch, fm, ratio) {
+  function hollow(o, r, sway) {
+    // the filter of a sound of your own when it is not the usual one, or when it moves up and down
+    var g = 0,
+      a1 = 0,
+      a2 = 0,
+      s1 = 0,
+      s2 = 0,
+      e = 1,
+      cut = r.cut || (r.sway && !r.type ? 1200 : 400),
+      res = r.res || 0,
+      k = 2 - 1.93 * Math.pow(res / 100, 0.6),
+      down = 1 - res / 260,
+      fall = Math.exp((-3 * 16) / (Math.max(0.005, (r.decay || 250) / 1000) * RATE)),
+      v1,
+      v2,
+      v3,
+      i;
+    for (i = 0; i < o.length; i++) {
+      if (!(i & 15)) {
+        g = cut + (r.fall || 0) * e;
+        if (sway) g *= Math.pow(2, (sway / 100) * 2.5 * Math.sin((TAU * r.sway * i) / RATE));
+        g = Math.tan(Math.PI * clamp(g / RATE, 0.0007, 0.45));
+        e *= fall;
+        a1 = 1 / (1 + g * (g + k));
+        a2 = g * a1;
+      }
+      v3 = o[i] - s2;
+      v1 = a1 * s1 + a2 * v3;
+      v2 = s2 + g * v1;
+      s1 = 2 * v1 - s1;
+      s2 = 2 * v2 - s2;
+      o[i] = r.type === 'highpass' ? (o[i] - k * v1 - v2) * down : r.type === 'bandpass' ? v1 * Math.min(1, k) * 1.4 : r.type === 'notch' ? o[i] - k * v1 : v2 * down;
+    }
+  }
+  var shapes = {};
+  function shaped(partials, f) {
+    // one turn of a wave, from how loud its partials are; those that are too high to be heard are left out
+    var most = Math.max(1, Math.min(partials.length, Math.floor(19000 / f))),
+      key = most + ':' + partials.join(','),
+      o = shapes[key],
+      top = 0,
+      i,
+      j;
+    if (o) return o;
+    o = new Float32Array(2049);
+    for (j = 0; j < most; j++) if (partials[j]) for (i = 0; i < 2048; i++) o[i] += partials[j] * Math.sin((TAU * i * (j + 1)) / 2048);
+    for (i = 0; i < 2048; i++) top = Math.max(top, Math.abs(o[i]));
+    for (i = 0; i < 2048; i++) o[i] *= 0.9 / (top || 1);
+    o[2048] = o[0];
+    return (shapes[key] = o);
+  }
+  function wave(L, R, kind, f, p, gl, gr, pitch, fm, ratio, extra) {
     var n = L.length,
       i,
       s,
@@ -605,8 +666,26 @@ function Engine() {
       q,
       m = 0;
     if (f > RATE * 0.4) return;
+    var turns =
+        kind === 'partials' &&
+        extra.frames.map(function (x) {
+          return shaped(x, f);
+        }),
+      from = turns && turns[0],
+      to = from,
+      mix = 0,
+      less = extra && extra.fall ? Math.exp((-3 * 32) / ((extra.fall / 1000) * RATE)) : 0;
     for (i = 0; i < n; i++) {
-      if (!(i & 31)) dt = Math.min(0.45, (f * pitch[i >> 5]) / RATE);
+      if (!(i & 31)) {
+        dt = Math.min(0.45, (f * pitch[i >> 5]) / RATE);
+        if (less && fm) fm = Math.max(1e-6, fm * less);
+        if (turns && turns.length > 1) {
+          mix = Math.min(turns.length - 1 - 1e-6, (i / RATE / extra.morph) * (turns.length - 1));
+          from = turns[mix | 0];
+          to = turns[(mix | 0) + 1];
+          mix -= mix | 0;
+        }
+      }
       q = p;
       if (fm) {
         m += dt * ratio;
@@ -616,6 +695,12 @@ function Engine() {
       }
       if (kind === 'saw') s = 2 * q - 1 - (fm ? 0 : smooth(q, dt));
       else if (kind === 'sine') s = Math.sin(TAU * q);
+      else if (turns) {
+        s = q * 2048;
+        w = s | 0;
+        s -= w;
+        s = (from[w] + (from[w + 1] - from[w]) * s) * (1 - mix) + (mix ? (to[w] + (to[w + 1] - to[w]) * s) * mix : 0);
+      }
       else if (kind === 'tri') s = q < 0.5 ? 4 * q - 1 : 3 - 4 * q;
       else {
         var w = q + (kind === 'pulse' ? 0.22 : 0.5);
@@ -1620,6 +1705,12 @@ function Engine() {
       wet: 0,
     };
   }
+  function Bus() {
+    // lines that are mixed first, and then treated as one
+    var t = Track();
+    t.L = t.R = new Float32Array(1);
+    return t;
+  }
   function put(t, v, at, gl, gr) {
     // adds a note to a track, also past the end of the bar
     var n = v[0].length,
@@ -1765,6 +1856,161 @@ function Engine() {
     }
     t.chP = p;
     if (t.chT > TAU * 100000) t.chT = 0;
+  }
+
+  function Tone() {
+    // three shelves of the sound: under 200 hertz, around 1000, and above 4000, in decibels
+    var s = [0, 1, 2].map(function () {
+        return [0, 0, 0, 0];
+      }),
+      hz = [200, 1000, 4000];
+    function set(band, db) {
+      var w = (TAU * hz[band]) / RATE,
+        A = Math.pow(10, db / 40),
+        c = Math.cos(w),
+        q = Math.sin(w) / (band === 1 ? 1.4 : Math.SQRT2),
+        r = 2 * Math.sqrt(A) * q,
+        o,
+        d;
+      if (band === 1) {
+        d = 1 + q / A;
+        return [(1 + q * A) / d, (-2 * c) / d, (1 - q * A) / d, (-2 * c) / d, (1 - q / A) / d];
+      }
+      o = band ? -1 : 1; // the high shelf is the low one in a mirror
+      d = A + 1 + o * (A - 1) * c + r;
+      return [
+        (A * (A + 1 - o * (A - 1) * c + r)) / d,
+        (o * 2 * A * (A - 1 - o * (A + 1) * c)) / d,
+        (A * (A + 1 - o * (A - 1) * c - r)) / d,
+        (o * -2 * (A - 1 + o * (A + 1) * c)) / d,
+        (A + 1 + o * (A - 1) * c - r) / d,
+      ];
+    }
+    return function (L, R, n, level) {
+      // level(band, i) gives the decibels at a place
+      [0, 1, 2].forEach(function (band) {
+        var m = s[band],
+          b,
+          i,
+          x,
+          y,
+          db,
+          was = null,
+          still = !m[0] && !m[1] && !m[2] && !m[3];
+        for (i = 0; i < n; i++) {
+          if (!(i & 63)) {
+            db = level(band, i);
+            if (db !== was) {
+              b = set(band, db);
+              was = db;
+            }
+            if (db) still = false;
+            if (still) {
+              i += 63;
+              continue;
+            }
+          }
+          x = L[i];
+          y = b[0] * x + m[0];
+          m[0] = b[1] * x - b[3] * y + m[1];
+          m[1] = b[2] * x - b[4] * y;
+          L[i] = y;
+          x = R[i];
+          y = b[0] * x + m[2];
+          m[2] = b[1] * x - b[3] * y + m[3];
+          m[3] = b[2] * x - b[4] * y;
+          R[i] = y;
+        }
+      });
+    };
+  }
+  function squeeze(t, L, R, n, amount) {
+    // a compressor: what is above the line comes closer to it, and everything is made louder again
+    var line = Math.pow(10, (-10 - amount * 0.22) / 20),
+      by = 1 / (1 + amount * 0.07) - 1,
+      up = Math.pow(line / 0.35, by * 0.7),
+      fast = 1 - Math.exp(-1 / (0.006 * RATE)),
+      slow = 1 - Math.exp(-1 / (0.13 * RATE)),
+      e = t.press || 0,
+      g = 1,
+      i,
+      x,
+      y;
+    for (i = 0; i < n; i++) {
+      x = Math.abs(L[i]);
+      y = Math.abs(R[i]);
+      if (y > x) x = y;
+      e += (x - e) * (x > e ? fast : slow);
+      if (!(i & 7)) g = (e > line ? Math.pow(e / line, by) : 1) * up;
+      L[i] *= g;
+      R[i] *= g;
+    }
+    t.press = e < 1e-12 ? 0 : e;
+  }
+  function phaser(t, L, R, n, amount) {
+    // six filters that only turn the phase, moving together, over the sound itself
+    if (!t.phase) t.phase = { s: [new Float64Array(6), new Float64Array(6)], back: [0, 0], at: 0 };
+    var p = t.phase,
+      wet = amount / 200,
+      again = amount * 0.006,
+      a = [0, 0],
+      i,
+      j,
+      k,
+      x,
+      y,
+      s,
+      w;
+    for (i = 0; i < n; i++) {
+      if (!(i & 15)) {
+        p.at += (16 * 0.32) / RATE;
+        if (p.at > 1) p.at -= 1;
+        for (k = 0; k < 2; k++) {
+          x = Math.tan((Math.PI * 300 * Math.pow(9, 0.5 + 0.5 * Math.sin(TAU * (p.at + k * 0.12)))) / RATE);
+          a[k] = (x - 1) / (x + 1);
+        }
+      }
+      for (k = 0; k < 2; k++) {
+        w = k ? R : L;
+        s = p.s[k];
+        x = w[i] + p.back[k] * again;
+        for (j = 0; j < 6; j++) {
+          y = a[k] * x + s[j];
+          s[j] = x - a[k] * y;
+          x = y;
+        }
+        p.back[k] = x;
+        w[i] = w[i] * (1 - wet) + x * wet;
+      }
+    }
+  }
+  function flanger(t, L, R, n, amount) {
+    if (!t.jet) t.jet = { a: new Float32Array(1024), b: new Float32Array(1024), p: 0, at: 0 };
+    var j = t.jet,
+      wet = amount / 200,
+      again = amount * 0.007,
+      i,
+      d,
+      k,
+      q,
+      side,
+      line,
+      x;
+    for (i = 0; i < n; i++) {
+      j.at += 0.21 / RATE;
+      if (j.at > 1) j.at -= 1;
+      for (side = 0; side < 2; side++) {
+        line = side ? j.b : j.a;
+        d = 14 + 130 * (1 - Math.cos(TAU * (j.at + side * 0.1)));
+        k = d | 0;
+        q = d - k;
+        x = line[(j.p - k + 1024) & 1023] * (1 - q) + line[(j.p - k + 1023) & 1023] * q;
+        line[j.p] = (side ? R[i] : L[i]) + x * again;
+        if (side) R[i] = R[i] * (1 - wet) + x * wet;
+        else L[i] = L[i] * (1 - wet) + x * wet;
+      }
+      j.p = (j.p + 1) & 1023;
+    }
   }
 
   function Reverb() {
@@ -1987,6 +2233,8 @@ function Engine() {
       master = Track(),
       sinceKick = 9,
       owed = 0,
+      since = {}, // when each line that others make room for was last heard
+      buses = {},
       tape = [new Float32Array(4096), new Float32Array(4096), 0, 0];
     var along, long; // a value on its way through the part, and how many bars the part has
     function knob(k, name, spec, x) {
@@ -2040,6 +2288,17 @@ function Engine() {
       }
       if (k.cut || k.wobble)
         filter(L, R, n, t.f1, cuts(k, n, x0, x1, whole, t, spec), 0, knob(k, 'res', spec.res, (x0 + x1) / 2), 0);
+      if (k.deep || k.mid || k.bright || t.tone) {
+        if (!t.tone) t.tone = Tone();
+        v = ['deep', 'mid', 'bright'];
+        t.tone(L, R, n, function (band, i) {
+          return knob(k, v[band], spec[v[band]], x0 + ((x1 - x0) * i) / n);
+        });
+      }
+      if (k.squeeze) {
+        a = knob(k, 'squeeze', spec.squeeze, (x0 + x1) / 2);
+        if (a > 0) squeeze(t, L, R, n, a);
+      }
       if (k.gate)
         for (i = 0; i < n; i++) {
           t.gate += whole / n / along(k.gate, x0 + ((x1 - x0) * i) / n, long);
@@ -2051,6 +2310,14 @@ function Engine() {
       if (k.chorus) {
         a = knob(k, 'chorus', spec.chorus, (x0 + x1) / 2);
         if (a > 0) chorus(t, L, R, n, a);
+      }
+      if (k.phaser) {
+        a = knob(k, 'phaser', spec.phaser, (x0 + x1) / 2);
+        if (a > 0) phaser(t, L, R, n, a);
+      }
+      if (k.flanger) {
+        a = knob(k, 'flanger', spec.flanger, (x0 + x1) / 2);
+        if (a > 0) flanger(t, L, R, n, a);
       }
       if (k.duck)
         for (i = 0; i < n; i++) {
@@ -2129,6 +2396,8 @@ function Engine() {
         t.knobs = k;
         t.wet = k.reverb ? -1 : WET[e.sound] === undefined ? 0.05 : WET[e.sound];
         t.name = src.drum || src.sound;
+        t.to = w.to || '';
+        t.by = w.by || '';
         if (e.sound === 'metal' && src.felt) {
           // what comes after the amplifier: which side, and how loud
           if (!t.amp) t.amp = Amplifier();
@@ -2180,12 +2449,75 @@ function Engine() {
         kicks[i] = x < 1 ? (1 - x) * (1 - x) * Math.min(1, sinceKick / 90 + 0.2) : 0;
         sinceKick++;
       }
+      // the same for what makes room for another line
+      var room_for = {};
+      function made_way(name) {
+        if (!name) return kicks;
+        if (room_for[name]) return room_for[name];
+        var o = (room_for[name] = new Float32Array(n)),
+          s = since[name] || (since[name] = { n: 1e9, e: 0 }),
+          hits,
+          i,
+          j = 0,
+          x;
+        if (score.DRUMS[name]) {
+          // each stroke, like the kick
+          hits = events
+            .filter(function (e) {
+              return e.drum === name;
+            })
+            .map(function (e) {
+              return Math.round(e.at * RATE);
+            })
+            .sort(function (a, b) {
+              return a - b;
+            });
+          for (i = 0; i < n; i++) {
+            if (j < hits.length && i >= hits[j]) {
+              s.n = 0;
+              j++;
+            }
+            x = s.n * back;
+            o[i] = x < 1 ? (1 - x) * (1 - x) * Math.min(1, s.n / 90 + 0.2) : 0;
+            s.n++;
+          }
+          return o;
+        }
+        // anything else: for as long as it sounds, and as much as it is loud
+        Object.keys(tracks).forEach(function (key) {
+          var t = tracks[key];
+          if (t.name !== name || !t.used) return;
+          for (i = 0; i < n && i < t.L.length; i++) {
+            x = Math.abs(t.L[i]) + Math.abs(t.R[i]);
+            if (x > o[i]) o[i] = x;
+          }
+        });
+        for (i = 0; i < n; i++) {
+          x = Math.min(1, o[i] * 5);
+          s.e += (x - s.e) * (x > s.e ? 0.004 : 0.00016);
+          o[i] = s.e;
+        }
+        return o;
+      }
+      // worked out before anything is treated, because that changes the sound of the lines
+      Object.keys(tracks).forEach(function (key) {
+        if (tracks[key].knobs.duck) made_way(tracks[key].by);
+      });
+      [song.buses, sect.buses].forEach(function (b) {
+        Object.keys(b || {}).forEach(function (name) {
+          made_way(score.busAt(song, sect, name).by);
+        });
+      });
 
       var L = new Float32Array(n),
         R = new Float32Array(n),
         S = new Float32Array(n),
         D = new Float32Array(n),
-        stems = only ? {} : null;
+        stems = only ? {} : null,
+        open = {};
+      function bus_of(name) {
+        return open[name] || (open[name] = { L: new Float32Array(n), R: new Float32Array(n) });
+      }
       Object.keys(tracks).forEach(function (key) {
         var t = tracks[key],
           a,
@@ -2203,11 +2535,14 @@ function Engine() {
         if (t.L.length < n) put(t, [new Float32Array(1), new Float32Array(1)], n, 0, 0);
         a = t.L.subarray(0, n);
         b = t.R.subarray(0, n);
-        treat(t, a, b, n, x0, x1, whole, score.KNOBS, kicks);
+        treat(t, a, b, n, x0, x1, whole, score.KNOBS, k.duck ? made_way(t.by) : kicks);
         rev = t.wet < 0 ? 0 : t.wet;
+        var into = t.to ? bus_of(t.to) : null,
+          l = into ? into.L : L,
+          r = into ? into.R : R;
         for (i = 0; i < n; i++) {
-          L[i] += a[i];
-          R[i] += b[i];
+          l[i] += a[i];
+          r[i] += b[i];
           x = a[i] < 0 ? -a[i] : a[i];
           if (x > p) p = x;
           if (t.wet < 0 && !(i & 63))
@@ -2223,6 +2558,38 @@ function Engine() {
         if (stems) stems[key] = [a.slice(), b.slice()];
         peaks[t.name] = Math.max(peaks[t.name] || 0, p);
         shift(t, n);
+      });
+      Object.keys(open).forEach(function (name) {
+        var o = open[name],
+          t = buses[name] || (buses[name] = Bus()),
+          set = score.busAt(song, sect, name),
+          k = (t.knobs = set.knobs),
+          p = 0,
+          rev = 0,
+          del = 0,
+          i,
+          v;
+        if (t.place !== where.place) {
+          t.place = where.place;
+          t.wob = 0;
+          t.gate = 0;
+        }
+        treat(t, o.L, o.R, n, x0, x1, whole, score.KNOBS, k.duck ? made_way(set.by) : kicks);
+        for (i = 0; i < n; i++) {
+          if (!(i & 63)) {
+            v = x0 + ((x1 - x0) * i) / n;
+            if (k.reverb) rev = Math.pow(knob(k, 'reverb', score.KNOBS.reverb, v) / 100, 1.3) * 1.3;
+            if (k.delay) del = Math.pow(knob(k, 'delay', score.KNOBS.delay, v) / 100, 1.2) * 0.9;
+          }
+          L[i] += o.L[i];
+          R[i] += o.R[i];
+          x = Math.abs(o.L[i]);
+          if (x > p) p = x;
+          x = (o.L[i] + o.R[i]) * 0.5;
+          S[i] += x * rev;
+          D[i] += x * del;
+        }
+        peaks[name] = Math.max(peaks[name] || 0, p);
       });
       var set = score.MASTER,
         time = (mk.time || [3 / 16])[0];

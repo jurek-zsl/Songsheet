@@ -8,7 +8,7 @@ logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
 names=() pids=()
 run() { name=$1; shift; "$@" > "$logs/$name" 2>&1 & names+=("$name") pids+=($!); }
-for test in same words tuning time play instruments banks sounds pages guide mcp; do run "$test" node "Tests/js/$test.js"; done
+for test in same words tuning time play instruments banks mix sounds pages guide mcp; do run "$test" node "Tests/js/$test.js"; done
 failed=0
 finish() {
   for i in "${!pids[@]}"; do

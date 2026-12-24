@@ -100,6 +100,14 @@ function Pages() {
             return k.id;
           }),
           master: values(p.master, score.MASTER),
+          buses: Object.keys(p.buses || {})
+            .concat(Object.keys(s.buses || {}))
+            .filter(function (n, i, all) {
+              return all.indexOf(n) === i;
+            })
+            .map(function (n) {
+              return { name: n, knobs: values(score.busAt(s, p, n).knobs, score.KNOBS) };
+            }),
         };
       }),
     });
@@ -120,6 +128,12 @@ function Pages() {
       k;
     if (id === 'master') return { spot: song.spot, knobs: song.master, specs: score.MASTER };
     if (id === 'part') return p && p.spot && { spot: p.spot, knobs: p.master, specs: score.MASTER };
+    if (/^bus:/.test(id)) {
+      // the line of the part that is shown, or the one for the whole song
+      id = id.slice(4);
+      k = p && p.buses && has(p.buses, id) ? p.buses[id] : song.buses && has(song.buses, id) ? song.buses[id] : null;
+      return k && { spot: k.spot, knobs: k.knobs, specs: score.BUS };
+    }
     k = track(+id);
     return k && { spot: k.spot, knobs: k.knobs, words: k.words, specs: score.KNOBS };
   }
@@ -143,6 +157,8 @@ function Pages() {
       return [at, at, (at && t[at - 1] !== '\n' ? '\n' : '') + 'master: ' + word + ' ' + value + '\n'];
     }
     at = h.spot.at && h.spot.at[word];
+    // what a line makes room for goes with the number
+    if (value === null && word === 'duck' && at && h.spot.at.by && h.spot.at.by[0] >= at[2]) at = [at[0], at[1], h.spot.at.by[2]];
     if (value === null) return at ? [t[at[0] - 1] === ' ' ? at[0] - 1 : at[0], at[2], ''] : null;
     if (at) return value === true ? null : [at[1], at[2], value];
     // a line without a name gets one first, so that words can stand there
@@ -307,6 +323,7 @@ function Pages() {
       words: score.WORDS,
       knobs: score.KNOBS,
       master: score.MASTER,
+      bus: Object.keys(score.BUS),
       make: score.MAKE,
       waves: Object.keys(score.WAVES),
       chords: Object.keys(score.CHORDS),
