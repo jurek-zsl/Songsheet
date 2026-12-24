@@ -8,7 +8,7 @@
 
 A small, native Mac app for composing in plain words, with a mixer, a beat grid,<br>more than 80 instruments, and Claude and Codex as co-writers.
 
-[![Release](https://img.shields.io/github/v/release/jurek-zsl/Songsheet?label=download&color=e8663c)](https://github.com/jurek-zsl/Songsheet/releases/latest)
+[![Release](https://img.shields.io/github/v/release/jurek-zsl/Songsheet?label=release&color=e8663c)](https://github.com/jurek-zsl/Songsheet/releases/latest)
 [![macOS 14 or newer](https://img.shields.io/badge/macOS-14%20or%20newer-3478f6)](#install)
 [![Apple Silicon and Intel](https://img.shields.io/badge/Apple%20Silicon-and%20Intel-555)](#install)
 [![MIT licence](https://img.shields.io/github/license/jurek-zsl/Songsheet?color=2ea44f)](LICENSE)
@@ -46,38 +46,37 @@ The language is called **Noctave**, from *note* and *octave*. [The guide](docs/N
 
 ## What it does
 
-|  |  |
-| --- | --- |
-| **Plays while you write** | A change is heard from the next bar on. Notes light up as they sound, and any part can loop. |
-| **Helps with mistakes** | Each problem is marked where it is, with what to write instead. The rest keeps playing. |
-| **More than 80 instruments** | Pianos, strings, brass, synths, drums from six kits, and instruments from many places. All made by the app, with nothing to download. |
-| **Your own sounds** | Record a voice, load sound files, SoundFonts and SFZ instruments, or describe a synth in words. |
-| **Mixing** | Buses, reverb, delay, filters that move, ducking, and a master with loudness. |
-| **Any metre, any tuning** | Changing metres, tempo that breathes, quarter tones, scales of your own, lines that run against each other. |
-| **In and out** | Reads MIDI. Saves m4a, wav, one file for each track, MIDI, and MusicXML for notation apps. |
-| **31 songs inside** | Small ones to start from, whole ones, and one for each of thirteen kinds of music. |
+<table>
+<tr><td width="190"><b>Plays while you write</b></td><td>A change is heard from the next bar on. Notes light up as they sound, and any part can loop.</td></tr>
+<tr><td width="190"><b>Helps with mistakes</b></td><td>Each problem is marked where it is, with what to write instead. The rest keeps playing.</td></tr>
+<tr><td width="190"><b>More than 80 instruments</b></td><td>Pianos, strings, brass, synths, drums from six kits, and instruments from many places. All made by the app, with nothing to download.</td></tr>
+<tr><td width="190"><b>Your own sounds</b></td><td>Record a voice, load sound files, SoundFonts and SFZ instruments, or describe a synth in words.</td></tr>
+<tr><td width="190"><b>Mixing</b></td><td>Buses, reverb, delay, filters that move, ducking, and a master with loudness.</td></tr>
+<tr><td width="190"><b>Any metre, any tuning</b></td><td>Changing metres, tempo that breathes, quarter tones, scales of your own, lines that run against each other.</td></tr>
+<tr><td width="190"><b>In and out</b></td><td>Reads MIDI. Saves m4a, wav, one file for each track, MIDI, and MusicXML for notation apps.</td></tr>
+<tr><td width="190"><b>31 songs inside</b></td><td>Small ones to start from, whole ones, and one for each of thirteen kinds of music.</td></tr>
+</table>
 
 ### Draw a beat
-
-<img src="docs/images/beat.webp" width="320" align="right" alt="The beat grid with kick, clap, hat and open hat">
 
 The grid and the text are the same thing. Click a step and the line changes; type in the line and the grid follows.
 
 ```
 kick trap: x.....x...x..... | x..x......x..x..
 clap trap: ........x....... | ........x......x
-hat trap:  x.x.x*3.x.x.x.x*6<
+hat trap: x.x.x*3.x.x.x.x*6< | x.x*4.x.x.x.x*3x*3x*8\
+open trap: ..............x. | ................
 ```
 
-The mixer works the same way: every slider is a word in the song. So the text is always the whole song, easy to read, compare and keep.
+<p align="center"><img src="docs/images/beat.webp" width="340" alt="The same beat as a grid: kick, clap, hat and open hat"></p>
 
-<br clear="right">
+The mixer works the same way: every slider is a word in the song. So the text is always the whole song, easy to read, compare and keep.
 
 ### Words and keys
 
 Lyrics follow the tune, word by word. Play notes on the screen or a MIDI keyboard, and Songsheet writes them down.
 
-<img src="docs/images/keyboard.webp" width="760" alt="A sung line with its lyrics, and the keyboard below it">
+<p align="center"><img src="docs/images/keyboard.webp" width="760" alt="A sung line with its lyrics, and the keyboard below it"></p>
 
 ## Install
 
