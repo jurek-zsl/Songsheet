@@ -875,6 +875,7 @@ function Score() {
         ctx = words.ctx || hand(),
         made = manner(words, t.knobs);
       if (made) t.how = made;
+      t.key = ctx.key; // for sheet music
       if (has(song.samples, name) ? BANK.test(song.samples[name]) : has(FRESH, name) && !mine(name)) t.felt = true; // how hard a note is played changes its colour
       t.source = [name, words, body, from, spot, shift];
       for (i = 0; i <= body.length; i++)
@@ -2455,6 +2456,7 @@ function Score() {
             if (t.sound === 'singer') o.vowel = vowel(e.word.text);
           }
           worded = true;
+          if (e.notes.length > 1) o.of = e.notes.length; // how many notes of a chord share its loudness
           if (t.felt) {
             // how hard it is played, which changes the colour too, and one of three takes, so that repeats are not all the same
             o.hard = (vel * v * (w.arp ? 1 : Math.sqrt(e.notes.length || 1))) / ((w.quiet || w.soft ? 0.5 : 1) * (w.loud ? 1.5 : 1));

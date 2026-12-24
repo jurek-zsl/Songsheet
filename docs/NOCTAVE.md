@@ -722,6 +722,19 @@ grand: C4+E4+G4(p) - G4(ff) -
 
 `?`, `{ }` and `human` use the same luck each time a song is saved, so a saved song is always the same. When a song goes round while playing, each round is different.
 
+## MIDI, sheet music and keyboards
+
+**A MIDI file into a song.** File > Import MIDI File makes a new song from it: tempo, bars, parts (from the markers in the file), a line for each instrument and drum, and words. Notes go to the simplest rhythm that is near enough, chords become `C4+E4+G4`, and voices that overlap get `&`. Quarter tones and other fine tuning stay, written in cents. Slides inside a note and the sounds of the other program do not come over.
+
+**A song into a MIDI file.** Export > MIDI File keeps every note, its time, strength and tuning, swing, ornaments, slides, words and part names. Each sound becomes the nearest one of the usual list of 128. A line that is not tuned in half steps gets a channel for each note that sounds at the same time, with its own pitch bend. Recordings, chopped drum loops and effects are not in it.
+
+**Sheet music.** Export > Sheet Music writes a MusicXML file, which notation programs open and print. It holds what is written, not how it is played: swing, `late` and chance are left out. Notes between the notes are written as parts of a half step, and drums share one staff.
+
+**A keyboard.** Song > Show Keyboard shows a piano for the mouse, and listens to every MIDI keyboard that is connected. Choose its sound at the left.
+
+- `Record Keys` plays the part that is shown once, and writes what you played as a new line. It moves your notes to the nearest simple rhythm, so nobody has to play exactly in time.
+- `Write at Cursor` writes each key where the cursor is. Keys pressed together become one step, such as `C4+E4+G4`.
+
 ## Limits
 
 Noctave does not have these:

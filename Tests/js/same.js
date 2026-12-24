@@ -14,7 +14,7 @@ function compare(text, name) {
   for (let i = 0; i < a.bars.length; i++) {
     const x = Old.barEvents(a, a.bars[i], i), y = New.barEvents(b, b.bars[i], i);
     notes += x.length;
-    if (JSON.stringify(x) !== JSON.stringify(y)) { say('notes of bar ' + i); break; }
+    if (JSON.stringify(x) !== JSON.stringify(y, (k, v) => (k === 'of' ? undefined : v))) { say('notes of bar ' + i); break; }
     if (JSON.stringify(Old.lit(a, a.bars[i], 0.3)) !== JSON.stringify(New.lit(b, b.bars[i], 0.3))) { say('lights'); break; }
   }
   read++;

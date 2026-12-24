@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windows: [String: NSWindow] = [:]
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        _ = SongDocuments()  // the first one made is the shared one
         NSApp.mainMenu = MainMenu.build(self)
     }
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -122,7 +123,8 @@ enum MainMenu {
         let starters = Starter.all.filter { !$0.full }.map(starter) + [line()] + Starter.all.filter(\.full).map(starter)
         _ = menu("File", [
             item("New", #selector(NSDocumentController.newDocument(_:)), "n"), sub("New from Starter", starters),
-            item("Open…", #selector(NSDocumentController.openDocument(_:)), "o"), line(),  // AppKit adds Open Recent here
+            item("Open…", #selector(NSDocumentController.openDocument(_:)), "o"),  // AppKit adds Open Recent here
+            item("Import MIDI File…", #selector(SongDocuments.importMIDI(_:)), "i", [.command, .shift]), line(),
             item("Close", #selector(NSWindow.performClose(_:)), "w"),
             item("Save…", #selector(NSDocument.save(_:)), "s"),
             item("Duplicate", #selector(NSDocument.duplicate(_:)), "s", [.command, .shift]),
@@ -131,7 +133,8 @@ enum MainMenu {
             sub("Export", [
                 item("Music File (m4a)…", #selector(SongDocument.exportSong(_:)), "e", tag: 0),
                 item("Full Quality (wav)…", #selector(SongDocument.exportSong(_:)), "e", [.command, .shift], tag: 1),
-                item("Separate Tracks…", #selector(SongDocument.exportSong(_:)), tag: 2),
+                item("Separate Tracks…", #selector(SongDocument.exportSong(_:)), tag: 2), line(),
+                item("MIDI File…", #selector(SongDocument.exportSong(_:)), tag: 3), item("Sheet Music (MusicXML)…", #selector(SongDocument.exportSong(_:)), tag: 4),
             ]), line(),
             item("Show Songs Folder", #selector(AppDelegate.showSongsFolder), target: delegate),
         ])
@@ -153,7 +156,8 @@ enum MainMenu {
             item("Play", #selector(SongDocument.togglePlay(_:)), "\r"),
             item("Play from This Part", #selector(SongDocument.playHere(_:)), "\r", [.command, .shift]),
             item("Loop This Part", #selector(SongDocument.toggleLoop(_:)), "l"), line(),
-            item("Record", #selector(SongDocument.toggleRecording(_:)), "r"), line(),
+            item("Record", #selector(SongDocument.toggleRecording(_:)), "r"),
+            item("Show Keyboard", #selector(SongDocument.toggleKeys(_:)), "k"), item("Record Keys", #selector(SongDocument.toggleKeyTake(_:)), "r", [.command, .shift]), line(),
             item("Next Part", #selector(SongDocument.nextPart(_:)), "]"), item("Previous Part", #selector(SongDocument.previousPart(_:)), "["), line(),
             item("Faster", #selector(SongDocument.faster(_:)), "+", [.command, .option]), item("Slower", #selector(SongDocument.slower(_:)), "-", [.command, .option]), line(),
             item("Next Problem", #selector(SongDocument.nextProblem(_:)), "'"),

@@ -10,6 +10,7 @@
 		02C12AC2BCD07F50404A1981 /* Reader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B8A59452DB6291F12C2AC81 /* Reader.swift */; };
 		048237F5DCFA3DFB90C60258 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65419E88D196D7440B6354E9 /* main.swift */; };
 		0C40FF8B9B91B1B788F0E1E6 /* Engine in Resources */ = {isa = PBXBuildFile; fileRef = 909A181E3DF4F6C011F7759D /* Engine */; };
+		10081699909DE7370B9825DE /* Keys.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0DEBDA6DA465B45C6ABDF57 /* Keys.swift */; };
 		1081078356FD99DC02158309 /* Player.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0F2E85E3DA2A441B6F98F5 /* Player.swift */; };
 		13DF485DE14F89C85043AA9B /* Welcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB405629A663905260EE1187 /* Welcome.swift */; };
 		1614CA5FD2AD07035FEEEA61 /* libSongsheetCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 395B39B44AD37FAB4689C3D0 /* libSongsheetCore.a */; };
@@ -29,6 +30,7 @@
 		6CB79797EA632B2D94E88D24 /* Measure.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD3B38A2B8743D8BAEFA4742 /* Measure.swift */; };
 		7656C3AC395AC18EE0CB1021 /* PlayTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF6246B8E42CA7C3CBEDC5B1 /* PlayTest.swift */; };
 		7A60F8DA0B3EB18B2B2CBE1E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0CB16D7B418AB3660796724D /* Assets.xcassets */; };
+		861585A7F9E63B7F213D8D9B /* Exchange.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DEDBF3633F144F39B3BDF35 /* Exchange.swift */; };
 		87A18DDED57131C67FA51667 /* CoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F06D2642F0246AAFAE046BF /* CoreTests.swift */; };
 		8B8E591F47903EB7EDF2A026 /* SongTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 064CADE9DC9A2E4BC96888DF /* SongTextView.swift */; };
 		908F4413735999897D2360E3 /* Render.swift in Sources */ = {isa = PBXBuildFile; fileRef = C928E2FF2795BBBAD5F1FFAF /* Render.swift */; };
@@ -47,6 +49,7 @@
 		E05AEDE708C3D99517360908 /* Starters in Resources */ = {isa = PBXBuildFile; fileRef = 62C41774331995FB6E404A14 /* Starters */; };
 		E87FD7DDBC174E14C8F5452C /* MCPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FA83ADB168F4634F970B2D /* MCPServer.swift */; };
 		F296C03AF9B695FD9D576D85 /* Recorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD10DA4FE68A263674B7718D /* Recorder.swift */; };
+		F538CCE0D27521E8111411EA /* Hands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F159214D0ED985B002B2F34 /* Hands.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -108,6 +111,7 @@
 		43CE799D80850372F8FBB309 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
 		4490A9AC72F4007D102367A8 /* noctave */ = {isa = PBXFileReference; includeInIndex = 0; path = noctave; sourceTree = BUILT_PRODUCTS_DIR; };
 		49FD649ECF87233484F31D29 /* Songsheet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Songsheet.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5DEDBF3633F144F39B3BDF35 /* Exchange.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Exchange.swift; sourceTree = "<group>"; };
 		62C41774331995FB6E404A14 /* Starters */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Starters; sourceTree = SOURCE_ROOT; };
 		65419E88D196D7440B6354E9 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		74A52A9B74F9020877825844 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -117,6 +121,7 @@
 		909A181E3DF4F6C011F7759D /* Engine */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Engine; sourceTree = SOURCE_ROOT; };
 		991BA2EDDD9D9E45BAEE7958 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
 		9D975F8024D6196ED252CE00 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		9F159214D0ED985B002B2F34 /* Hands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hands.swift; sourceTree = "<group>"; };
 		A30E5A1F6BAC0C6A5B796644 /* Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A4CABC00B5D3F05194734567 /* Conductor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conductor.swift; sourceTree = "<group>"; };
 		B5D2A27EBD70630FD5290BAC /* Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
@@ -129,6 +134,7 @@
 		CDC9987EB1CD36393C8E1841 /* NOCTAVE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = NOCTAVE.md; sourceTree = "<group>"; };
 		DE98CC0ABC69139C89B39F5B /* SongWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongWindow.swift; sourceTree = "<group>"; };
 		DF6246B8E42CA7C3CBEDC5B1 /* PlayTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayTest.swift; sourceTree = "<group>"; };
+		E0DEBDA6DA465B45C6ABDF57 /* Keys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keys.swift; sourceTree = "<group>"; };
 		E660D0604EEDC4C57C3615FE /* Connect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connect.swift; sourceTree = "<group>"; };
 		EFF77BE6CB0CC5A55575BB98 /* Script.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Script.swift; sourceTree = "<group>"; };
 		F3FA83ADB168F4634F970B2D /* MCPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPServer.swift; sourceTree = "<group>"; };
@@ -191,6 +197,7 @@
 				A4CABC00B5D3F05194734567 /* Conductor.swift */,
 				E660D0604EEDC4C57C3615FE /* Connect.swift */,
 				1A628BF75991E71530045C63 /* Guide.swift */,
+				9F159214D0ED985B002B2F34 /* Hands.swift */,
 				65419E88D196D7440B6354E9 /* main.swift */,
 				149670D81F55D021081C1F6B /* SidePanel.swift */,
 				7E2A6D40274BD74E705B5C57 /* SongDocument.swift */,
@@ -245,7 +252,9 @@
 			isa = PBXGroup;
 			children = (
 				7C1E8D063C2B49F9028D6388 /* AppLink.swift */,
+				5DEDBF3633F144F39B3BDF35 /* Exchange.swift */,
 				991BA2EDDD9D9E45BAEE7958 /* Export.swift */,
+				E0DEBDA6DA465B45C6ABDF57 /* Keys.swift */,
 				43CE799D80850372F8FBB309 /* Library.swift */,
 				F3FA83ADB168F4634F970B2D /* MCPServer.swift */,
 				BE23495DF31B5688A1BDAA8C /* MCPTools.swift */,
@@ -434,7 +443,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				6A66DB4FA32F7C3EC6B59120 /* AppLink.swift in Sources */,
+				861585A7F9E63B7F213D8D9B /* Exchange.swift in Sources */,
 				928208C9631BF6A6B7FF7331 /* Export.swift in Sources */,
+				10081699909DE7370B9825DE /* Keys.swift in Sources */,
 				B6EA4215F95A9B5B78DAE7C7 /* Library.swift in Sources */,
 				E87FD7DDBC174E14C8F5452C /* MCPServer.swift in Sources */,
 				2789E47560A6E408ACA5A776 /* MCPTools.swift in Sources */,
@@ -459,6 +470,7 @@
 				D3A853D6EB50CE6CFAC3A5B3 /* Conductor.swift in Sources */,
 				5F59C25CA625D2D0AC400388 /* Connect.swift in Sources */,
 				4131B4BD10AFF1C842803319 /* Guide.swift in Sources */,
+				F538CCE0D27521E8111411EA /* Hands.swift in Sources */,
 				289B896B51434D1A871F4381 /* SidePanel.swift in Sources */,
 				3BDAB26459DA1F7536ABFD72 /* SongDocument.swift in Sources */,
 				9360E442811606503EAC85B4 /* SongModel.swift in Sources */,

@@ -102,6 +102,18 @@ final class SongTextView: NSTextView, NSTextStorageDelegate, NSTextViewDelegate 
         return true
     }
 
+    /// Writes a step at the cursor, with a space between it and what stands before and after.
+    func write(step: String) {
+        let at = selectedRange(), text = string as NSString
+        let before = at.location > 0 ? text.substring(with: NSRange(location: at.location - 1, length: 1)) : "\n"
+        let after = at.upperBound < text.length ? text.substring(with: NSRange(location: at.upperBound, length: 1)) : "\n"
+        let new = (" \n\t[".contains(before) ? "" : " ") + step + (" \n\r]".contains(after) ? "" : " ")
+        if change(TextChange(range: at, text: new), undoName: "Write Notes") {
+            setSelectedRange(NSRange(location: at.location + (new as NSString).length, length: 0))
+            scrollRangeToVisible(selectedRange())
+        }
+    }
+
     @objc func toggleComment(_ sender: Any?) {
         let all = string as NSString, lines = all.lineRange(for: selectedRange())
         var rows = all.substring(with: lines).components(separatedBy: "\n")

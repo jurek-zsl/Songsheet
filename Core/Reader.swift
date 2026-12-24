@@ -61,6 +61,8 @@ public struct Report: Codable, Sendable, Equatable {
     public var problems: [Problem]
     public let samples: [String: String]
     public let sampleAt: [String: [Int]]
+    /// Sounds and recordings that the song made itself.
+    public let ownSounds: [String]
     /// The Scala files of the song's own scales, by their name.
     public let files: [String: String]
     /// Whether other files have to be opened before the song can sound as it should.
@@ -127,6 +129,8 @@ public struct Catalog: Sendable {
     public let words: [String: String]
     public let knobs: [String: Spec]
     public let master: [String: Spec]
+    /// Hand drums, which have strokes instead of notes.
+    public let hands: Set<String>
     /// The numbers that a bus takes.
     public let bus: Set<String>
     public let waves: [String]
@@ -154,6 +158,7 @@ public struct Catalog: Sendable {
         words = all["words"] as? [String: String] ?? [:]
         knobs = specs("knobs")
         master = specs("master")
+        hands = Set(all["hands"] as? [String] ?? [])
         bus = Set(all["bus"] as? [String] ?? [])
         waves = all["waves"] as? [String] ?? []
         chords = all["chords"] as? [String] ?? []
@@ -265,6 +270,10 @@ public final class Reader: @unchecked Sendable {
     /// A small song in which one sound, or one drum kit, can be heard.
     public func taste(_ text: String, sound: String, kit: String = "") -> String {
         (try? with { try $0.call($0.root, "taste", [text, sound, kit]).toString() }) ?? ""
+    }
+    /// A song with one note after another, a bar of six seconds for each, to play a sound by hand.
+    func tones(_ text: String, sound: String, notes: [String]) -> String {
+        (try? with { try $0.call($0.root, "tones", [text, sound, notes]).toString() }) ?? ""
     }
 }
 

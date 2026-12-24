@@ -56,8 +56,10 @@ final class WavWriter {
 /// Saves songs as sound files.
 public enum Exporter {
     public enum Kind: String, CaseIterable, Sendable {
-        case m4a, wav, tracks
+        case m4a, wav, tracks, mid, musicxml
         public var ending: String { self == .tracks ? "" : rawValue }
+        /// Notes instead of sound.
+        public var isNotes: Bool { self == .mid || self == .musicxml }
     }
     static let full = SongError("There is not enough room on the disk.")
 
@@ -74,6 +76,13 @@ public enum Exporter {
         try checkRoom(for: report, kind: kind, at: target.deletingLastPathComponent())
         let room = try files.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: target, create: true)
         defer { try? files.removeItem(at: room) }
+        if kind.isNotes {
+            let made = room.appending(path: "song." + kind.ending)
+            let data = try kind == .mid ? Exchange.midi(text, materials: materials) : Exchange.sheet(text, materials: materials, title: target.deletingPathExtension().lastPathComponent)
+            do { try data.write(to: made) } catch let error as NSError where isFull(error) { throw full }
+            progress(1)
+            return try move(made, to: target, replacing: replacing)
+        }
         do {
             let render = try Render(text, materials: materials, place: place, stems: kind == .tracks)
             let made = room.appending(path: "song" + (kind == .tracks ? "" : "." + kind.ending))
@@ -93,6 +102,7 @@ public enum Exporter {
                 try writer.close()
             case .m4a:
                 try saveM4A(made, each)
+            case .mid, .musicxml: break
             case .tracks:
                 try files.createDirectory(at: made, withIntermediateDirectories: false)
                 try saveTracks(made, report, each)
@@ -111,6 +121,7 @@ public enum Exporter {
         let need = switch kind {
         case .m4a: (report.seconds + 10) * 40000
         case .wav: one
+        case .mid, .musicxml: 1e7
         case .tracks: one * Double(1 + Set(report.sections.flatMap(\.tracks)).count)
         }
         if let left = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity, Double(left) < need { throw full }

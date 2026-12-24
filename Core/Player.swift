@@ -129,10 +129,11 @@ public final class Player: @unchecked Sendable {
     /// Waits until everything asked for is done. For tests, and for quitting without a click.
     public func finish() { queue.sync {} }
 
-    public func moment() -> Moment? {
+    /// What is heard now, or was heard at another moment on the clock of the Mac.
+    public func moment(at host: UInt64? = nil) -> Moment? {
         lock.withLock {
             guard playing, let anchor, !heard.isEmpty else { return nil }
-            let now = mach_absolute_time()
+            let now = host ?? mach_absolute_time()
             let since = now >= anchor.host ? AVAudioTime.seconds(forHostTime: now - anchor.host) : -AVAudioTime.seconds(forHostTime: anchor.host - now)
             let sample = Double(anchor.sample) + (since - latency) * soundRate
             guard let bar = heard.last(where: { Double($0.at) <= sample }) else { return nil }

@@ -14,6 +14,10 @@ struct SongWindow: View {
             if !model.problems.isEmpty { ProblemBar(model: model) }
             if let message = model.message { MessageBar(message: message) { model.message = nil } }
             if let take = model.take { RecordingBar(take: take) { model.stopRecording() } }
+            if model.keysShown {
+                Divider()
+                KeysBar(model: model)
+            }
             if let done = model.saving {
                 HStack {
                     Text("Saving")
@@ -48,14 +52,20 @@ struct SongWindow: View {
                 .help(model.take == nil ? "Record yourself while the song plays from this part (⌘R)" : "Stop recording (⌘R)")
                 .tint(model.take == nil ? nil : .red)
         }
+        ToolbarItem(placement: .navigation) {
+            Toggle(isOn: $model.keysShown) { Label("Keyboard", systemImage: "pianokeys") }.help("Play and write notes with a MIDI keyboard or the mouse (⌘K)")
+        }
         ToolbarItem { TempoControl(model: model).disabled(!model.hasMusic) }
         ToolbarItem {
             Menu {
                 Button("Music File (m4a)…") { model.document?.export(.m4a) }
                 Button("Full Quality (wav)…") { model.document?.export(.wav) }
                 Button("Separate Tracks…") { model.document?.export(.tracks) }
+                Divider()
+                Button("MIDI File…") { model.document?.export(.mid) }
+                Button("Sheet Music (MusicXML)…") { model.document?.export(.musicxml) }
             } label: { Label("Export", systemImage: "square.and.arrow.up") }
-            .help("Save as a sound file")
+            .help("Save as a sound, MIDI or sheet music file")
             .disabled(!model.hasMusic || model.saving != nil)
         }
         ToolbarItem {

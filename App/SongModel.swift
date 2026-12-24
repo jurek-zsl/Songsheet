@@ -277,6 +277,57 @@ import Observation
         apply(Reader.shared.addTake(text, part: part, name: name, file: path ?? (file.path as NSString).abbreviatingWithTildeInPath, offset: offset), undoName: "Add Recording")
     }
 
+    // MARK: keys
+
+    var keysShown = false { didSet { Hands.shared.shown(keysShown, for: self) } }
+    /// Notes that are being recorded from a keyboard.
+    struct KeyTake {
+        let part: Int, place: Int, bars: Int, sound: String
+        var first: Int?
+        var down: [Int: Exchange.Press] = [:]
+        var done: [Exchange.Press] = []
+    }
+    private(set) var keyTake: KeyTake?
+
+    func toggleKeyTake() {
+        if keyTake != nil { return endKeyTake() }
+        refresh()
+        guard hasMusic, let section else {
+            message = Message(text: "Write something to play along with first, such as  kick: x...x...x...x...")
+            return
+        }
+        keysShown = true
+        if isPlaying { Conductor.shared.stop() }  // stopping ends a take, so it comes before the new one
+        keyTake = KeyTake(part: part, place: place, bars: section.bars, sound: Hands.shared.sound)
+        play(from: place)
+        if !isPlaying { keyTake = nil }
+    }
+    /// A key went down (force above 0) or up while notes are recorded. True until the part is over.
+    func key(_ note: Int, force: Int, at moment: Player.Moment?) {
+        guard keyTake != nil, let moment else { return }
+        if keyTake!.first == nil { keyTake!.first = moment.bar.number - moment.bar.bar }
+        let bar = moment.bar.number - keyTake!.first!
+        if let was = keyTake!.down.removeValue(forKey: note) {
+            keyTake!.done.append(.init(bar: was.bar, through: was.through, endBar: min(bar, keyTake!.bars), endThrough: bar < keyTake!.bars ? moment.through : 0, key: note, force: was.force))
+        }
+        if force > 0, bar < keyTake!.bars { keyTake!.down[note] = .init(bar: bar, through: moment.through, endBar: bar, endThrough: 1, key: note, force: force) }
+    }
+    /// The music went on: a take ends with its part.
+    func keyTakeHeard(_ bar: Player.Bar) {
+        guard keyTake != nil else { return }
+        if keyTake!.first == nil { keyTake!.first = bar.number - bar.bar }
+        if bar.number - keyTake!.first! >= keyTake!.bars { endKeyTake() }
+    }
+    func endKeyTake() {
+        guard let take = keyTake else { return }
+        keyTake = nil
+        let rest = take.down.values.map { Exchange.Press(bar: $0.bar, through: $0.through, endBar: take.bars, endThrough: 0, key: $0.key, force: $0.force) }
+        let line = (try? Exchange.line(text, part: take.part, take.done + rest, sound: take.sound)) ?? ""
+        if line.isEmpty { message = Message(text: "No keys were pressed, so nothing was written.") } else {
+            apply(Reader.shared.addLine(text, part: take.part, line), undoName: "Record Keys")
+        }
+    }
+
     // MARK: sound files
 
     func export(_ kind: Exporter.Kind, to url: URL) {
@@ -300,7 +351,8 @@ import Observation
             }.value
             saving = nil
             switch result {
-            case .success(let file): message = Message(text: "Saved \(file.lastPathComponent)", file: file)
+            case .success(let file):
+                message = Message(text: "Saved \(file.lastPathComponent)" + (kind.isNotes && !report.sampleAt.isEmpty ? ". Recordings and sound files are not in it, only notes." : ""), file: file)
             case .failure(is CancellationError): message = nil
             case .failure(let error): message = Message(text: "The song could not be saved. \(error.localizedDescription)", isError: true)
             }

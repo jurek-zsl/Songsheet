@@ -60,6 +60,11 @@ targets:
             LSHandlerRank: Owner
             LSItemContentTypes: [io.github.jurek-zsl.songsheet.song]
             NSDocumentClass: SongDocument
+          - CFBundleTypeName: MIDI File
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.midi-audio]
+            NSDocumentClass: SongDocument
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: io.github.jurek-zsl.songsheet.song
             UTTypeDescription: Song

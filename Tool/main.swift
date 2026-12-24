@@ -9,7 +9,8 @@ let usage = """
     noctave guide                          the language guide
     noctave check song.song                problems, length and parts
     noctave measure song.song [part]       loudness, peaks and balance, as JSON
-    noctave save song.song out.wav         also out.m4a, or a folder for separate tracks
+    noctave save song.song out.wav         also out.m4a, .mid, .musicxml, or a folder for separate tracks
+    noctave import music.mid out.song      makes a song from a MIDI file
     noctave play song.song [seconds]       plays aloud until Ctrl+C
     noctave mcp                            server for Claude, Codex and other MCP clients
     """
@@ -50,8 +51,15 @@ do {
         print(String(decoding: try encoder.encode(Measurements.measure(text, materials: materials, place: place)), as: UTF8.self))
     case "save":
         let (text, materials) = try song(file(1)), target = file(2)
-        guard let kind = target.pathExtension.isEmpty ? .tracks : Exporter.Kind(rawValue: target.pathExtension.lowercased()) else { throw SongError("The file name ends in .wav or .m4a, or has no ending for a folder of tracks.") }
+        guard let kind = target.pathExtension.isEmpty ? .tracks : Exporter.Kind(rawValue: target.pathExtension.lowercased()) else { throw SongError("The file name ends in .wav, .m4a, .mid or .musicxml, or has no ending for a folder of tracks.") }
         print(try Exporter.save(text, materials: materials, as: kind, to: target).path)
+    case "import":
+        let source = file(1), target = file(2)
+        guard let data = try? Data(contentsOf: source) else { throw SongError("\(source.path) could not be read.") }
+        let made = try Exchange.song(midi: data, name: source.deletingPathExtension().lastPathComponent)
+        for line in made.said { FileHandle.standardError.write(Data((line + "\n").utf8)) }
+        do { try Data(made.text.utf8).write(to: target, options: .withoutOverwriting) } catch CocoaError.fileWriteFileExists { throw SongError("\(target.path) is there already.") }
+        print(target.path)
     case "play":
         let (text, materials) = try song(file(1)), player = Player()
         player.failed = { stop($0) }

@@ -84,6 +84,7 @@ function Pages() {
       problems: s.problems,
       samples: s.samples,
       sampleAt: s.sampleAt,
+      ownSounds: Object.keys(s.sounds).concat(Object.keys(s.samples)),
       files: s.files,
       own: Object.keys(s.sounds).concat(Object.keys(s.samples)),
       master: values(s.master, score.MASTER),
@@ -247,6 +248,17 @@ function Pages() {
     return own + '\ntempo 130\n' + say;
   }
 
+  // one note after another, far enough apart to be cut out, for playing a sound from a keyboard
+  function tones(t, sound, notes) {
+    var own = t
+      .split('\n')
+      .filter(function (l) {
+        return /^\s*(sound|sample)\s/i.test(l);
+      })
+      .join('\n');
+    return own + '\ntempo 60\nbeats 6\n' + sound + ': ' + notes.map(function (n) { return n + ' - - - - .'; }).join(' | ');
+  }
+
   // A line such as "kick: x...x..." can be clicked. Finds its steps in the text: [place, sign], or null.
   function cells(t, k, bar) {
     if (!k.drum || !k.places.length) return null;
@@ -324,6 +336,7 @@ function Pages() {
       knobs: score.KNOBS,
       master: score.MASTER,
       bus: Object.keys(score.BUS),
+      hands: Object.keys(score.HANDS),
       make: score.MAKE,
       waves: Object.keys(score.WAVES),
       chords: Object.keys(score.CHORDS),
@@ -344,6 +357,7 @@ function Pages() {
     addTake: addTake,
     free: free,
     taste: taste,
+    tones: tones,
     beat: beat,
     step: step,
     isScala: function (t) {

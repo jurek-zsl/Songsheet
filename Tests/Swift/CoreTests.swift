@@ -1,4 +1,6 @@
 import AVFoundation
+import CoreMIDI
+import os
 import XCTest
 
 @testable import SongsheetCore
@@ -122,6 +124,65 @@ final class CoreTests: XCTestCase {
             // the limiter looks 256 samples ahead, for this sound as for all others
             XCTAssertEqual(Double(first - 256) / 44100, 0.5, accuracy: 0.001, text)
         }
+    }
+    /// A keyboard that exists only for this test is plugged in, played and pulled out.
+    func testAMidiKeyboard() throws {
+        let box = OSAllocatedUnfairLock(initialState: (keys: [Keyboards.Key](), names: [[String]]()))
+        let come = expectation(description: "keys"), listed = expectation(description: "names")
+        listed.assertForOverFulfill = false
+        let name = "Songsheet test \(UUID().uuidString.prefix(6))"
+        let boards = Keyboards(heard: { key in if box.withLock({ $0.keys.append(key); return $0.keys.count }) == 4 { come.fulfill() } }, changed: { names in
+            box.withLock { $0.names.append(names) }
+            if names.contains(name) { listed.fulfill() }
+        })
+        var client = MIDIClientRef(), source = MIDIEndpointRef()
+        MIDIClientCreateWithBlock("test" as CFString, &client, nil)
+        XCTAssertEqual(MIDISourceCreateWithProtocol(client, name as CFString, ._1_0, &source), noErr)
+        defer { MIDIClientDispose(client) }
+        let until = Date().addingTimeInterval(5)
+        while !box.withLock({ $0.names.contains { $0.contains(name) } }), Date() < until { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        wait(for: [listed], timeout: 1)
+        // two keys down, one let go, the other let go with force 0; and a pedal, which is not a key
+        for word: UInt32 in [0x2090_3C50, 0x2090_4028, 0x20B0_407F, 0x2080_3C00, 0x2090_4000] {
+            var list = MIDIEventList()
+            let packet = MIDIEventListInit(&list, ._1_0)
+            _ = [word].withUnsafeBufferPointer { MIDIEventListAdd(&list, MemoryLayout<MIDIEventList>.size, packet, mach_absolute_time(), 1, $0.baseAddress!) }
+            MIDIReceivedEventList(source, &list)
+        }
+        wait(for: [come], timeout: 5)
+        XCTAssertEqual(box.withLock { $0.keys.map { [$0.note, $0.force] } }, [[60, 80], [64, 40], [60, 0], [64, 0]])
+        withExtendedLifetime(boards) {}
+    }
+    func testPlayingByHand() throws {
+        let player = HandPlayer(silent: true), ready = expectation(description: "ready")
+        player.use("mine", of: "sound mine: sine\npiano: C4", materials: .init()) { ready.fulfill() }
+        wait(for: [ready], timeout: 60)
+        func hertz(_ wave: [Float]) -> Double {
+            var last = 0.0, first = 0.0, n = 0
+            for i in 1..<wave.count where wave[i - 1] < 0 && wave[i] >= 0 {
+                let at = Double(i) - Double(wave[i] / (wave[i] - wave[i - 1]))
+                if n == 0 { first = at }
+                (last, n) = (at, n + 1)
+            }
+            return Double(n - 1) * 44100 / (last - first)
+        }
+        player.press(63, force: 90)
+        let wave = player.mix(22050)
+        XCTAssertEqual(1200 * log2(hertz(Array(wave[4000...])) / 440), -600, accuracy: 3)
+        player.release(63)
+        _ = player.mix(22050)
+        XCTAssertEqual(player.mix(2000).map(abs).max(), 0, "it stops when the key is let go")
+    }
+    func testNotesInAndOut() throws {
+        let song = "tempo 100\n[a]\npiano: C4 D4 E4 F4\nkick: x...x...x...x...\n", mid = folder.appending(path: "a.mid"), sheet = folder.appending(path: "a.musicxml")
+        try Exporter.save(song, as: .mid, to: mid)
+        try Exporter.save(song, as: .musicxml, to: sheet)
+        let made = try Exchange.song(midi: Data(contentsOf: mid), name: "a")
+        XCTAssertEqual(made.said, [])
+        XCTAssertTrue(made.text.contains("[a]\npiano: C4 D4 E4 F4\nkick: x...x...x...x..."), made.text)
+        XCTAssertEqual(try XMLDocument(contentsOf: sheet).rootElement()?.elements(forName: "part").count, 2)
+        XCTAssertThrowsError(try Exchange.song(midi: Data([1, 2, 3]), name: "a")) { XCTAssertEqual($0.localizedDescription, "This is not a MIDI file that can be read.") }
+        XCTAssertEqual(try Exchange.line(song, part: 0, [.init(bar: 0, through: 0.26, endBar: 0, endThrough: 0.49, key: 61, force: 80)], sound: "organ"), "organ: . C#4 . .")
     }
     func testScalaFiles() throws {
         try Data("! two.scl\nTwo notes\n 2\n 3/2\n 2/1\n".utf8).write(to: folder.appending(path: "two.scl"))

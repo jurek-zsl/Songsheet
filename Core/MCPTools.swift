@@ -45,9 +45,10 @@ final class MCPTools {
             "Renders a song without playing it and measures it, because you cannot hear it: length; loudness in LUFS (streaming services play at about -14, quiet music sits near -20); true peak; clipped samples; how the energy is spread from deep to bright in percent; stereo width (0 is mono, above 1 is mostly sides); the same for each part; and the level of each track before reverb and master. A track more than 20 dB below the others is hardly heard.",
             ["path": text(song), "text": text("Noctave text that is not in a file."), "part": text(part)], reads: true),
         tool(
-            "render_song", "Save as a sound file", "Saves a song as a sound file in the folder Renders inside the songs folder. It never replaces a file.",
-            ["path": text(song), "format": ["type": "string", "enum": ["m4a", "wav", "tracks"], "description": "m4a is small, wav is full quality, tracks is a folder with one wav for each track. m4a if left out."] as [String: Any], "part": text(part)],
+            "render_song", "Save as a sound, MIDI or sheet music file", "Saves a song as a sound file, a MIDI file or MusicXML (sheet music for notation programs) in the folder Renders inside the songs folder. It never replaces a file.",
+            ["path": text(song), "format": ["type": "string", "enum": ["m4a", "wav", "tracks", "mid", "musicxml"], "description": "m4a is small, wav is full quality, tracks is a folder with one wav for each track, mid and musicxml hold the notes of the whole song without its sound and recordings. m4a if left out."] as [String: Any], "part": text(part)],
             needs: ["path"]),
+        tool("import_midi", "Make a song from a MIDI file", "Reads a .mid file in the songs folder and makes a new song from it, as Noctave text with tempo, bars, parts, sounds and lines. Only for music that the user may use.", ["path": text("The MIDI file: a name in the songs folder, or a whole path inside it."), "name": text("The name of the new song. The name of the file if left out.")], needs: ["path"]),
         tool("open_song", "Open in the app", "Shows a song in the Songsheet app. Starts the app if needed.", ["path": text(song)], needs: ["path"]),
         tool(
             "play_song", "Play in the app", "Plays a song aloud in the Songsheet app, for the user to hear. It goes round and round until it is stopped. Starts the app if needed.",
@@ -137,12 +138,21 @@ final class MCPTools {
             return (lines + song.missing.values.sorted()).joined(separator: "\n")
         case "render_song":
             let file = try find(need("path")), text = try read(file), song = try ready(text, file.deletingLastPathComponent())
-            guard let kind = Exporter.Kind(rawValue: try say("format") ?? "m4a") else { throw SongError("The format is m4a, wav or tracks.") }
+            guard let kind = Exporter.Kind(rawValue: try say("format") ?? "m4a") else { throw SongError("The format is m4a, wav, tracks, mid or musicxml.") }
             let part = try say("part"), place = try placeOf(part, in: song.report)
+            if kind.isNotes, place != nil { throw SongError("MIDI and MusicXML files are made of the whole song, so leave part out.") }
             let title = file.deletingPathExtension().lastPathComponent + (place.map { " - " + song.report.sections[song.report.order[$0]].name } ?? "")
             let target = Places.songs.appending(path: "Renders").appending(path: Self.clean(title) + (kind.ending.isEmpty ? "" : "." + kind.ending))
             let saved = try Exporter.save(text, materials: song.materials, as: kind, to: target, place: place, cancelled: cancelled)
+            if kind.isNotes { return "Saved \(saved.path)" + (song.report.sampleAt.isEmpty ? "" : "\nRecordings and sound files are not in it, only notes.") }
             return (["Saved \(saved.path)"] + song.missing.values.sorted()).joined(separator: "\n")
+        case "import_midi":
+            let path = (try need("path") as NSString).expandingTildeInPath
+            let file = (path.hasPrefix("/") ? URL(filePath: path) : Places.songs.appending(path: path)).real
+            guard file.isInside(Places.songs) else { throw SongError("\(file.lastPathComponent) is outside the songs folder (\(Places.songs.path)). Ask the user to put it there, or to open it with File, Import MIDI File in the app.") }
+            guard let data = try? Data(contentsOf: file) else { throw SongError("There is no file at \(file.path).") }
+            let name = try say("name") ?? file.deletingPathExtension().lastPathComponent, made = try Exchange.song(midi: data, name: name), new = try create(name, made.text)
+            return (["Created \(new.path)"] + made.said + [Self.describe(try Reader.shared.read(made.text), made.text), "Read it with read_song: it holds the notes as they were in the file, and usually needs better sounds and a mix."]).joined(separator: "\n")
         case "open_song":
             let file = try find(need("path"))
             _ = try AppLink.askStarting(LinkRequest(.open, path: file.path))

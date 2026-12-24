@@ -25,7 +25,7 @@ const bad = async (re, name, args) => { const r = await call(name, args); assert
   assert.deepStrictEqual((await ask('ping')).result, {});
   assert.strictEqual((await ask('no/such')).error.code, -32601);
   const tools = (await ask('tools/list')).result.tools;
-  assert.strictEqual(tools.length, 13);
+  assert.strictEqual(tools.length, 14);
   for (const t of tools) assert(t.description && t.inputSchema.type === 'object', t.name);
 
   const guide = fs.readFileSync(path.join(__dirname, '../../docs/NOCTAVE.md'), 'utf8');
@@ -61,7 +61,15 @@ const bad = async (re, name, args) => { const r = await call(name, args); assert
   assert(fs.statSync(file).size > 1e5 && file.includes('Renders'));
   assert.match(await good('render_song', { path: 'Test Tune', format: 'wav' }), /Saved/); // a second one gets another name
   await bad(/no part called/i, 'render_song', { path: 'Test Tune', part: 'zzz' });
-  await bad(/m4a, wav or tracks/, 'render_song', { path: 'Test Tune', format: 'mp3' });
+  await bad(/m4a, wav, tracks, mid or musicxml/, 'render_song', { path: 'Test Tune', format: 'mp3' });
+  const mid = (await good('render_song', { path: 'Test Tune', format: 'mid' })).replace('Saved ', '').trim();
+  assert.strictEqual(fs.readFileSync(mid).toString('latin1', 0, 4), 'MThd');
+  assert.match(fs.readFileSync((await good('render_song', { path: 'Test Tune', format: 'musicxml' })).replace('Saved ', '').trim(), 'utf8'), /<score-partwise/);
+  await bad(/leave part out/, 'render_song', { path: 'Test Tune', format: 'mid', part: 'a' });
+  assert.match(await good('import_midi', { path: 'Renders/Test Tune.mid', name: 'Back Again' }), /Created .*Back Again\.song\nNo problems/);
+  assert.match(await good('read_song', { path: 'Back Again' }), /play: a, b|\[a\]\npiano: C4 E4 G4 \./);
+  await bad(/outside the songs folder/, 'import_midi', { path: '/etc/hosts' });
+  await bad(/not a MIDI file/, 'import_midi', { path: 'Test Tune.song' });
   assert.match(await good('playing_now'), /not running/);
   assert.match(await good('stop_playing'), /not running/);
 

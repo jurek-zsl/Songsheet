@@ -27,7 +27,7 @@ import Observation
         }
     }
 
-    func moment() -> Player.Moment? { player.moment() }
+    func moment(at host: UInt64? = nil) -> Player.Moment? { player.moment(at: host) }
     func firstHeard() -> UInt64? { player.firstHeard() }
 
     /// Where playing was started, for the moment before the first bar is heard.
@@ -58,6 +58,7 @@ import Observation
         (timer, owner, bar) = (nil, nil, nil)
         player.stop()
         was.editor.light([])
+        was.endKeyTake()
     }
     func quit() {
         stop()
@@ -81,6 +82,7 @@ import Observation
         if bar?.number != moment.bar.number {
             bar = moment.bar
             owner.follow(moment.bar.place)
+            owner.keyTakeHeard(moment.bar)
         }
         let t = moment.through
         owner.editor.light(moment.bar.lights.filter { $0.from <= t && t < $0.to }.compactMap { owner.moved($0.range, from: moment.bar.version) })

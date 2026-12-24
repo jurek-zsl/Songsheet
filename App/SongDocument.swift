@@ -33,14 +33,22 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
     }
 
     /// Opens a starter as a new song without a file, so the starter itself never changes.
-    static func start(from starter: Starter) {
+    static func start(from starter: Starter) { start(starter.text, name: starter.name) }
+    static func start(_ text: String, name: String, saying message: SongModel.Message? = nil) {
         let document = SongDocument()
-        document.model.start(with: starter.text)
-        document.displayName = starter.name
+        document.model.start(with: text)
+        document.model.message = message
+        document.displayName = name
         document.fileType = UTType.song.identifier
         NSDocumentController.shared.addDocument(document)
         document.makeWindowControllers()
         document.showWindows()
+    }
+    /// A MIDI file becomes a new song without a file; the MIDI file itself never changes.
+    static func start(midi file: URL) throws {
+        let name = file.deletingPathExtension().lastPathComponent
+        let made = try Exchange.song(midi: Data(contentsOf: file), name: name)
+        start(made.text, name: name, saying: .init(text: (["This song was made from \(file.lastPathComponent)."] + made.said).joined(separator: " ")))
     }
 
     override func data(ofType typeName: String) throws -> Data { Data(model.text.utf8) }
@@ -103,7 +111,9 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
     @objc func slower(_ sender: Any?) { model.changeTempo(by: -2) }
     @objc func nextProblem(_ sender: Any?) { model.showNextProblem() }
     @objc func togglePanel(_ sender: Any?) { withAnimation { model.panelShown.toggle() } }
-    @objc func exportSong(_ sender: NSMenuItem) { export([.m4a, .wav, .tracks][sender.tag]) }
+    @objc func exportSong(_ sender: NSMenuItem) { export([.m4a, .wav, .tracks, .mid, .musicxml][sender.tag]) }
+    @objc func toggleKeys(_ sender: Any?) { withAnimation(.snappy(duration: 0.2)) { model.keysShown.toggle() } }
+    @objc func toggleKeyTake(_ sender: Any?) { model.toggleKeyTake() }
 
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
         let menu = item as? NSMenuItem, music = model.hasMusic
@@ -117,6 +127,12 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
         case #selector(toggleRecording(_:)):
             menu?.title = model.take == nil ? "Record" : "Stop Recording"
             return true
+        case #selector(toggleKeys(_:)):
+            menu?.title = model.keysShown ? "Hide Keyboard" : "Show Keyboard"
+            return true
+        case #selector(toggleKeyTake(_:)):
+            menu?.title = model.keyTake == nil ? "Record Keys" : "Stop Recording Keys"
+            return music
         case #selector(playHere(_:)), #selector(faster(_:)), #selector(slower(_:)): return music
         case #selector(nextPart(_:)), #selector(previousPart(_:)): return model.report.order.count > 1
         case #selector(nextProblem(_:)): return !model.problems.isEmpty
@@ -140,6 +156,8 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
         switch kind {
         case .m4a: (panel.allowedContentTypes, panel.message) = ([UTType("com.apple.m4a-audio")!], "A small file, good for sharing.")
         case .wav: (panel.allowedContentTypes, panel.message) = ([.wav], "Full quality, sixteen bits.")
+        case .mid: (panel.allowedContentTypes, panel.message) = ([.midi], "The notes, for other music programs. Your own sounds become the nearest usual ones.")
+        case .musicxml: (panel.allowedContentTypes, panel.message) = ([UTType(filenameExtension: "musicxml") ?? .xml], "Sheet music, for notation programs.")
         case .tracks:
             panel.allowedContentTypes = [.folder]
             panel.nameFieldStringValue = name + " Tracks"
@@ -149,5 +167,24 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
             guard answer == .OK, let url = panel.url else { return }
             model.export(kind, to: url)
         }
+    }
+}
+
+/// Opens MIDI files as new songs, wherever they come from: the Open panel, the Dock or the Finder.
+final class SongDocuments: NSDocumentController {
+    override func openDocument(withContentsOf url: URL, display: Bool, completionHandler: @escaping (NSDocument?, Bool, (any Error)?) -> Void) {
+        guard ["mid", "midi", "kar"].contains(url.pathExtension.lowercased()) else { return super.openDocument(withContentsOf: url, display: display, completionHandler: completionHandler) }
+        do {
+            try SongDocument.start(midi: url)
+            completionHandler(documents.last, false, nil)
+        } catch { completionHandler(nil, false, error) }
+    }
+    @objc func importMIDI(_ sender: Any?) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.midi]
+        panel.message = "The MIDI file becomes a new song. The file itself stays as it is."
+        panel.prompt = "Import"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do { try SongDocument.start(midi: url) } catch { presentError(error) }
     }
 }
