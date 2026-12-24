@@ -1,79 +1,130 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="128" alt="The Songsheet icon">
+
 # Songsheet
 
-A small Mac app for writing music as text. You type a song, press Cmd+Return, and it plays. What you change is heard from the next bar on.
+**Write music as text. Press play.**
+
+A small, native Mac app for composing in plain words, with a mixer, a beat grid,<br>more than 80 instruments, and Claude and Codex as co-writers.
+
+[![Release](https://img.shields.io/github/v/release/jurek-zsl/Songsheet?label=download&color=e8663c)](https://github.com/jurek-zsl/Songsheet/releases/latest)
+[![macOS 14 or newer](https://img.shields.io/badge/macOS-14%20or%20newer-3478f6)](#install)
+[![Apple Silicon and Intel](https://img.shields.io/badge/Apple%20Silicon-and%20Intel-555)](#install)
+[![MIT licence](https://img.shields.io/github/license/jurek-zsl/Songsheet?color=2ea44f)](LICENSE)
+
+[**Download for Mac**](https://github.com/jurek-zsl/Songsheet/releases/latest) · [The language](docs/NOCTAVE.md) · [Kinds of music](docs/STYLES.md) · [How it is built](docs/DESIGN.md)
+
+<br>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/dark.jpg">
-  <img src="docs/light.jpg" alt="A song in Songsheet: the text, the parts above it, and the mixer beside it">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dark.webp">
+  <img src="docs/images/light.webp" width="900" alt="A house track playing in Songsheet: the song as text, its parts above, the mixer beside it, and the notes that sound lit up">
 </picture>
 
-The language is called **Noctave**, from *note* and *octave*. Songs are files that end in `.song`.
+</div>
+
+## A song is a page of text
 
 ```
-tempo 92
+# Harbour Lights
 
-drums: kick hat snare hat | kick hat snare [hat hat]
+tempo 92
+play: verse x2
+
+[verse]
+kick: x . x .
+snare: . x . x
 bass: C2 - G2 . | A1 - E2 .
 epiano reverb 30: Cmaj7 | Am7
+flute delay 25: E5 [G5 A5] G5 - | E5 [D5 C5] D5 -
 ```
 
-[The Noctave guide](docs/NOCTAVE.md) is the whole language on one page. It is also in the app, under Help.
+One line is one instrument. Steps share the bar, `|` starts the next one, `-` holds a note and `.` is a rest. Paste it into a new song and press <kbd>Cmd</kbd> <kbd>Return</kbd>.
+
+The language is called **Noctave**, from *note* and *octave*. [The guide](docs/NOCTAVE.md) explains all of it on one page, and is in the app under Help.
 
 ## What it does
 
-- Plays while you write, lights up the notes that sound, and loops one part if you like.
-- Shows mistakes where they are and says what to write instead. The rest keeps playing.
-- Has a mixer, a beat grid and a list of sounds. They change the text, so the text is always the whole song.
-- Knows more than pop: quarter tones and other tunings, any metre, a tempo that breathes, slides and trills, orchestral and world instruments, lines that run against each other. [What works, and how well](docs/STYLES.md).
-- Records a voice or an instrument over the song, and plays your own sound files, SoundFonts and SFZ instruments.
-- Reads MIDI files, and writes down what you play on a MIDI keyboard or on the screen.
-- Comes with 31 songs: small ones to start from, whole ones, and thirteen kinds of music.
-- Saves m4a, wav, a wav file for each track, MIDI, or MusicXML for notation apps.
-- Lets Claude and Codex write, check, measure and play songs with you.
+|  |  |
+| --- | --- |
+| **Plays while you write** | A change is heard from the next bar on. Notes light up as they sound, and any part can loop. |
+| **Helps with mistakes** | Each problem is marked where it is, with what to write instead. The rest keeps playing. |
+| **More than 80 instruments** | Pianos, strings, brass, synths, drums from six kits, and instruments from many places. All made by the app, with nothing to download. |
+| **Your own sounds** | Record a voice, load sound files, SoundFonts and SFZ instruments, or describe a synth in words. |
+| **Mixing** | Buses, reverb, delay, filters that move, ducking, and a master with loudness. |
+| **Any metre, any tuning** | Changing metres, tempo that breathes, quarter tones, scales of your own, lines that run against each other. |
+| **In and out** | Reads MIDI. Saves m4a, wav, one file for each track, MIDI, and MusicXML for notation apps. |
+| **31 songs inside** | Small ones to start from, whole ones, and one for each of thirteen kinds of music. |
 
-## Build it
+### Draw a beat
 
-You need a Mac with Xcode 26 or newer. Nothing else is downloaded.
+<img src="docs/images/beat.webp" width="320" align="right" alt="The beat grid with kick, clap, hat and open hat">
 
-```bash
-Scripts/build.sh
+The grid and the text are the same thing. Click a step and the line changes; type in the line and the grid follows.
+
+```
+kick trap: x.....x...x..... | x..x......x..x..
+clap trap: ........x....... | ........x......x
+hat trap:  x.x.x*3.x.x.x.x*6<
 ```
 
-This makes `build/Songsheet.app`. Move it to Applications. It is signed for your own Mac only; to give it to other people it would need a developer certificate.
+The mixer works the same way: every slider is a word in the song. So the text is always the whole song, easy to read, compare and keep.
 
-## Claude and Codex
+<br clear="right">
 
-Choose **Songsheet > Connect Claude and Codex**. The window shows the exact command for each and runs it only when you click Connect. Then ask, for example: "Write a slow, warm song with Songsheet, and play it for me."
+### Words and keys
 
-They can only reach songs in your songs folder (`Music/Songsheet` unless you choose another) and songs that are open in the app. An AI cannot hear, so it gets numbers: loudness, peaks, and the level and balance of each part and track.
+Lyrics follow the tune, word by word. Play notes on the screen or a MIDI keyboard, and Songsheet writes them down.
 
-When we tried it, Claude wrote new songs by itself; that was with Noctave 1.0. Codex uses all the tools, also with 2.0, but reworks a song that comes with the app rather than making up its own melody.
+<img src="docs/images/keyboard.webp" width="760" alt="A sung line with its lyrics, and the keyboard below it">
 
-## The noctave tool
+## Install
 
-The same engine, for the Terminal. It is inside the app at `Songsheet.app/Contents/MacOS/noctave`.
+1. Get `Songsheet-2.0.dmg` from the [latest release](https://github.com/jurek-zsl/Songsheet/releases/latest). It is about 2.5 MB.
+2. Open it and drag Songsheet to Applications.
+
+It needs macOS 14 or newer and runs on Apple Silicon and Intel. The app is signed and has been checked by Apple. It has no account, no tracking and no ads.
+
+## Write with Claude or Codex
+
+Songsheet has its own MCP server with 14 tools. Choose **Songsheet > Connect Claude and Codex**: the window shows the exact command for each, and runs it only when you click Connect. Then ask:
+
+> Write a slow, warm song with Songsheet, and play it for me.
+
+An AI cannot hear, so it gets numbers instead: loudness, peaks, and the balance of every part and track. It can only reach your songs folder and the songs that are open in the app.
+
+## In the Terminal
+
+The same engine is inside the app, at `Songsheet.app/Contents/MacOS/noctave`.
 
 ```
 noctave check song.song             problems, length and parts
 noctave measure song.song           loudness, peaks and balance
 noctave save song.song out.wav      also .m4a, .mid, .musicxml, or a folder for separate tracks
 noctave import tune.mid out.song    a MIDI file as a song
-noctave play song.song
-noctave mcp                         the server for Claude, Codex and others
 ```
 
-## Tests
+## Good to know
+
+- **The instruments are synths.** Electronic music sounds as it should. A violin or a grand piano is a sketch, unless you load a SoundFont or SFZ instrument of your own.
+- **The singer only sings vowels.** For words people can understand, record a voice.
+- **The songs were checked by measuring**, not by ear: when notes start, how high they are, how loud they are.
+
+[Kinds of music](docs/STYLES.md) says what works well, what works roughly and what is not possible.
+
+## Build it yourself
+
+You need Xcode 26 or newer. Nothing else is downloaded.
 
 ```bash
-Scripts/test.sh
+Scripts/build.sh          # makes build/Songsheet.app, signed for your own Mac
+Scripts/test.sh           # everything except the full sound comparison
+Scripts/test.sh sound     # also saves every track of every song and compares it
 ```
 
-This needs Node as well. [Design notes](docs/DESIGN.md) say how it is built, how it was measured and where new things would go.
-
-## Limits
-
-All instruments are made by a synth. They are sketches: an electronic track sounds as it should, a violin does not sound like a real one unless you load a SoundFont or SFZ instrument of your own. The singer only knows vowels. There is no sheet music on the screen. Nobody has listened to the songs yet; they were judged by measuring. [More](docs/STYLES.md).
+[How it is built](docs/DESIGN.md) shows where things are and where new ones would go. Found a bug or a word that should exist? [Open an issue](https://github.com/jurek-zsl/Songsheet/issues).
 
 ## Licence
 
-[MIT](LICENSE). That covers the app, the engine and the songs that come with it. Songs you write are yours.
+[MIT](LICENSE), for the app, the engine and the songs that come with it. Songs you write are yours.

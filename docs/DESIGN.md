@@ -52,6 +52,10 @@ When the speakers or headphones change, macOS stops the audio engine. Songsheet 
 
 Not tested: a real microphone and a real MIDI keyboard (stand-ins were used), moving to real headphones or a second real speaker while playing, MusicXML in a notation app, macOS before 27 (it is built for 14 and newer), and Intel Macs. Nobody listened: the sound was judged by measuring.
 
+## Making a release
+
+`Scripts/release.sh` builds for Apple Silicon and Intel, signs with a Developer ID certificate, has Apple check the app and the disk image, and writes `build/Songsheet-<version>.dmg` with its SHA-256. Both kinds of processor make the same sound, sample for sample. Before that, set the version in `project.yml` and run `xcodegen generate`, `Scripts/test.sh sound` and `Scripts/play-all.sh`.
+
 ## Old songs stay as they are
 
 A new word never changes the meaning of an old one. If a song has a sound, sample or riff of its own with the name of a newer word, its own wins. In `reader.js`, `mine(name)` asks that, and `FRESH` and `MADE_LATER` list what came later. Whoever adds a word adds it there too, and then runs `same.js` and `Scripts/test.sh sound`.
