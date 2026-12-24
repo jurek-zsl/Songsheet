@@ -109,6 +109,13 @@ public struct Catalog: Sendable {
     }
     public let version: String
     public let sounds: [String: String]
+    /// The sounds in groups, for a list to choose from.
+    public let groups: [Group]
+    public struct Group: Sendable, Identifiable {
+        public let name: String
+        public let sounds: [String]
+        public var id: String { name }
+    }
     public let drums: [String: Int]
     public let kits: [String: String]
     public let words: [String: String]
@@ -131,6 +138,10 @@ public struct Catalog: Sendable {
         }
         version = all["version"] as? String ?? ""
         sounds = all["sounds"] as? [String: String] ?? [:]
+        groups = (all["groups"] as? [[Any]] ?? []).compactMap { row in
+            guard row.count == 2, let name = row[0] as? String, let sounds = row[1] as? [String] else { return nil }
+            return Group(name: name, sounds: sounds)
+        }
         drums = all["drums"] as? [String: Int] ?? [:]
         kits = all["kits"] as? [String: String] ?? [:]
         words = all["words"] as? [String: String] ?? [:]

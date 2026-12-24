@@ -10,6 +10,8 @@ public struct Wave: Sendable {
 public struct Materials: Sendable {
     /// Recordings, by their name in the song.
     public var waves: [String: Wave] = [:]
+    /// SoundFont and SFZ instruments, by their name in the song.
+    public var banks: [String: SoundBank] = [:]
     /// What is in the Scala files, by the path that the song gives.
     public var scales: [String: String] = [:]
     public init() {}
@@ -27,6 +29,7 @@ public final class SampleShelf: @unchecked Sendable {
 
     private let lock = NSLock()
     private var kept: [String: (changed: Date, wave: Wave)] = [:]
+    private var banks: [String: (changed: Date, bank: SoundBank)] = [:]
 
     public init() {}
 
@@ -34,7 +37,11 @@ public final class SampleShelf: @unchecked Sendable {
     public func open(_ report: Report, beside folder: URL?, reach: Reach = .anywhere) -> (materials: Materials, missing: [String: String]) {
         var all = Materials(), missing: [String: String] = [:]
         for (name, path) in report.samples {
-            do { all.waves[name] = try wave(find(path, beside: folder, reach: reach), path) } catch {
+            do {
+                if let (file, choice) = SoundBank.split(path) {
+                    all.banks[name] = try bank(find(file, beside: folder, reach: reach), file, choice, reach)
+                } else { all.waves[name] = try wave(find(path, beside: folder, reach: reach), path) }
+            } catch {
                 missing[name] = "The sound file for \"\(name)\" could not be opened: \(error.localizedDescription)"
             }
         }
@@ -74,6 +81,28 @@ public final class SampleShelf: @unchecked Sendable {
         let wave = try Self.read(url)
         kept[url.path] = (changed, wave)
         return wave
+    }
+
+    private func bank(_ url: URL, _ path: String, _ choice: String, _ reach: Reach) throws -> SoundBank {
+        guard let changed = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date else {
+            throw SongError("there is no file at \(path).")
+        }
+        lock.lock()
+        defer { lock.unlock() }
+        let key = url.path + "\n" + choice
+        if let hit = banks[key], hit.changed == changed { return hit.bank }
+        let bank = try SoundBank.read(url, choice, open: Self.read) { file in
+            if case .inside(let folders) = reach { return folders.contains { file.isInside($0) } }
+            return true
+        }
+        if banks.count > 7 { banks = [:] }
+        banks[key] = (changed, bank)
+        return bank
+    }
+
+    static func rate(of url: URL) -> Double {
+        guard let file = try? AVAudioFile(forReading: url) else { return 44100 }
+        return max(1000, file.fileFormat.sampleRate)
     }
 
     /// Through sixteen bits, as the plugin did, so that songs with recordings sound the same.

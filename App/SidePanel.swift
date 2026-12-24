@@ -306,17 +306,13 @@ struct BeatView: View {
 
 struct SoundsView: View {
     let model: SongModel
-    private static let groups: [(String, [String])] = [
-        ("Bass", ["bass", "sub", "boom", "reese", "growl", "acid"]), ("Keys", ["piano", "epiano", "organ", "clav", "bell", "mallet"]),
-        ("Synths", ["lead", "supersaw", "stab", "hoover", "chip", "pad", "glass"]),
-        ("Strings, Winds and Voices", ["strings", "synthstrings", "brass", "flute", "choir", "pluck", "guitar"]), ("Cut-up Drum Loop", ["chop"]),
-    ]
     var body: some View {
         let all = Reader.shared.catalog
         VStack(alignment: .leading, spacing: 16) {
             Text("Click a name to hear it, + to put it in this part.").font(.caption).foregroundStyle(.secondary)
             if !model.report.own.isEmpty { group("Made in This Song", model.report.own) { _ in "Your own sound" } }
-            ForEach(Self.groups, id: \.0) { name, sounds in group(name, sounds) { all.sounds[$0] ?? "" } }
+            ForEach(all.groups) { part in group(part.name, part.sounds) { all.sounds[$0] ?? "" } }
+            group("Cut-up Drum Loop", ["chop"]) { all.sounds[$0] ?? "" }
             group("Drums", all.drums.filter { $0.value == 1 }.keys.sorted()) { _ in "Drum" }
             group("Effects That Fill Their Step", all.drums.filter { $0.value == 2 }.keys.sorted()) { _ in "Lasts as long as its step" }
             VStack(alignment: .leading, spacing: 6) {

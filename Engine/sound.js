@@ -905,7 +905,9 @@ function Engine() {
     },
   };
   var LOUD = { kick: 0.95, snare: 0.95, hat: 0.45, open: 0.45, ride: 0.3, clap: 0.8 };
-  function drum(name, kit, len) {
+  function drum(name, kit, len, hard) {
+    if (name.indexOf('/') > 0) return INSTRUMENTS.stroke(name.split('/')[0], name.split('/')[1], len, hard);
+    if (!HIT[name] && !FILL[name]) return INSTRUMENTS.more(name);
     if (FILL[name]) return FILL[name](Math.max(0.05, len));
     if (!KIT[kit] || !KIT[kit][name === 'open' ? 'hat' : name]) return HIT[name]();
     var o = built(name, kit),
@@ -1142,6 +1144,79 @@ function Engine() {
     guitar: 0.36,
     chop: 0.72,
   };
+  // the instruments of 2.0: [level, how much of the room they stand in]
+  var MORE = {
+    violin: [0.62, 0.3],
+    viola: [0.62, 0.3],
+    cello: [0.68, 0.28],
+    contrabass: [0.75, 0.2],
+    violins: [0.9, 0.35],
+    cellos: [0.95, 0.33],
+    pizzicato: [1.1, 0.3],
+    harp: [0.75, 0.3],
+    piccolo: [0.5, 0.3],
+    clarinet: [0.58, 0.28],
+    oboe: [0.5, 0.28],
+    bassoon: [0.58, 0.26],
+    sax: [0.62, 0.2],
+    recorder: [0.55, 0.25],
+    trumpet: [0.6, 0.28],
+    trombone: [0.64, 0.28],
+    horn: [0.66, 0.35],
+    horns: [1.0, 0.35],
+    tuba: [0.75, 0.25],
+    timpani: [0.9, 0.3],
+    harpsichord: [1.0, 0.2],
+    celesta: [0.8, 0.3],
+    accordion: [0.8, 0.15],
+    harmonica: [0.5, 0.18],
+    acoustic: [1.0, 0.13],
+    nylon: [1.0, 0.16],
+    twelve: [0.9, 0.15],
+    metal: [1.0, 0.06],
+    upright: [1.5, 0.08],
+    slap: [1.4, 0.02],
+    banjo: [1.0, 0.1],
+    mandolin: [1.0, 0.14],
+    marimba: [1.0, 0.22],
+    vibraphone: [0.75, 0.25],
+    xylophone: [1.0, 0.2],
+    glockenspiel: [0.5, 0.3],
+    tubular: [0.42, 0.35],
+    kalimba: [1.0, 0.2],
+    steelpan: [0.9, 0.15],
+    balafon: [0.9, 0.12],
+    oud: [1.0, 0.14],
+    ney: [0.55, 0.32],
+    duduk: [0.62, 0.35],
+    sitar: [0.9, 0.18],
+    koto: [1.1, 0.2],
+    shamisen: [1.4, 0.14],
+    shakuhachi: [0.55, 0.35],
+    erhu: [0.55, 0.28],
+    kora: [1.0, 0.18],
+    bagpipe: [0.42, 0.15],
+    saron: [0.6, 0.25],
+    bonang: [0.75, 0.25],
+    gender: [0.65, 0.3],
+    gong: [0.55, 0.35],
+    tabla: [0.9, 0.12],
+    darbuka: [0.9, 0.12],
+    riqq: [0.8, 0.12],
+    daf: [0.9, 0.15],
+    djembe: [0.9, 0.1],
+    dundun: [0.9, 0.1],
+    taiko: [1.0, 0.25],
+    cajon: [0.9, 0.08],
+    bongos: [0.8, 0.1],
+    singer: [0.6, 0.32],
+  };
+  Object.keys(MORE).forEach(function (k) {
+    LEVEL[k] = MORE[k][0];
+    WET[k] = MORE[k][1];
+  });
+
+  var INSTRUMENTS = Instruments({ RATE: RATE, hiss: hiss, fade: fade, room: room, sine: sine, metal: metal });
 
   // ---- one hit or note, worked out once and kept
 
@@ -1171,9 +1246,11 @@ function Engine() {
       v;
     if (play) key += JSON.stringify(play);
     if (e.cut) key += JSON.stringify(e.cut);
+    var hard = e.hard === undefined ? 1 : clamp(Math.round(e.hard * 6) / 6, 0.17, 2);
+    if (e.hard !== undefined) key += ' h' + hard + '/' + e.take + (e.vowel || '');
     v = kept[key];
     if (v) return v;
-    seed = 7;
+    seed = 7 + (e.take || 0) * 1009;
     // a note that bends up is read faster, so it has to be made longer
     if (play && (play.curve || play.vibrato)) len = Math.ceil(len * reach(play) * 200) / 200 + 0.02;
     shape = at >= 0 || re >= 0 ? { attack: at >= 0 ? at / 1000 : -1, release: re >= 0 ? re / 1000 : -1 } : null;
@@ -1185,9 +1262,10 @@ function Engine() {
     if (e.drum) {
       ring = 0;
       if (shape) shape.attack = -1;
-      v = pitched(drum(e.drum, e.kit, len), speed);
+      v = pitched(drum(e.drum, e.kit, len, hard), speed);
       if (e.back) v = backwards(v, Math.max(200, (e.step || 0.2) * RATE));
-    } else if (e.slice !== undefined) {
+    } else if (song.wave[e.sound] && song.wave[e.sound].zones) v = banked(song.wave[e.sound], e.note + e.pitch, len, hard, e.back);
+    else if (e.slice !== undefined) {
       s =
         e.sound === 'chop'
           ? [kept['loop' + e.kit + tempo] || (kept['loop' + e.kit + tempo] = loop(e.kit, tempo))]
@@ -1216,7 +1294,8 @@ function Engine() {
     } else {
       if (recipe) v = made(like(recipe), f, len, to);
       else if (MADE[e.sound]) v = made(MADE[e.sound], f, len, to);
-      else v = PLAY[e.sound](f, len, to);
+      else if (PLAY[e.sound]) v = PLAY[e.sound](f, len, to);
+      else v = INSTRUMENTS.play(e.sound, f, len, hard, e.vowel);
       if (to && !recipe && !MADE[e.sound] && e.sound !== 'boom' && e.sound !== 'growl') v = slid(v, f, to, len);
       if (e.back)
         v = (v.length === 2 ? v : [v]).map(function (w) {
@@ -1446,6 +1525,57 @@ function Engine() {
       at = from;
     }
     return sides.length > 1 ? out : [out[0]];
+  }
+  function banked(bank, note, len, hard, back) {
+    // a note of a SoundFont or SFZ instrument: the recordings that belong to its pitch and to how hard it is played
+    var force = clamp(Math.round(80 * Math.pow(hard, 0.7)), 1, 127),
+      near = Math.round(note),
+      out = null;
+    bank.zones.forEach(function (z) {
+      if (near < z.low || near > z.high || force < z.soft || force > z.loud) return;
+      var by = Math.pow(2, ((note - z.root) * z.track + z.cents) / 1200) * (z.rate / RATE),
+        looped = z.end > z.start + 1,
+        let_go = ring || z.release,
+        n = Math.ceil((len + let_go + 0.01) * RATE),
+        most = looped && z.loop ? n : Math.min(n, Math.floor((z.L.length - 1) / by)),
+        sides = [z.L, z.R],
+        g = z.gain,
+        hold = z.hold + z.attack,
+        i,
+        k;
+      if (most < 1) return;
+      if (!out) out = [new Float32Array(n), new Float32Array(n)];
+      for (var s = 0; s < 2; s++) {
+        var w = sides[s],
+          o = new Float32Array(most),
+          span = z.end - z.start,
+          p = 0;
+        for (i = 0; i < most; i++) {
+          k = p | 0;
+          o[i] = w[k] + (w[k + 1 >= z.end && looped && z.loop ? z.start : k + 1] - w[k]) * (p - k);
+          p += by;
+          if (looped && z.loop && p >= z.end && (z.loop === 1 || i < len * RATE)) p -= span * Math.max(1, Math.floor((p - z.start) / span));
+          if (p >= w.length - 1) break;
+        }
+        // how loud it is while it sounds: it rises, stays, falls to where it rests
+        var drop = z.decay > 0 ? Math.pow(Math.max(z.sustain, 1e-4), 1 / (z.decay * RATE)) : 0,
+          v = 1;
+        for (i = Math.floor(hold * RATE); i < most; i++) {
+          v = z.decay > 0 ? Math.max(z.sustain, v * drop) : z.sustain;
+          o[i] *= v;
+        }
+        fade(o, Math.max(0.0005, z.attack), len, let_go);
+        for (i = 0; i < 64 && i < most; i++) o[most - 1 - i] *= i / 64;
+        k = g * (s ? Math.min(1, 1 + z.pan) : Math.min(1, 1 - z.pan));
+        for (i = 0; i < most; i++) out[s][i] += o[i] * k;
+      }
+    });
+    if (!out) return new Float32Array(1);
+    if (back)
+      out = out.map(function (w) {
+        return backwards(w, Math.round(len * RATE));
+      });
+    return out;
   }
   function slice(w, n, pieces, speed, len, back, wraps) {
     var from = Math.floor((w.length * n) / pieces),
@@ -1781,6 +1911,64 @@ function Engine() {
       }
     };
   }
+  function Amplifier() {
+    // a guitar amplifier with a lot of gain, and the box it stands in. Chords go through it as one.
+    var last = [0, 0],
+      deep = [0, 0],
+      a = [0, 0],
+      b = [0, 0],
+      dc = [0, 0],
+      hum = [
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+      ];
+    function box(w, n, m, hz, wide, amount) {
+      // what the box adds around one pitch
+      var r = Math.exp((-Math.PI * wide) / RATE),
+        c = 2 * r * Math.cos((TAU * hz) / RATE),
+        g = (1 - r * r) * amount,
+        i,
+        x,
+        y;
+      for (i = 0; i < n; i++) {
+        x = w[i];
+        y = g * (x - m[1]) + c * m[2] - r * r * m[3];
+        m[1] = m[0];
+        m[0] = x;
+        m[3] = m[2];
+        m[2] = y;
+        w[i] = x * 0.8 + y;
+      }
+    }
+    return function (L, R, n) {
+      [L, R].forEach(function (w, s) {
+        var i,
+          j,
+          x,
+          y,
+          from,
+          sum;
+        for (i = 0; i < n; i++) {
+          deep[s] += (w[i] - deep[s]) * 0.02; // less mud before it breaks
+          x = (w[i] - deep[s] * 0.8) * 34;
+          from = last[s];
+          sum = 0;
+          for (j = 1; j <= 4; j++) {
+            // four times as finely, so that the edges do not fold back
+            y = from + ((x - from) * j) / 4 + 0.25;
+            sum += y > 4 ? 1 : y < -4 ? -1 : Math.tanh(y);
+          }
+          last[s] = x;
+          sum *= 0.25;
+          dc[s] += (sum - dc[s]) * 0.002;
+          a[s] += (sum - dc[s] - a[s]) * 0.4;
+          b[s] += (a[s] - b[s]) * 0.4;
+          w[i] = b[s] * 0.22;
+        }
+        box(w, n, hum[s], 115, 70, 0.7);
+      });
+    };
+  }
   function bend(x) {
     var a = x < 0 ? -x : x;
     if (a > 0.82) {
@@ -1832,6 +2020,13 @@ function Engine() {
         b,
         c,
         v;
+      if (t.amp) {
+        t.amp(L, R, n);
+        for (i = 0; i < n; i++) {
+          L[i] *= t.gain * Math.min(1, 1 - t.side);
+          R[i] *= t.gain * Math.min(1, 1 + t.side);
+        }
+      }
       if (k.crush) {
         a = knob(k, 'crush', spec.crush, (x0 + x1) / 2);
         if (a > 0) crush(L, R, n, a, t.hold);
@@ -1934,6 +2129,13 @@ function Engine() {
         t.knobs = k;
         t.wet = k.reverb ? -1 : WET[e.sound] === undefined ? 0.05 : WET[e.sound];
         t.name = src.drum || src.sound;
+        if (e.sound === 'metal' && src.felt) {
+          // what comes after the amplifier: which side, and how loud
+          if (!t.amp) t.amp = Amplifier();
+          t.gain = (w.quiet || w.soft ? 0.5 : 1) * (w.loud ? 1.5 : 1);
+          t.side = pan;
+          pan = 0;
+        }
         v = voice(e, song, tempo, k);
         if (e.drum === 'kick') kickAt.push(at);
         if (e.drum === 'open') {
@@ -1948,6 +2150,7 @@ function Engine() {
           });
         }
         g = e.vel * (LEVEL[song.sounds[e.sound] ? song.sounds[e.sound].like : e.sound] || 0.8) * 0.6;
+        if (t.amp) g /= t.gain;
         put(t, v, at, g * Math.min(1, 1 - pan), g * Math.min(1, 1 + pan));
         if (w.echo)
           [0.45, 0.22, 0.1].forEach(function (a, c) {
@@ -2150,6 +2353,7 @@ function Engine() {
     voice: voice,
     KIT: KIT,
     PLAY: PLAY,
+    INSTRUMENTS: INSTRUMENTS,
     MADE: MADE,
     HIT: HIT,
     FILL: FILL,

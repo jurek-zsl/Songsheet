@@ -83,13 +83,20 @@ final class Script {
     func hand(_ materials: Materials) -> JSValue {
         let object = JSValue(newObjectIn: context)!
         object.setValue(materials.scales, forProperty: ".scl")
-        for (name, wave) in materials.waves {
-            let sides = [wave.left, wave.right].map { side -> JSValue in
-                let array = context.objectForKeyedSubscript("Float32Array").construct(withArguments: [side.count])!
-                look(array, as: Float.self) { target in _ = target.update(from: side) }
-                return array
+        func array(_ side: [Float]) -> JSValue {
+            let array = context.objectForKeyedSubscript("Float32Array").construct(withArguments: [side.count])!
+            look(array, as: Float.self) { target in _ = target.update(from: side) }
+            return array
+        }
+        for (name, wave) in materials.waves { object.setValue([array(wave.left), array(wave.right)], forProperty: name) }
+        for (name, bank) in materials.banks {
+            let sounds = bank.recordings.map(array)
+            let zones = bank.zones.map { z -> [String: Any] in
+                ["low": z.low, "high": z.high, "soft": z.soft, "loud": z.loud, "root": z.root, "cents": z.cents, "track": z.track, "gain": z.gain,
+                 "pan": z.pan, "hold": z.hold, "attack": z.attack, "decay": z.decay, "sustain": z.sustain, "release": z.release, "loop": z.loop,
+                 "start": z.start, "end": z.end, "rate": z.rate, "L": sounds[z.left], "R": sounds[z.right]]
             }
-            object.setValue(sides, forProperty: name)
+            object.setValue(["zones": zones], forProperty: name)
         }
         return object
     }

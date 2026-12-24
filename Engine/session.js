@@ -37,12 +37,14 @@ function Studio() {
         var beats = score.of(song, where, 'beats');
         score.looped(song, where, t).forEach(function (e) {
           add(e.start, e.end, e.t, e.t + (e.first * t.loop.unit) / beats);
+          if (e.word && e.word.at) add(e.word.at[0], e.word.at[1], e.t, e.t + (e.first * t.loop.unit) / beats);
         });
       }
       if (!n || !score.heard(song, t)) return;
       var bar = where.bar % n;
       t.bars[bar].forEach(function (e) {
         add(e.start, e.end, e.t, e.t + (e.held.length ? e.held[0][1] - e.t + (e.held[0][0] > bar ? 1 : 0) : e.d));
+        if (e.word && e.word.at) add(e.word.at[0], e.word.at[1], e.t, e.t + e.d);
       });
       t.bars.forEach(function (b) {
         b.forEach(function (e) {

@@ -175,8 +175,9 @@ function Pages() {
     if (has(score.DRUMS, s)) return score.DRUMS[s] === 2 ? s + ': x - - -' : s + ': x...x...x...x...';
     if (s === 'chop') return 'chop: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16';
     if (song && has(song.samples, s)) return s + ': C4 - - -';
-    if (/^(bass|sub|boom|reese|growl|acid)$/.test(s)) return s + ': C2 - . C2 | C2 - G1 Bb1';
-    if (/^(pad|glass|strings|synthstrings|choir|organ|supersaw)$/.test(s)) return s + ': Cm | Ab | Eb | Bb';
+    if (/^(bass|sub|boom|reese|growl|acid|upright|slap|contrabass|tuba)$/.test(s)) return s + ': C2 - . C2 | C2 - G1 Bb1';
+    if (has(score.HANDS, s)) return s + ': ' + { tabla: 'teental', darbuka: 'maqsum', riqq: 'maqsum', daf: 'dum . tek dum . dum tek .', djembe: 'bass . slap slap . tone tone slap', dundun: 'don . . don . ko don .', taiko: 'don . don ka [don don] . ka .', cajon: 'bass . slap . bass bass slap .', bongos: 'hi lo hi hi lo hi hi lo' }[s];
+    if (/^(pad|glass|strings|violins|cellos|horns|accordion|synthstrings|choir|organ|supersaw)$/.test(s)) return s + ': Cm | Ab | Eb | Bb';
     return s + ': C4 Eb4 G4 - | Bb4 G4 Eb4 -';
   }
   function addSound(t, shown, name) {
@@ -201,7 +202,8 @@ function Pages() {
     else if (has(score.DRUMS, name)) say = name + (score.DRUMS[name] === 2 ? ': x - . .' : ': x . x .');
     else if (name === 'chop') say = lineFor(name);
     else if (has(song.samples, name)) say = name + ': x - - -';
-    else say = name + (/^(bass|sub|boom|reese|growl|acid)$/.test(name) ? ': C2 Eb2 G2 -' : ': C4 Eb4 G4 -');
+    else if (has(score.HANDS, name)) say = lineFor(name);
+    else say = name + (/^(bass|sub|boom|reese|growl|acid|upright|slap|contrabass|tuba)$/.test(name) ? ': C2 Eb2 G2 -' : /^(cello|cellos|bassoon|trombone|timpani|gong|metal)$/.test(name) ? ': C3 Eb3 G3 -' : /^(piccolo|glockenspiel|xylophone|celesta)$/.test(name) ? ': C6 Eb6 G6 -' : ': C4 Eb4 G4 -');
     return own + '\ntempo 130\n' + say;
   }
 
@@ -275,6 +277,7 @@ function Pages() {
     return JSON.stringify({
       version: score.VERSION,
       sounds: score.SOUNDS,
+      groups: score.GROUPS,
       drums: score.DRUMS,
       kits: score.KITS,
       words: score.WORDS,

@@ -16,8 +16,8 @@ final class CoreTests: XCTestCase {
     override func tearDownWithError() throws { try FileManager.default.removeItem(at: folder) }
 
     func testReaderSaysWhatAndWhere() throws {
-        let text = "tempo 100\npiano: C4 H9 é C4\nbanjo: C4", report = try Reader.shared.read(text)
-        XCTAssertEqual(report.problems.map { (text as NSString).substring(with: $0.range) }, ["H9", "é", "banjo"])
+        let text = "tempo 100\npiano: C4 H9 é C4\nkazoo: C4", report = try Reader.shared.read(text)
+        XCTAssertEqual(report.problems.map { (text as NSString).substring(with: $0.range) }, ["H9", "é", "kazoo"])
         XCTAssertEqual(text.lineAndColumn(at: report.problems[1].start).line, 2)
         XCTAssertEqual(text.lineAndColumn(at: report.problems[2].start).column, 1)
         XCTAssertEqual(report.events, 2)

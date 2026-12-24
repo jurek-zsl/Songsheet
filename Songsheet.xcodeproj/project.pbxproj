@@ -40,6 +40,7 @@
 		B0001A2FE28BE42F3E2B19C0 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74A52A9B74F9020877825844 /* AppDelegate.swift */; };
 		B6657C558799FB2EB349CF1A /* Starters in Resources */ = {isa = PBXBuildFile; fileRef = 62C41774331995FB6E404A14 /* Starters */; };
 		B6EA4215F95A9B5B78DAE7C7 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43CE799D80850372F8FBB309 /* Library.swift */; };
+		C6C36CD56385A38BA6687A97 /* SoundBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 863657B2313B5FA67E199CDC /* SoundBank.swift */; };
 		D3A853D6EB50CE6CFAC3A5B3 /* Conductor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4CABC00B5D3F05194734567 /* Conductor.swift */; };
 		DA1FD83FB4D525426D4E37DE /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5D2A27EBD70630FD5290BAC /* Colors.swift */; };
 		DF2F7C5797607FD510E2F06C /* libSongsheetCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 395B39B44AD37FAB4689C3D0 /* libSongsheetCore.a */; };
@@ -111,6 +112,7 @@
 		74A52A9B74F9020877825844 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7C1E8D063C2B49F9028D6388 /* AppLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLink.swift; sourceTree = "<group>"; };
 		7E2A6D40274BD74E705B5C57 /* SongDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongDocument.swift; sourceTree = "<group>"; };
+		863657B2313B5FA67E199CDC /* SoundBank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundBank.swift; sourceTree = "<group>"; };
 		909A181E3DF4F6C011F7759D /* Engine */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Engine; sourceTree = SOURCE_ROOT; };
 		991BA2EDDD9D9E45BAEE7958 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
 		9D975F8024D6196ED252CE00 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
@@ -251,6 +253,7 @@
 				C928E2FF2795BBBAD5F1FFAF /* Render.swift */,
 				0BEBE3CBDC10FB5755F28049 /* Samples.swift */,
 				EFF77BE6CB0CC5A55575BB98 /* Script.swift */,
+				863657B2313B5FA67E199CDC /* SoundBank.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -438,6 +441,7 @@
 				908F4413735999897D2360E3 /* Render.swift in Sources */,
 				4EF97F8FA2E478EDB8A62DCC /* Samples.swift in Sources */,
 				5F411C909F8E2D2DE59FA5BF /* Script.swift in Sources */,
+				C6C36CD56385A38BA6687A97 /* SoundBank.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

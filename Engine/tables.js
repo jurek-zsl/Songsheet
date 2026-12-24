@@ -178,6 +178,27 @@ function Tables() {
   };
 
   // rhythm cycles, as steps for a line of drums: how many beats, how many steps in a beat, and the strokes
+  // Drums that are played with the hands, their strokes, and which of them stand for x, dum, tek and ka.
+  var HANDS = {
+    tabla: { strokes: 'dha dhin na tin ta tun ti ri ki ka ke kat ge', x: 'na', dum: 'ge', tek: 'na', ka: 'ka' },
+    darbuka: { strokes: 'dum tek ka sak', x: 'tek' },
+    riqq: { strokes: 'dum tek ka', x: 'tek' },
+    daf: { strokes: 'dum tek ka', x: 'dum' },
+    djembe: { strokes: 'bass tone slap', x: 'tone', dum: 'bass', tek: 'slap', ka: 'tone' },
+    dundun: { strokes: 'don ko ka', x: 'don', dum: 'don', tek: 'ko' },
+    taiko: { strokes: 'don ko ka', x: 'don', dum: 'don', tek: 'ka' },
+    cajon: { strokes: 'bass slap tip', x: 'bass', dum: 'bass', tek: 'slap', ka: 'tip' },
+    bongos: { strokes: 'hi lo slap', x: 'hi', dum: 'lo', tek: 'hi', ka: 'slap' },
+  };
+  function struck(drum, word) {
+    // the stroke that a word means on a drum, or null
+    var h = HANDS[drum];
+    if (word === 'doum') word = 'dum';
+    if (word === 'tak' || word === 'tac') word = 'tek';
+    if (h.strokes.split(' ').indexOf(word) >= 0) return word;
+    return word === 'x' || word === 'dum' || word === 'tek' || word === 'ka' ? h[word] || null : null;
+  }
+
   var CYCLES = {
     teental: [16, 1, 'dha dhin dhin dha dha dhin dhin dha dha tin tin ta ta dhin dhin dha'],
     jhaptal: [10, 1, 'dhin na dhin dhin na tin na dhin dhin na'],
@@ -342,6 +363,8 @@ function Tables() {
     SCALES: SCALES,
     TUNINGS: TUNINGS,
     CYCLES: CYCLES,
+    HANDS: HANDS,
+    struck: struck,
     ROMAN: ROMAN,
     cents: cents,
     listed: listed,

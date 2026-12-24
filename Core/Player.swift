@@ -97,7 +97,7 @@ public final class Player: @unchecked Sendable {
         queue.async { [self] in
             shut(fading: true)
             do {
-                let script = try Script(files: ["tables", "reader", "sound", "session"], root: "Studio")
+                let script = try Script(files: ["tables", "reader", "instruments", "sound", "session"], root: "Studio")
                 self.script = script
                 live = try script.call(script.root, "Live")
                 (origin, end, count, slowest, ready) = (0, 0, 0, 0.12, [])

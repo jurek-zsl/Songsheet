@@ -12,7 +12,8 @@ function Score() {
   var tables = Tables(),
     SCALES = tables.SCALES,
     TUNINGS = tables.TUNINGS,
-    CYCLES = tables.CYCLES;
+    CYCLES = tables.CYCLES,
+    HANDS = tables.HANDS;
   var SOUNDS = {
     piano: 'Warm piano',
     epiano: 'Electric piano',
@@ -40,6 +41,71 @@ function Score() {
     mallet: 'Wooden mallets',
     pluck: 'Plucked string',
     guitar: 'Electric guitar',
+    // from here on they came with 2.0
+    violin: 'One violin',
+    viola: 'One viola',
+    cello: 'One cello',
+    contrabass: 'Double bass with a bow',
+    violins: 'A group of violins',
+    cellos: 'A group of cellos',
+    pizzicato: 'Plucked violins',
+    harp: 'Concert harp',
+    piccolo: 'Small, high flute',
+    clarinet: 'Clarinet',
+    oboe: 'Oboe',
+    bassoon: 'Bassoon',
+    sax: 'Tenor saxophone',
+    recorder: 'Wooden recorder',
+    trumpet: 'Trumpet',
+    trombone: 'Trombone',
+    horn: 'French horn',
+    horns: 'Four horns',
+    tuba: 'Tuba',
+    timpani: 'Kettledrums, with notes',
+    harpsichord: 'Harpsichord',
+    celesta: 'Celesta',
+    accordion: 'Accordion',
+    harmonica: 'Mouth organ',
+    acoustic: 'Steel-string guitar',
+    nylon: 'Classical guitar',
+    twelve: 'Twelve-string guitar',
+    metal: 'Distorted guitar and its amplifier',
+    upright: 'Plucked double bass',
+    slap: 'Slapped bass guitar',
+    banjo: 'Banjo',
+    mandolin: 'Mandolin',
+    marimba: 'Marimba',
+    vibraphone: 'Vibraphone',
+    xylophone: 'Xylophone',
+    glockenspiel: 'Small, bright bells',
+    tubular: 'Tubular bells',
+    kalimba: 'Thumb piano',
+    steelpan: 'Steel pan',
+    balafon: 'West African gourd xylophone',
+    oud: 'Arabic lute',
+    ney: 'Reed flute from the Middle East',
+    duduk: 'Armenian oboe, soft and warm',
+    sitar: 'Sitar',
+    koto: 'Japanese zither',
+    shamisen: 'Japanese lute',
+    shakuhachi: 'Japanese bamboo flute',
+    erhu: 'Chinese fiddle',
+    kora: 'West African harp',
+    bagpipe: 'Bagpipe chanter',
+    saron: 'Bright gamelan bars',
+    bonang: 'Small gamelan kettles',
+    gender: 'Soft gamelan bars',
+    gong: 'Large gong, with a note',
+    singer: 'A voice that sings vowels, from the words under it',
+    tabla: 'Two hand drums from India',
+    darbuka: 'Goblet drum',
+    riqq: 'Tambourine from the Middle East',
+    daf: 'Large frame drum',
+    djembe: 'West African hand drum',
+    dundun: 'West African bass drum',
+    taiko: 'Large Japanese drum',
+    cajon: 'Box drum',
+    bongos: 'A pair of bongos',
     chop: 'A drum loop cut in 16 pieces: 1 to 16',
     drums: 'Drum words: kick snare hat open clap tom rim shaker crash ride bell snap tamb',
   };
@@ -58,6 +124,19 @@ function Score() {
     conga: 1,
     snap: 1,
     tamb: 1,
+    clave: 1,
+    woodblock: 1,
+    agogo: 1,
+    triangle: 1,
+    timbale: 1,
+    bongo: 1,
+    surdo: 1,
+    maracas: 1,
+    cabasa: 1,
+    guiro: 1,
+    cuica: 1,
+    splash: 1,
+    china: 1,
     // these last as long as the step does
     riser: 2,
     faller: 2,
@@ -66,6 +145,35 @@ function Score() {
     vinyl: 2,
     rain: 2,
   };
+  // what came with 2.0 gives way to a song that uses the name for something of its own
+  var FRESH = {},
+    GROUPS = [
+      ['Bass', 'bass sub boom reese growl acid upright slap'],
+      ['Keys', 'piano epiano organ clav harpsichord celesta accordion harmonica bell mallet'],
+      ['Synths', 'lead supersaw stab hoover chip pad glass synthstrings'],
+      ['Guitars', 'guitar acoustic nylon twelve metal banjo mandolin pluck'],
+      ['Strings', 'strings violins cellos violin viola cello contrabass pizzicato harp'],
+      ['Winds and Voices', 'flute piccolo recorder clarinet oboe bassoon sax trumpet trombone horn horns tuba brass choir singer'],
+      ['Bars and Bells', 'marimba vibraphone xylophone glockenspiel tubular timpani kalimba steelpan'],
+      ['From Around the World', 'oud ney duduk sitar koto shamisen shakuhachi erhu kora balafon bagpipe saron bonang gender gong'],
+      ['Hand Drums', 'tabla darbuka riqq daf djembe dundun taiko cajon bongos'],
+    ].map(function (g) {
+      return [g[0], g[1].split(' ')];
+    });
+  (
+    'violin viola cello contrabass violins cellos pizzicato harp piccolo clarinet oboe bassoon sax recorder trumpet trombone horn horns tuba timpani ' +
+    'harpsichord celesta accordion harmonica acoustic nylon twelve metal upright slap banjo mandolin marimba vibraphone xylophone glockenspiel ' +
+    'tubular kalimba steelpan balafon singer oud ney duduk sitar koto shamisen shakuhachi erhu kora bagpipe saron bonang gender gong ' +
+    'tabla darbuka riqq daf djembe dundun taiko cajon bongos clave woodblock agogo triangle timbale bongo surdo maracas cabasa guiro cuica splash china'
+  )
+    .split(' ')
+    .forEach(function (n) {
+      FRESH[n] = 1;
+    });
+  function old(name) {
+    // a name that 1.0 had
+    return (has(SOUNDS, name) || has(DRUMS, name)) && !has(FRESH, name);
+  }
   var KITS = {
     808: 'Long, round and electronic',
     909: 'House and techno',
@@ -74,6 +182,47 @@ function Score() {
     dusty: 'Soft and worn',
     hard: 'Distorted',
   };
+  var BANK = /\.(sf2|sf3|sfz)(\s|$)/i;
+  function meant(name) {
+    // the names that look most like a wrong one, or some to start with
+    var all = Object.keys(SOUNDS).concat(Object.keys(DRUMS)),
+      best = all
+        .map(function (n) {
+          return [apartness(n, name), n];
+        })
+        .filter(function (x) {
+          return x[0] <= Math.max(1, Math.min(name.length, x[1].length) / 3);
+        })
+        .sort(function (a, b) {
+          return a[0] - b[0];
+        })
+        .slice(0, 3)
+        .map(function (x) {
+          return x[1];
+        });
+    if (best.length) return 'Did you mean ' + best.join(' or ') + '?';
+    return 'Try piano, strings, bass, lead, acoustic or drums; the Sounds panel and the guide list all of them.';
+  }
+  function apartness(a, b) {
+    // how many letters have to change
+    var row = [],
+      i,
+      j,
+      last,
+      keep;
+    if (Math.abs(a.length - b.length) > 3) return 99;
+    for (j = 0; j <= b.length; j++) row[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      last = row[0];
+      row[0] = i;
+      for (j = 1; j <= b.length; j++) {
+        keep = row[j];
+        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, last + (a[i - 1] === b[j - 1] ? 0 : 1));
+        last = keep;
+      }
+    }
+    return row[b.length];
+  }
   var WORDS = {
     quiet: 'Half as loud',
     soft: 'Half as loud',
@@ -480,6 +629,7 @@ function Score() {
     to: 'A recording up to this second: (to 4)',
     stretch: 'A recording slower or faster, at the same pitch: (stretch 120) is longer',
     fit: 'A recording made as long as the step, at the same pitch',
+    whole: 'A recording that plays to its end, however long the step is',
   };
   function how(text, note) {
     // note(word) gives the pitch of a word, or null. Gives what was understood, or a sentence about what was not.
@@ -506,7 +656,7 @@ function Score() {
       } else if (has(FORCE, w)) out.force = FORCE[w];
       else if ((m = /^([a-z]+)>([a-z]+)$/.exec(w)) && has(FORCE, m[1]) && has(FORCE, m[2])) out.swell = [FORCE[m[1]], FORCE[m[2]]];
       else if (w === 'swell') out.swell = [0.3, 1.2, 0.3];
-      else if (/^(legato|staccato|tenuto|accent|palm|harmonic|scoop|fall|shake|mordent|turn|open|fit)$/.test(w)) out[w] = 1;
+      else if (/^(legato|staccato|tenuto|accent|palm|harmonic|scoop|fall|shake|mordent|turn|open|fit|whole)$/.test(w)) out[w] = 1;
       else if (w === 'strum' || w === 'roll') {
         out.strum = w === 'roll' ? 0.06 : 0.016;
         if (/^(up|down)$/.test(words[i + 1] || '')) if (words[++i] === 'up' && w === 'strum') out.strum *= -1;
@@ -646,10 +796,13 @@ function Score() {
       }
     }
 
+    function mine(name) {
+      return has(song.sounds, name) || has(song.samples, name);
+    }
     function track(name, words, body, from, spot, shift) {
       var t = {
-          sound: has(DRUMS, name) ? 'drums' : name,
-          drum: has(DRUMS, name) ? name : null,
+          sound: has(DRUMS, name) && !mine(name) ? 'drums' : name,
+          drum: has(DRUMS, name) && !mine(name) ? name : null,
           kit: words.kit || '',
           words: words,
           knobs: words.knobs || {},
@@ -661,10 +814,12 @@ function Score() {
         bars = [],
         i,
         start = 0,
-        sliced = name === 'chop' || has(song.samples, name),
+        sliced = name === 'chop' || (has(song.samples, name) && !BANK.test(song.samples[name])),
+        struck = has(HANDS, name) && !mine(name),
         ctx = words.ctx || hand(),
         made = manner(words, t.knobs);
       if (made) t.how = made;
+      if (has(song.samples, name) ? BANK.test(song.samples[name]) : has(FRESH, name) && !mine(name)) t.felt = true; // how hard a note is played changes its colour
       t.source = [name, words, body, from, spot, shift];
       for (i = 0; i <= body.length; i++)
         if (i === body.length || body[i] === '|') {
@@ -972,9 +1127,15 @@ function Score() {
               if (p === 'X') vel *= 1.35;
               if (p === 'o') vel *= 0.45;
               if (t.drum) drums.push(t.drum);
+              else if (struck) drums.push(name + '/' + tables.struck(name, 'x'));
               else if (sliced) slices.push(-1);
               else return false;
               return true;
+            }
+            if (struck) {
+              n = tables.struck(name, lower);
+              if (n) drums.push(name + '/' + n);
+              return !!n;
             }
             if (t.sound === 'drums') {
               if (!has(DRUMS, lower)) return false;
@@ -1004,6 +1165,8 @@ function Score() {
           last = null;
           if (wrong) return bad(A, B, wrong);
           if (t.sound === 'drums') return bad(A, B, '"' + whole + '" is not a drum. Try ' + list(DRUMS) + '.');
+          if (struck)
+            return bad(A, B, '"' + whole + '" is not a stroke of the ' + name + '. Try x, ' + HANDS[name].strokes.split(' ').join(', ') + ', or a rhythm by itself, such as ' + (name === 'tabla' ? 'teental' : 'maqsum') + '.');
           if (sliced)
             return bad(
               A,
@@ -1073,9 +1236,17 @@ function Score() {
           c.more = { semis: (c.more ? c.more.semis : 0) + shift, degrees: c.more ? c.more.degrees : 0 };
         });
 
-      if (t.knobs.steps) {
+      var cycle = struck && cells.length === 1 && body.trim().toLowerCase();
+      cycle = cycle && has(CYCLES, cycle) ? CYCLES[cycle] : null;
+      if (cycle) {
+        // a rhythm by its name
+        i = from + body.search(/\S/);
+        mark('drum', i, i + body.trim().length);
+        cells = [{ a: 0, b: cycle[2].length, text: cycle[2], place: [i, i + body.trim().length] }];
+      }
+      if (t.knobs.steps || cycle) {
         // a line that runs on its own: every step has a length, and it goes round without looking at the bars
-        var loop = { unit: t.knobs.steps[0] * 4, size: 0, events: [] };
+        var loop = { unit: t.knobs.steps ? t.knobs.steps[0] * 4 : 1 / cycle[1], size: 0, events: [] };
         loop.events.bar = 0;
         cells.forEach(function (c) {
           var size = total_of(items(c.text, c.a, c.b, [0, 0]));
@@ -1135,6 +1306,81 @@ function Score() {
         t.bars.push(out);
       });
       (section ? section.tracks : always).push(t);
+    }
+    function sing(t, text, from) {
+      // words under the notes of a line: "moun-tain" is two notes, - or _ holds the word before for one more
+      var bars = [],
+        start = 0,
+        left = 0,
+        where = null,
+        i,
+        said = [];
+      function notes(bar) {
+        // the steps of a bar in the order they sound, the highest voice first
+        var seen = {};
+        return bar
+          .filter(function (e) {
+            var k = Math.round(e.t * 1e6);
+            if (!e.notes.length || seen[k]) return false;
+            return (seen[k] = true);
+          })
+          .sort(function (a, b) {
+            return a.t - b.t;
+          });
+      }
+      function words(a, b) {
+        var out = [],
+          re = /\S+/g,
+          m,
+          part,
+          cut;
+        re.lastIndex = a;
+        while ((m = re.exec(text)) && m.index < b) {
+          if (/^[-_.]+$/.test(m[0])) {
+            m[0].split('').forEach(function () {
+              out.push(null);
+            });
+            continue;
+          }
+          cut = /([^-]+)(-?)/g;
+          while ((part = cut.exec(m[0]))) out.push({ text: part[1], more: !!part[2], at: [from + m.index + part.index, from + m.index + part.index + part[1].length] });
+        }
+        return out;
+      }
+      for (i = 0; i <= text.length; i++)
+        if (i === text.length || text[i] === '|') {
+          bars.push([start, i]);
+          start = i + 1;
+        }
+      if (bars.length > 1 && !text.slice(bars[0][0], bars[0][1]).trim()) bars.shift();
+      if (bars.length > 1 && !text.slice(bars[bars.length - 1][0], bars[bars.length - 1][1]).trim()) bars.pop();
+      var place = t.loop ? [t.loop.events] : t.bars;
+      function give(list, steps) {
+        list.forEach(function (w, i) {
+          if (w) {
+            mark('section', w.at[0], w.at[1]);
+            said.push(w);
+          }
+          if (i < steps.length) steps[i].word = w || (i ? { text: (steps[i - 1].word || {}).text || '', held: true } : undefined);
+          else if (w) {
+            left++;
+            where = where || w.at;
+          }
+        });
+      }
+      if (bars.length === 1 && place.length > 1)
+        give(
+          words(0, text.length),
+          place.reduce(function (all, b) {
+            return all.concat(notes(b));
+          }, [])
+        );
+      else
+        bars.forEach(function (b, n) {
+          give(words(b[0], b[1]), n < place.length ? notes(place[n]) : []);
+        });
+      if (left) bad(where[0], where[1], left === 1 ? 'There is no note left for this word.' : 'There are no notes left for these ' + left + ' words.');
+      t.lyrics = [text, from];
     }
     function apart(text, a, b) {
       // the voices of a bar, which stand between &
@@ -1603,8 +1849,7 @@ function Score() {
         mark('word', a, a + m[1].length);
         mark('section', a + m[1].length + m[0].slice(a - from + m[1].length).search(/\S/), rest);
         if (
-          has(SOUNDS, name) ||
-          has(DRUMS, name) ||
+          old(name) ||
           name === 'play' ||
           name === 'master' ||
           name === 'constructor' ||
@@ -1620,7 +1865,7 @@ function Score() {
       if ((m = /^\s*([A-Za-z][\w-]*)\s*=\s*(.*)$/.exec(line))) {
         // a riff: a name for some steps
         mark('section', a, a + m[1].length);
-        if (pitches(m[1]) || has(DRUMS, m[1].toLowerCase()) || /^[xXo]+$/.test(m[1]))
+        if (pitches(m[1]) || (has(DRUMS, m[1].toLowerCase()) && old(m[1].toLowerCase())) || /^[xXo]+$/.test(m[1]))
           return bad(a, a + m[1].length, '"' + m[1] + '" means something already. Try another name.');
         riffs[m[1]] = m[2];
         return;
@@ -1631,9 +1876,14 @@ function Score() {
         words = { knobs: {}, kit: '' };
         var spot = { start: a, name: a + name.length, end: a + m[1].length, at: {} };
         first = a + name.length;
-        if (!has(SOUNDS, name) && !has(DRUMS, name) && !has(song.sounds, name) && !has(song.samples, name))
-          return bad(a, a + name.length, 'There is no sound called "' + name + '". Try ' + list(SOUNDS) + '.');
+        if (name !== 'lyrics' && !has(SOUNDS, name) && !has(DRUMS, name) && !has(song.sounds, name) && !has(song.samples, name))
+          return bad(a, a + name.length, 'There is no sound called "' + name + '". ' + meant(name));
         mark('word', a, first);
+        if (name === 'lyrics' && !mine(name)) {
+          var above = section ? section.tracks : always;
+          if (!above.length) return bad(a, first, 'Lyrics go under the line of notes that they are sung to.');
+          return sing(above[above.length - 1], line.slice(m[0].length), from + m[0].length);
+        }
         settings(
           m[1].slice(name.length),
           first,
@@ -1715,6 +1965,7 @@ function Score() {
         }
         if (s.like.without.indexOf(name) >= 0 || s.like.without.indexOf(t.sound) >= 0) return;
         track(t.source[0], t.source[1], t.source[2], t.source[3], t.source[4], (t.source[5] || 0) + s.like.up);
+        if (t.lyrics && s.tracks.length) sing(s.tracks[s.tracks.length - 1], t.lyrics[0], t.lyrics[1]);
       });
       mine.forEach(function (t) {
         if (used.indexOf(t) < 0) s.tracks.push(t);
@@ -2069,6 +2320,7 @@ function Score() {
           b = Math.max(a + 0.02, b);
           vel *= 1 - dice(luck + 5) * loose * 0.6;
         }
+        var worded = false;
         function add(at, len, note, more, v) {
           var o = {
             at: at,
@@ -2081,6 +2333,16 @@ function Score() {
             pitch: e.pitch,
             back: e.back,
           };
+          if (e.word && !more.drum) {
+            if (!worded) o.word = e.word;
+            if (t.sound === 'singer') o.vowel = vowel(e.word.text);
+          }
+          worded = true;
+          if (t.felt) {
+            // how hard it is played, which changes the colour too, and one of three takes, so that repeats are not all the same
+            o.hard = (vel * v * (w.arp ? 1 : Math.sqrt(e.notes.length || 1))) / ((w.quiet || w.soft ? 0.5 : 1) * (w.loud ? 1.5 : 1));
+            o.take = Math.floor(at * 97) % 3;
+          }
           Object.keys(more).forEach(function (k) {
             o[k] = more[k];
           });
@@ -2112,6 +2374,24 @@ function Score() {
     });
     return out;
   }
+  function vowel(word) {
+    // the vowel that is held when a word is sung, as far as spelling tells
+    var w = word.toLowerCase().replace(/[^a-z]/g, ''),
+      m = /[aeiouy]+/g,
+      hit,
+      last = '';
+    if (!/[aeiouy]/.test(w)) return /[mn]/.test(w) ? 'm' : 'a';
+    while ((hit = m.exec(w))) {
+      if (hit[0] === 'e' && last && hit.index + 1 === w.length) break; // the silent e at the end
+      if (hit[0] === 'y' && hit.index === 0) continue;
+      last = last || hit[0];
+    }
+    if (/^(ee|ea|ie|y|ey|i)$/.test(last)) return 'i';
+    if (/^(oo|ou|u|ew|ue|ui)$/.test(last)) return 'u';
+    if (/^(oa|ow|au|aw|o|oe|oh)$/.test(last)) return 'o';
+    if (/^(ai|ay|ei|e|eh|ae)$/.test(last)) return 'e';
+    return last[0] === 'o' ? 'o' : last[0] === 'e' ? 'e' : 'a';
+  }
   function played(e, a, b, tempo, on, t, add) {
     // a step with words in brackets, or on a line that is played in its own way
     var h = e.how,
@@ -2136,7 +2416,8 @@ function Score() {
     e.slices.forEach(function (n) {
       var more = { slice: n, pieces: (t.knobs.slices || [16])[0], kit: t.kit };
       if (h.from || h.until || h.stretch || h.fit) more.cut = [h.from || 0, h.until || 0, h.fit ? 0 : h.stretch || 100];
-      add(a, len, 0, more, force);
+      if (h.whole && !more.cut) more.cut = [0, 0, 100];
+      add(a, h.whole ? 600 : len, 0, more, force);
     });
     if (!many) return;
     if (h.harmonic) play.touch = 'harmonic';
@@ -2242,6 +2523,9 @@ function Score() {
     MOST_EVENTS: MOST_EVENTS,
     MOST_STEPS: MOST_STEPS,
     SOUNDS: SOUNDS,
+    GROUPS: GROUPS,
+    FRESH: FRESH,
+    HANDS: HANDS,
     DRUMS: DRUMS,
     KITS: KITS,
     WORDS: WORDS,

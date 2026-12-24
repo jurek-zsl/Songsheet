@@ -107,6 +107,8 @@ chop: 1 2 3 4 5 6 7 8 | [1 1] 3 11 5 [7 8] 15*4 13~ 5
 | Synths | `lead`, `supersaw` huge and wide, `stab` a short rave chord, `hoover`, `chip` an old game console, `pad`, `glass` |
 | Others | `strings`, `synthstrings`, `choir`, `brass`, `flute`, `pluck`, `guitar` |
 
+There are many more under **Instruments**.
+
 A line with only chords or notes and no sound is played by the piano.
 
 ## Chords
@@ -117,7 +119,7 @@ A capital letter, `#` or `b` if you need it, then one of these. Nothing after th
 
 - `C/G` puts a G below the chord.
 - Chords stay in the octave around middle C, so they move smoothly. To place each note yourself, write `C3+G3+E4`.
-- The bass sounds (`bass`, `sub`, `boom`, `reese`, `growl`, `acid`) play only the lowest note of a chord, in octave 2. So the same chords can be given to both:
+- The six bass sounds (`bass`, `sub`, `boom`, `reese`, `growl`, `acid`) play only the lowest note of a chord, in octave 2. So the same chords can be given to both:
 
 ```
 epiano: Dm9 | G13 | Cmaj9 | Am7/G
@@ -303,15 +305,38 @@ voice: C4 . E4 .
 | --- | --- |
 | `x(from 12.5)`, `x(from 12.5 to 20)` | A part of the recording, in seconds |
 | `x(stretch 120)` | A fifth longer. 25 to 400; 50 is twice as fast. |
+| `x(whole)` | Plays to its end, however short the step is. For a long recording such as a sung verse. |
 | `x(fit)` | As long as the step and its dashes, so `x(fit) - - -` fills a bar |
 | `x^-3` | Three half steps lower. It gets longer too, unless there is a `stretch 100` or `fit`. |
 
 ```
 sample take: take1.wav
 tempo 90
-take: x(from 0.4 to 11) - - - | - - - - | - - - - | - - - -
+take: x(whole, from 0.4) | . | . | .
 piano: Am | F | C | G
 ```
+
+### Recording in Songsheet
+
+The microphone button records you while the song plays. macOS asks once whether Songsheet may use the microphone. The take is kept beside the song in a folder called Recordings, and a `sample` line and a line with `x(whole, from …)` are written for you, so that it starts together with the part. Use headphones, or the song is recorded too.
+
+## Words and the singer
+
+A `lyrics:` line goes under the line that it is sung to:
+
+```
+tempo 84
+key G major
+singer: 5@3 1 2 3 | 5 - 3 - | 2 3 [2 1] 7@3 | 1 - - -
+lyrics: Morn-ing on the | wa-ter, | slow and sil- ver | light
+piano: G | D | C D | G
+```
+
+- Each word goes to one note. `-` inside a word cuts it into syllables. A `-` or `_` by itself lets the word before go on for one more note.
+- With `|` the words keep to their bars; without it they run on.
+- Words are shown and lit while the song plays, and go into MIDI and MusicXML files.
+
+`singer` sings the vowels of these words: *ah*, *eh*, *ee*, *oh*, *oo* and a hum for *mm*. It does not say consonants, so nobody will understand a text. English spelling is not a good guide to vowels; write `ah` or `oo` where it guesses wrong. For a real song, record a voice.
 
 ## Tuning
 
@@ -440,6 +465,68 @@ hat:               x x x x
 
 A part that only has such lines is as long as the longest of them.
 
+## Instruments
+
+| Group | Sounds |
+| --- | --- |
+| Strings | `violin` `viola` `cello` `contrabass`, groups of them: `violins` `cellos`, plucked: `pizzicato` `harp` |
+| Winds | `piccolo` `recorder` `clarinet` `oboe` `bassoon` `sax` `trumpet` `trombone` `horn` `horns` `tuba` |
+| Voice | `singer`; see **Words and the singer** |
+| Keys | `harpsichord` `celesta` `accordion` `harmonica` |
+| Guitars | `acoustic` with steel strings, `nylon`, `twelve` with twelve strings, `metal` distorted, `banjo` `mandolin` |
+| Bass | `upright` plucked double bass, `slap` |
+| Bars and bells | `marimba` `vibraphone` `xylophone` `glockenspiel` `tubular` `timpani` `kalimba` `steelpan` |
+| Middle East | `oud` `ney` `duduk` |
+| India | `sitar` |
+| East Asia | `koto` `shamisen` `shakuhachi` `erhu` |
+| Africa | `kora` `balafon` |
+| Gamelan | `saron` `bonang` `gender` `gong` |
+| Europe | `bagpipe` |
+
+They are worked out by the synth from how such instruments sound. They are sketches, not recordings: a close-up solo violin will not fool anyone. For the real thing, use **SoundFont and SFZ** files.
+
+- Played harder, they get brighter as well as louder. Use `(pp)`, `(ff)` and `dynamics` rather than `volume` for that.
+- `metal` goes through an amplifier, so chords growl together. Power chords such as `E5@2` are clearer than full ones. `metal palm: E2*4` gives short, dark strokes.
+- Good places to play: `violin` G3 to E7, `cello` C2 to A5, `horn` B1 to F5, `trumpet` F#3 to D6, `clarinet` D3 to Bb6, guitars E2 to E6, `upright` E1 to G4. Other notes work, but sound less like it.
+
+### Drums played with the hands
+
+These have a line of their own and strokes by name. `x` is the usual stroke, `X` loud, `o` soft.
+
+| Drum | Strokes |
+| --- | --- |
+| `tabla` | `dha` `dhin` `na` `tin` `ta` `tun` `ti` `ri` `ki` `ka` `ke` `kat` `ge` |
+| `darbuka` | `dum` `tek` `ka` `sak` |
+| `riqq`, `daf` | `dum` `tek` `ka` |
+| `djembe` | `bass` `tone` `slap` |
+| `dundun`, `taiko` | `don` `ko` `ka` |
+| `cajon` | `bass` `slap` `tip` |
+| `bongos` | `hi` `lo` `slap` |
+
+`dum`, `tek` and `ka` work on all of them.
+
+More drums for a `drums:` line, or a line of their own: `clave` `woodblock` `agogo` `triangle` `timbale` `bongo` `surdo` `maracas` `cabasa` `guiro` `cuica` `splash` `china`.
+
+### Rhythms by name
+
+One of these words alone on the line of a hand drum plays that cycle, round and round, however long the bars are:
+
+| From | Rhythms |
+| --- | --- |
+| North Indian tala | `teental` 16 beats, `jhaptal` 10, `ektal` 12, `rupak` 7, `keherwa` 4, `dadra` 3 |
+| Arabic iqa' | `maqsum` `baladi` `saidi` 4 beats, `malfuf` `ayyub` 2, `samai` 10 half beats |
+| Turkish usul | `sofyan` `duyek` 4 beats, `aksak` 9 half beats |
+
+```
+tempo 96
+key D3 bayati
+darbuka: maqsum
+riqq quiet: x*2 x*2 x*2 x*2
+oud: 1 - [4 3] 2 | 3 2(slide 1) 1 -
+```
+
+A drummer changes a cycle all the time; write the strokes yourself for that.
+
 ## Ways to play a note
 
 Words in brackets after a step say how it is played. Several can stand together: `C4(trill, pp)`.
@@ -556,6 +643,23 @@ bass: A1 | A1 | C2 | E2
 | `like verse up 3` | Moved by half steps; `down 3` too |
 | `like verse without drums` | Leaves lines out. Several go with commas. |
 
+## SoundFont and SFZ
+
+If you have instruments as `.sf2` or `.sfz` files, a `sample` line opens them, and the name plays notes like any other sound:
+
+```
+sample grand: ~/Sounds/piano.sf2
+sample brass-section: ~/Sounds/orchestra.sf2 61
+sample harp2: harp/harp.sfz
+
+grand: C4+E4+G4(p) - G4(ff) -
+```
+
+- After the file stands which sound in it you want, by number, `bank:number` or name. Without it, the first one plays.
+- The notes and how hard they are played choose the recordings, and long notes go round in the loops of the file.
+- Filters, vibrato and other movements written in such files are left out. In SFZ files, only the first of several takes is used. `.sf3` files cannot be read.
+- Songsheet comes with no such files. Look at the licence of those you download before you share music made with them.
+
 ## Chance
 
 `?`, `{ }` and `human` use the same luck each time a song is saved, so a saved song is always the same. When a song goes round while playing, each round is different.
@@ -564,8 +668,9 @@ bass: A1 | A1 | C2 | E2
 
 Noctave does not have these:
 
-- Sung words, recording, MIDI in or out, and sheet music.
-- Real recorded instruments. All sounds are made by the synth, except your own sound files.
+- A voice that sings words that can be understood. `singer` only has vowels.
+- Real recorded instruments. All sounds are made by the synth, except your own sound files, SoundFonts and SFZ instruments.
+- Sheet music on the screen. Save as MusicXML and open that in a notation app.
 
 A song can have 1000 bars and 20000 notes and hits, and a bar can have 128 steps. What goes past that is not played.
 
