@@ -102,7 +102,9 @@ public enum AppLink {
         guard app.pathExtension == "app" else { throw SongError("The Songsheet app is not running.") }
         let open = Process()
         open.executableURL = URL(filePath: "/usr/bin/open")
-        open.arguments = ["-g", app.path]
+        // tests have a home of their own
+        let own = ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("SONGSHEET_") }.flatMap { ["--env", "\($0.key)=\($0.value)"] }
+        open.arguments = ["-g"] + own + [app.path]
         open.standardOutput = FileHandle.nullDevice
         open.standardError = FileHandle.nullDevice
         try open.run()

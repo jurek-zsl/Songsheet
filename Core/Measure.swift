@@ -105,7 +105,7 @@ private final class Balance {
 
 private func rounded(_ x: Double, _ digits: Int = 1) -> Double {
     let p = pow(10, Double(digits))
-    return (x * p).rounded() / p
+    return (x * p).rounded() / p + 0  // no "-0"
 }
 private func decibels(_ x: Double) -> Double { rounded(20 * log10(max(x, 1e-6))) }
 
@@ -157,7 +157,7 @@ public struct Measurements: Codable, Sendable {
             var peak = 0.0
             for (side, sound) in [bar.left, bar.right].enumerated() {
                 peak = max(peak, truePeak(tail[side] + sound))
-                tail[side] = Array((tail[side] + sound).suffix(12))
+                tail[side] = Array((tail[side] + sound).suffix(reach))
                 clipped += sound.count { abs($0) >= 0.9999 }
             }
             top = max(top, peak)
@@ -198,15 +198,17 @@ public struct Measurements: Codable, Sendable {
             })
     }
 
-    /// The highest point also between the samples, four times as fine. The first twelve numbers are what came before.
-    private static let between: [[Float]] = (0..<4).map { phase in
-        (0..<12).map { tap in
-            let x = Double(tap) - 5.5 + (Double(phase) - 1.5) / 4, w = 0.5 + 0.5 * cos(.pi * x / 6.5)
-            return Float(x == 0 ? 1 : sin(.pi * x) / (.pi * x) * w)
+    /// The seven places between two samples: windowed sincs that are 48 samples long.
+    private static let reach = 48
+    private static let between: [[Float]] = (1...7).map { step in
+        let taps = (0..<reach).map { n -> Double in
+            let x = Double(n - reach / 2 + 1) - Double(step) / 8, turn = .pi * x
+            return sin(turn) / turn * (0.42 + 0.5 * cos(turn * 2 / Double(reach + 1)) + 0.08 * cos(turn * 4 / Double(reach + 1)))
         }
+        return taps.map(Float.init)
     }
     private static func truePeak(_ sound: [Float]) -> Double {
-        guard sound.count > 12 else { return 0 }
+        guard sound.count > reach else { return 0 }
         var top = Double(vDSP.maximumMagnitude(sound))
         for taps in between { top = max(top, Double(vDSP.maximumMagnitude(vDSP.convolve(sound, withKernel: taps)))) }
         return top

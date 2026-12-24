@@ -9,7 +9,7 @@ enum Answers {
 
     private static var documents: [SongDocument] { NSDocumentController.shared.documents.compactMap { $0 as? SongDocument } }
     private static func isOpen(_ url: URL) -> SongDocument? {
-        documents.first { $0.fileURL?.resolvingSymlinksInPath().path == url.resolvingSymlinksInPath().path }
+        documents.first { $0.fileURL?.real.path == url.real.path }
     }
 
     private static func act(_ request: LinkRequest) async throws -> LinkReply {
@@ -17,11 +17,12 @@ enum Answers {
         case .status:
             let now = Conductor.shared, bar = now.bar
             return LinkReply(
-                open: documents.compactMap { $0.fileURL?.resolvingSymlinksInPath().path },
+                open: documents.compactMap { $0.fileURL?.real.path },
                 playing: now.owner.map {
-                    .init(
-                        song: $0.document?.displayName ?? "", path: $0.document?.fileURL?.path, part: bar?.name ?? "", bar: (bar?.bar ?? 0) + 1,
-                        bars: bar?.bars ?? $0.section?.bars ?? 0, looping: $0.loop != nil)
+                    let order = $0.report.order, first = order.indices.contains(now.began) ? $0.report.sections[order[now.began]] : nil
+                    return .init(
+                        song: (($0.document?.displayName ?? "") as NSString).deletingPathExtension, path: $0.document?.fileURL?.path, part: bar?.name ?? first?.name ?? "", bar: (bar?.bar ?? 0) + 1,
+                        bars: bar?.bars ?? first?.bars ?? 0, looping: $0.loop != nil)
                 })
         case .stop:
             Conductor.shared.stop()

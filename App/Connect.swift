@@ -76,6 +76,10 @@ struct ConnectView: View {
             }
             HelperCard(helper: Helper(kind: .claude))
             HelperCard(helper: Helper(kind: .codex))
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Then ask for a song, and say that it should be written in Noctave:").font(.callout).foregroundStyle(.secondary)
+                Text("“Write a slow, warm song in Noctave with Songsheet, and play it for me.”").textSelection(.enabled)
+            }
             DisclosureGroup("Claude desktop app and other MCP clients") {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Add this to the client's settings file yourself. For the Claude desktop app: Settings, Developer, Edit Config.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

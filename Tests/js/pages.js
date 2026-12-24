@@ -49,5 +49,10 @@ for (const f of fs.readdirSync(at('Starters'))) {
   live.set(two, {}, 1, -1, -1); ok([next(), next(), next()].join() === 'a0,a1,b0', 'in order'); live.set(two.replace('F4', 'G4'), {}, 2, -1, -1); ok(next() === 'b1' && next() === 'a0', 'goes on');
   live.set(two, {}, 3, 1, -1); ok([next(), next(), next()].join() === 'b0,b1,b0', 'round one part'); live.set(two, {}, 4, -1, 0); ok(next() === 'a0', 'jumps'); live.set('', {}, 5, -1, -1); ok(live.next() === null, 'nothing to play'); }
 { const w = S.Whole('tempo 300\nbell: C5', {}, -1, true); let n = 0, b; while ((b = w.next())) n += b.n; ok(n > 44100 * 1.5 && w.next() === null, 'rings out ' + n / 44100); }
+// notes that were prepared sound the same
+{ const text = fs.readFileSync(path.join(__dirname, '../../Starters/15 Nerve Riot.song'), 'utf8'), a = g.Studio().Live(), b = g.Studio().Live(); let same = true, prepared = 0;
+  for (const l of [a, b]) l.set(text, {}, 1, -1, 5);
+  for (let i = 0; i < 8; i++) { while (b.prepare()) prepared++; const x = a.next(), y = b.next(); same = same && x.n === y.n && x.L.every((v, k) => v === y.L[k]) && x.R.every((v, k) => v === y.R[k]); }
+  ok(same && prepared > 50, 'prepared notes, ' + prepared); }
 console.log(fails ? fails + ' FAILED' : 'pages ok');
 process.exit(fails ? 1 : 0);

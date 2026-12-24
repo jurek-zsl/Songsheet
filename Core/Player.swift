@@ -65,6 +65,7 @@ public final class Player: @unchecked Sendable {
     private var end = 0
     private var count = 0
     private var slowest = 0.12
+    private var more = true  // notes of the coming bar to prepare
     private var retry = Date.distantPast
 
     // these are read from anywhere, behind the lock
@@ -77,7 +78,10 @@ public final class Player: @unchecked Sendable {
     public struct Counts: Sendable {
         public var bars = 0
         public var gaps = 0
+        /// The bar that came too late.
+        public var lastGap: Int?
         public var restarts = 0
+        /// Without the first, which nobody waits for in the middle of the music.
         public var slowestBar = 0.0
     }
 
@@ -140,6 +144,7 @@ public final class Player: @unchecked Sendable {
 
     private func give(_ song: Song, jump: Int?) throws {
         guard let script, let live else { return }
+        more = true
         _ = try script.call(live, "set", [song.text, script.waves(song.waves), song.version, song.loop ?? -1, jump ?? -1])
     }
 
@@ -155,7 +160,13 @@ public final class Player: @unchecked Sendable {
     private func tick() {
         guard live != nil else { return }
         guard let engine, engine.isRunning else { return reopen() }
-        do { try fill() } catch { fail(error) }
+        do {
+            try fill()
+            guard let script, let live, Double(end - position()) / soundRate > 0.4 else { return }
+            // the notes of the coming bar, one at a time, while there is nothing else to do
+            let until = Date().addingTimeInterval(0.012)
+            while more, Date() < until { more = try script.call(live, "prepare").toBool() }
+        } catch { fail(error) }
     }
 
     /// Keeps enough sound ready, but no more: what is ready cannot be changed.
@@ -163,10 +174,11 @@ public final class Player: @unchecked Sendable {
         guard let script, let live else { return }
         while true {
             let now = position()
-            if Double(end - now) / soundRate > max(0.3, slowest * 2.5 + 0.2), count > 0 { return }
+            if Double(end - now) / soundRate > max(0.4, slowest * 2.5 + 0.25), count > 0 { return }
             let began = Date()
             let more: Bool = try autoreleasepool {
                 let made = try script.call(live, "next")
+                more = true
                 guard made.isObject else { return false }
                 let left = script.floats(made.forProperty("L")), right = script.floats(made.forProperty("R"))
                 let peaks = (try? JSONSerialization.jsonObject(with: Data((made.forProperty("peaks").toString() ?? "").utf8))) as? [String: Double]
@@ -180,7 +192,10 @@ public final class Player: @unchecked Sendable {
                     let now = position()
                     if end < now + 256 {  // too late: the music has run out
                         end = now + 4096
-                        lock.withLock { numbers.gaps += 1 }
+                        lock.withLock {
+                            numbers.gaps += 1
+                            numbers.lastGap = count
+                        }
                     }
                 }
                 let bar = Bar(
@@ -198,7 +213,7 @@ public final class Player: @unchecked Sendable {
                     heard.append(bar)
                     if heard.count > 48 { heard.removeFirst() }
                     numbers.bars += 1
-                    numbers.slowestBar = max(numbers.slowestBar, took)
+                    if count > 1 { numbers.slowestBar = max(numbers.slowestBar, took) }
                 }
                 return true
             }

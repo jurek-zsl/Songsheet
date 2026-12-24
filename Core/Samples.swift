@@ -37,7 +37,7 @@ public final class SampleShelf: @unchecked Sendable {
         guard expanded.hasPrefix("/") || folder != nil else {
             throw SongError("save the song first, or write the whole path, such as ~/Music/loop.wav.")
         }
-        let url = (expanded.hasPrefix("/") ? URL(filePath: expanded) : folder!.appending(path: expanded)).resolvingSymlinksInPath()
+        let url = (expanded.hasPrefix("/") ? URL(filePath: expanded) : folder!.appending(path: expanded)).real
         if case .inside(let folders) = reach, !folders.contains(where: { url.isInside($0) }) {
             throw SongError("\(path) is outside the songs folder.")
         }
@@ -84,9 +84,23 @@ public final class SampleShelf: @unchecked Sendable {
 }
 
 public extension URL {
+    /// The real place of a file, also of one that is not there yet: links in the folders above it are followed too.
+    /// Links that go round in a circle lead to "/", which is inside nothing.
+    var real: URL { Self.follow(standardizedFileURL, 0) }
+
+    private static func follow(_ url: URL, _ links: Int) -> URL {
+        if let path = realpath(url.path, nil) {
+            defer { free(path) }
+            return URL(filePath: String(cString: path))
+        }
+        guard url.path != "/", links < 40 else { return URL(filePath: "/") }
+        let folder = follow(url.deletingLastPathComponent(), links), here = folder.appending(path: url.lastPathComponent)
+        guard let target = try? FileManager.default.destinationOfSymbolicLink(atPath: here.path) else { return here }
+        return follow((target.hasPrefix("/") ? URL(filePath: target) : folder.appending(path: target)).standardizedFileURL, links + 1)
+    }
     /// Whether this file is below a folder, after following links in both.
     func isInside(_ folder: URL) -> Bool {
-        let mine = resolvingSymlinksInPath().standardizedFileURL.pathComponents, theirs = folder.resolvingSymlinksInPath().standardizedFileURL.pathComponents
+        let mine = real.pathComponents, theirs = folder.real.pathComponents
         return mine.count > theirs.count && Array(mine.prefix(theirs.count)) == theirs
     }
 }

@@ -3,8 +3,9 @@ import Foundation
 /// What an AI can do with songs. Files are only reached in the songs folder, or when the user has them open in the app.
 final class MCPTools {
     static let instructions = """
-        Songsheet plays music that is written as text, in a language called Noctave. Read the guide before you write: call \
-        noctave_guide first. Then create_song, read what it says about problems, and fix them until there are none. You cannot hear \
+        Songsheet plays music that is written as text, in a language called Noctave. When the user asks for music, you compose it \
+        yourself: writing a song is writing text, like writing a small program, and you choose the chords, melody, beat and sounds. \
+        No score is needed from the user. Read the guide before you write: call noctave_guide first. Then create_song, read what it says about problems, and fix them until there are none. You cannot hear \
         the result, so call measure_song and judge the numbers, and say to the user that you judged by measurement. play_song lets the \
         user hear it; while it plays, edit_song is heard from the next bar on. Write original music: never recreate an existing melody.
         """
@@ -16,7 +17,7 @@ final class MCPTools {
         [
             "name": name, "title": title, "description": about,
             "inputSchema": ["type": "object", "properties": properties, "required": needs, "additionalProperties": false] as [String: Any],
-            "annotations": ["title": title, "readOnlyHint": reads, "destructiveHint": name == "edit_song", "idempotentHint": reads, "openWorldHint": outside] as [String: Any],
+            "annotations": ["title": title, "readOnlyHint": reads, "destructiveHint": false, "idempotentHint": reads, "openWorldHint": outside] as [String: Any],
         ]
     }
     private static func text(_ about: String) -> [String: Any] { ["type": "string", "description": about] }
@@ -29,9 +30,9 @@ final class MCPTools {
         tool("list_songs", "List songs", "The songs in the songs folder, the songs open in the app, and the starter songs that come with it.", reads: true),
         tool("read_song", "Read a song", "The text of a song. Give either path or starter.", ["path": text(song), "starter": text("The name of a starter song, from list_songs.")], reads: true),
         tool("check_song", "Check a song", "Reads a song and gives every problem with its line and column, the length, and the parts. Give either path or text.", ["path": text(song), "text": text("Noctave text that is not in a file.")], reads: true),
-        tool("create_song", "Create a song", "Makes a new .song file in the songs folder and checks it. It never replaces a file.", ["name": text("The name of the song, without folders."), "text": text("The whole song in Noctave.")], needs: ["name", "text"]),
+        tool("create_song", "Create a song", "Makes a new .song file in the songs folder from text that you wrote in Noctave, and checks it. It never replaces a file.", ["name": text("The name of the song, without folders."), "text": text("The whole song in Noctave.")], needs: ["name", "text"]),
         tool(
-            "edit_song", "Edit a song", "Changes a song and checks it. Give edits, or text for the whole song. If the song is open in the app, the change appears there, can be undone, and is heard from the next bar on if it is playing.",
+            "edit_song", "Edit a song", "Changes a song and checks it. Give edits, or text for the whole song. If the song is open in the app, the change appears there, can be undone, and is heard from the next bar on if it is playing. The version before the change stays in the file's version history.",
             [
                 "path": text(song), "text": text("The whole new text, in place of the old."),
                 "edits": [
@@ -90,7 +91,7 @@ final class MCPTools {
         }
 
         switch name {
-        case "noctave_guide": return Shipped.guide()
+        case "noctave_guide": return Shipped.guide() + "\nNow you can write songs yourself: compose the text, then call create_song.\n"
         case "list_sounds": return Self.sounds
         case "list_songs": return try listSongs()
         case "read_song":
@@ -174,8 +175,8 @@ final class MCPTools {
         let expanded = (path as NSString).expandingTildeInPath
         var url = expanded.hasPrefix("/") ? URL(filePath: expanded) : Places.songs.appending(path: expanded)
         if url.pathExtension.lowercased() != "song" { url = url.appendingPathExtension("song") }
-        url = url.resolvingSymlinksInPath().standardizedFileURL
-        guard url.isInside(Places.songs) || openFiles().contains(where: { URL(filePath: $0).resolvingSymlinksInPath().path == url.path }) else {
+        url = url.real
+        guard url.isInside(Places.songs) || openFiles().contains(where: { URL(filePath: $0).real.path == url.path }) else {
             throw SongError("\(path) is outside the songs folder (\(Places.songs.path)). Only songs in there can be reached, or songs the user has open in the Songsheet app.")
         }
         guard FileManager.default.fileExists(atPath: url.path) else { throw SongError("There is no song at \(url.path). Call list_songs.") }
@@ -183,13 +184,27 @@ final class MCPTools {
     }
     /// What is open in the app may be newer than the file.
     private func read(_ url: URL) throws -> String {
-        if openFiles().contains(where: { URL(filePath: $0).resolvingSymlinksInPath().path == url.path }), let text = try AppLink.ask(LinkRequest(.read, path: url.path))?.text { return text }
+        if openFiles().contains(where: { URL(filePath: $0).real.path == url.path }), let text = try AppLink.ask(LinkRequest(.read, path: url.path))?.text { return text }
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { throw SongError("\(url.lastPathComponent) could not be read as text.") }
         return text
     }
     private func write(_ text: String, to url: URL) throws {
-        if openFiles().contains(where: { URL(filePath: $0).resolvingSymlinksInPath().path == url.path }), try AppLink.ask(LinkRequest(.write, path: url.path, text: text)) != nil { return }
+        if openFiles().contains(where: { URL(filePath: $0).real.path == url.path }), try AppLink.ask(LinkRequest(.write, path: url.path, text: text)) != nil { return }
+        try Self.keepVersion(of: url)
         try Data(text.utf8).write(to: url, options: .atomic)
+    }
+    /// What was there stays in the version history of macOS (Browse All Versions in the app shows it), or in Songsheet's own folder.
+    static func keepVersion(of url: URL) throws {
+        let copy = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + ".song")
+        defer { try? FileManager.default.removeItem(at: copy) }
+        try FileManager.default.copyItem(at: url, to: copy)
+        do { try NSFileVersion.addOfItem(at: url, withContentsOf: copy) } catch {
+            // some disks have no version history
+            let old = Places.support.appending(path: "Earlier versions")
+            try FileManager.default.createDirectory(at: old, withIntermediateDirectories: true)
+            let time = Date().formatted(.iso8601.timeSeparator(.omitted))
+            try FileManager.default.copyItem(at: url, to: old.appending(path: "\(url.deletingPathExtension().lastPathComponent) \(time) \(UUID().uuidString.prefix(4)).song"))
+        }
     }
     static func clean(_ name: String) -> String {
         let plain = name.replacing(/[\/:\\\x00-\x1f]/, with: "-").trimmingCharacters(in: .whitespaces)
@@ -210,8 +225,8 @@ final class MCPTools {
         let folder = Places.songs, open = openFiles()
         var lines = ["Songs folder: \(folder.path)"]
         let found = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])?.compactMap { $0 as? URL } ?? []
-        let songs = found.filter { $0.pathExtension.lowercased() == "song" }.map { $0.resolvingSymlinksInPath() }.sorted { $0.path < $1.path }
-        let root = folder.resolvingSymlinksInPath().path + "/"
+        let songs = found.filter { $0.pathExtension.lowercased() == "song" }.map { $0.real }.sorted { $0.path < $1.path }
+        let root = folder.real.path + "/"
         lines += songs.prefix(500).map { "- " + $0.path.replacing(root, with: "", maxReplacements: 1) + (open.contains($0.path) ? " (open in the app)" : "") }
         if songs.isEmpty { lines.append("(no songs yet)") }
         let others = open.filter { path in !songs.contains { $0.path == path } }

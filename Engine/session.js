@@ -53,7 +53,8 @@ function Studio() {
       id = 0,
       tick = 0,
       index = 0,
-      last = null;
+      last = null,
+      ahead = null; // the notes of the coming bar that are not worked out yet
     return {
       // jump: the place in the play line to go to, or -1 to go on where we were, also when bars came or went
       set: function (text, waves, number, loop, jump) {
@@ -65,7 +66,26 @@ function Studio() {
             if (b.place === jump && !b.bar) index = i;
           } else if (last && b.place === last.place && b.bar === last.bar) index = i + 1;
         });
+        ahead = null;
         return song.bars.length;
+      },
+      // Works out one note of the coming bar, for when there is nothing else to do. The engine keeps it, so next() has
+      // less to do and never makes a long chord in one go. It changes nothing in the sound. Says whether there is more.
+      prepare: function () {
+        if (!song || !song.bars.length) return false;
+        var where = song.bars[index % song.bars.length];
+        if (!ahead) {
+          var knobs = {};
+          song.sections[where.section].all.forEach(function (t) {
+            knobs[t.id] = t.knobs;
+          });
+          ahead = score.barEvents(song, where, tick).map(function (e) {
+            return [e, knobs[e.id]];
+          });
+        }
+        var note = ahead.pop();
+        if (note) engine.voice(note[0], song, score.of(song, where, 'tempo'), note[1]);
+        return ahead.length > 0;
       },
       next: function () {
         if (!song || !song.bars.length) return null;
@@ -75,6 +95,7 @@ function Studio() {
         tick++;
         index = i + 1;
         last = where;
+        ahead = null;
         return {
           L: bar.L,
           R: bar.R,

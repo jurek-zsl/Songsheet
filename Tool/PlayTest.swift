@@ -63,7 +63,7 @@ func playTest(_ song: (text: String, waves: [String: Wave]), seconds: Double, ou
     }
     let same = output != nil || (wrong == 0 && Double(compared) > (seconds - 1.5) * soundRate)
     let good = counts.gaps == 0 && same && moved
-    print("\(good ? "ok  " : "FAIL") first sound \(Int(first * 1000)) ms, \(counts.bars) bars, gaps \(counts.gaps), slowest bar \(Int(counts.slowestBar * 1000)) ms, \(output == nil ? "\(compared / 44100) s compared, \(wrong) samples differ" : "")\(switched)")
+    print("\(good ? "ok  " : "FAIL") first sound \(Int(first * 1000)) ms, \(counts.bars) bars, gaps \(counts.gaps)\(counts.lastGap.map { " (bar \($0 + 1))" } ?? ""), slowest bar \(Int(counts.slowestBar * 1000)) ms, \(output == nil ? "\(compared / 44100) s compared, \(wrong) samples differ" : "")\(switched)")
     exit(good ? 0 : 1)
 }
 

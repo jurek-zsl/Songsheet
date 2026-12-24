@@ -29,10 +29,14 @@ import Observation
 
     func moment() -> Player.Moment? { player.moment() }
 
+    /// Where playing was started, for the moment before the first bar is heard.
+    private(set) var began = 0
+
     func play(_ model: SongModel, from place: Int) {
         stop()
         taste?.stop()
         owner = model
+        began = place
         hand(model) { player, song in player.play(song, from: place) }
         let timer = Timer(timeInterval: 1 / 40, repeats: true) { _ in MainActor.assumeIsolated { Conductor.shared.tick() } }
         RunLoop.main.add(timer, forMode: .common)
