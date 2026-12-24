@@ -22,11 +22,11 @@ func file(_ n: Int) -> URL {
     guard words.count > n else { stop(usage) }
     return URL(filePath: words[n])
 }
-func song(_ url: URL) throws -> (text: String, waves: [String: Wave]) {
+func song(_ url: URL) throws -> (text: String, materials: Materials) {
     guard let text = try? String(contentsOf: url, encoding: .utf8) else { throw SongError("\(url.path) could not be read.") }
-    let opened = SampleShelf().open(try Reader.shared.read(text).samples, beside: url.deletingLastPathComponent())
+    let opened = SampleShelf().open(try Reader.shared.read(text), beside: url.deletingLastPathComponent())
     for line in opened.missing.values { FileHandle.standardError.write(Data((line + "\n").utf8)) }
-    return (text, opened.waves)
+    return (text, opened.materials)
 }
 
 do {
@@ -39,7 +39,7 @@ do {
         print("\(report.bars) bars, \(String(format: "%.1f", report.seconds)) seconds, \(report.events) notes and hits, \(report.problems.count) problems")
         exit(report.problems.isEmpty ? 0 : 1)
     case "measure":
-        let (text, waves) = try song(file(1)), encoder = JSONEncoder()
+        let (text, materials) = try song(file(1)), encoder = JSONEncoder()
         var place: Int?
         if words.count > 2 {
             place = try Reader.shared.read(text).place(words[2])
@@ -47,15 +47,15 @@ do {
         }
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.keyEncodingStrategy = .convertToSnakeCase
-        print(String(decoding: try encoder.encode(Measurements.measure(text, waves: waves, place: place)), as: UTF8.self))
+        print(String(decoding: try encoder.encode(Measurements.measure(text, materials: materials, place: place)), as: UTF8.self))
     case "save":
-        let (text, waves) = try song(file(1)), target = file(2)
+        let (text, materials) = try song(file(1)), target = file(2)
         guard let kind = target.pathExtension.isEmpty ? .tracks : Exporter.Kind(rawValue: target.pathExtension.lowercased()) else { throw SongError("The file name ends in .wav or .m4a, or has no ending for a folder of tracks.") }
-        print(try Exporter.save(text, waves: waves, as: kind, to: target).path)
+        print(try Exporter.save(text, materials: materials, as: kind, to: target).path)
     case "play":
-        let (text, waves) = try song(file(1)), player = Player()
+        let (text, materials) = try song(file(1)), player = Player()
         player.failed = { stop($0) }
-        player.play(.init(text: text, waves: waves))
+        player.play(.init(text: text, materials: materials))
         Thread.sleep(forTimeInterval: words.count > 2 ? Double(words[2]) ?? 10 : 86400)
         player.stop()
         player.finish()

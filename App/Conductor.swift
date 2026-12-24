@@ -66,11 +66,11 @@ import Observation
     /// Sound files are opened off the main thread, and then the song goes to the player, the newest one last.
     private func hand(_ model: SongModel, _ body: @escaping (Player, Player.Song) -> Void) {
         sent += 1
-        let mine = sent, samples = model.report.samples, folder = model.folder
+        let mine = sent, report = model.report, folder = model.folder
         var song = Player.Song(text: model.text, version: model.revision, loop: model.loop)
-        if samples.isEmpty { return body(player, song) }
+        if !report.needsFiles { return body(player, song) }
         Task {
-            song.waves = await Task.detached { Self.shelf.open(samples, beside: folder).waves }.value
+            song.materials = await Task.detached { Self.shelf.open(report, beside: folder).materials }.value
             if mine == sent, owner === model { body(player, song) }
         }
     }
@@ -94,8 +94,8 @@ import Observation
                 Result {
                     let file = FileManager.default.temporaryDirectory.appending(path: "songsheet-\(UUID().uuidString).wav")
                     defer { try? FileManager.default.removeItem(at: file) }
-                    let waves = Self.shelf.open(try Reader.shared.read(text).samples, beside: folder).waves
-                    return try Data(contentsOf: Exporter.save(text, waves: waves, as: .wav, to: file))
+                    let materials = Self.shelf.open(try Reader.shared.read(text), beside: folder).materials
+                    return try Data(contentsOf: Exporter.save(text, materials: materials, as: .wav, to: file))
                 }
             }.value
             guard mine == tasting else { return }

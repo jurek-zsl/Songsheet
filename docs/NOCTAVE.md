@@ -1,8 +1,10 @@
-# Noctave 1.0
+# Noctave 2.0
 
 Noctave is a small language for music. You write a song as plain text, and Songsheet plays it. Songs are files that end in `.song`.
 
-This guide is the whole language. What it says is what the reader does.
+This guide is the whole language. What it says is what the reader does. Everything from Noctave 1.0 means the same in 2.0.
+
+The first half, up to **Riffs**, is enough for many songs. After it come tuning, time, ways to play a note, harmony and the rest.
 
 ## A first song
 
@@ -24,7 +26,7 @@ bass:  A2 - . A2 | F2 - . F2 | C2 - . C2 | G2 - . B2
 
 | Step | Means |
 | --- | --- |
-| `C4` | A note: a letter from A to G, `#` or `b` if you need it, and an octave from 0 to 6. `C4` is middle C. |
+| `C4` | A note: a letter from A to G, `#` or `b` if you need it, and an octave. `C4` is middle C. See **Tuning** for the highest notes. |
 | `Am` | A chord. A letter without an octave is always a chord: `C` is C major. |
 | `.` | Silence. `_` is the same. |
 | `-` | Holds the note before it for one more step, also across a bar line. |
@@ -203,7 +205,7 @@ A word and a number, also between the sound and the colon:
 
 A length is a part of a whole note: `1/4` is one beat, `1/8` half a beat, `3/16` three quarters of a beat.
 
-`from>to` moves an effect slowly from the start of the part to its end. This works for all but `attack`, `release`, `transpose`, `human` and `slices`:
+`from>to` moves an effect slowly from the start of the part to its end. This works for all but `attack`, `release`, `transpose`, `human`, `slices`, `vibrato`, `late` and `steps`:
 
 ```
 supersaw reverb 40 cut 300>9000 duck 60: Am | F | C | G
@@ -243,6 +245,8 @@ drums: kick hat snare hat | fill
 ```
 
 A name that is a note, a chord or a drum already cannot be used. A riff squeezes into the step it stands on, so `hook . . .` plays it in a quarter of the bar.
+
+A riff can also be moved, repeated, or longer than a bar; see **Riffs and parts that change**.
 
 ## Your own synth sounds
 
@@ -293,20 +297,273 @@ voice: C4 . E4 .
 - A name without a folder is looked up beside the song.
 - Any sound file macOS can open will do, up to ten minutes long.
 - Numbers play pieces, `x` plays from the start, and notes play the whole file higher or lower. `C4` is as it was recorded.
-- A file is not stretched to fit the tempo.
+- A file is not stretched to fit the tempo by itself. Words in brackets do that, and choose a part of it. The pitch stays:
+
+| Write | Means |
+| --- | --- |
+| `x(from 12.5)`, `x(from 12.5 to 20)` | A part of the recording, in seconds |
+| `x(stretch 120)` | A fifth longer. 25 to 400; 50 is twice as fast. |
+| `x(fit)` | As long as the step and its dashes, so `x(fit) - - -` fills a bar |
+| `x^-3` | Three half steps lower. It gets longer too, unless there is a `stretch 100` or `fit`. |
+
+```
+sample take: take1.wav
+tempo 90
+take: x(from 0.4 to 11) - - - | - - - - | - - - - | - - - -
+piano: Am | F | C | G
+```
+
+## Tuning
+
+### Notes between the notes
+
+| Write | Means |
+| --- | --- |
+| `Ed4` | E half flat, a quarter tone below E. `d` is a flat turned round. |
+| `Ft4` | F half sharp, a quarter tone above F. `t` is half of a sharp. |
+| `Edb4`, `Ft#4` | Three quarters of a tone down or up |
+| `Ebb4`, `F##4` | Double flat and double sharp |
+| `E4(-14)` | 14 cents lower. There are 100 cents in a half step. Also inside a chord: `C4+E4(-14)+G4(+2)`. |
+
+Notes go from `C-1` to `G9`, the whole range of MIDI. Two octaves need care: `C7` and `C9` are chords, so write those notes with a small letter, `c7` and `c9`.
+
+### Keys and scales
+
+`key` gives the first note and a scale. After that, numbers are the notes of the scale:
+
+```
+key D bayati
+strings: 1 2 3 4 | 5 4 [3 2] 1 | 8 7 6 5 | 4 3 2 1
+piano:   1@3 - 5@3 - | 1@3 - - -
+```
+
+- `1` is the first note, in the octave around middle C. In a scale of seven notes `8` is the first note an octave higher, `0` is the note below `1`, and `-1` the one below that.
+- `5@3` is note 5 in octave 3. `4#` and `7b` are a half step off.
+- `key D` is D major and `key Dm` is D minor. `key D3 rast` makes `1` the D of octave 3. `key 295hz pelog` puts the first note at 295 hertz.
+- Written notes such as `E4` stay what they are; a key does not change them.
+- A key above the parts is for the whole song, under a part for that part, and between a sound and its colon for that line: `flute key D dorian: 1 2 3`.
+
+| From | Scales |
+| --- | --- |
+| Western | `major` (`ionian`) `minor` (`aeolian`) `harmonic` `melodic` `dorian` `phrygian` `lydian` `mixolydian` `locrian` `pentatonic` `minorpentatonic` `blues` `wholetone` `diminished` `altered` `chromatic` |
+| Japanese, in equal steps | `hirajoshi` `insen` |
+| Arabic maqam, in quarter tones | `rast` `bayati` `hijaz` `saba` `sikah` `huzam` `ajam` `nahawand` `kurd` `nikriz` `suznak` `husayni` `jiharkah` `hijazkar` `nawaathar` |
+| Turkish makam, in commas | `turkishrast` `ussak` (`uşşak`) `huseyni` `turkishhicaz` (`hicaz`) `kurdi` `buselik` `cargah` `segah` `karcigar`, and `nihavend` in equal steps |
+| Persian dastgah | `shur` (`nava`) `homayun` `mahur` `persiansegah` `chahargah` |
+| North Indian that | `bilaval` `yaman` (`kalyan` `kalyani`) `khamaj` `bhairav` `kafi` `asavari` `bhairavi` `purvi` (`poorvi`) `marva` `todi`, and `bhupali` (`bhoopali`) `malkauns` |
+| Javanese gamelan | `slendro` `pelog` |
+
+These are starting points. In real practice players bend the notes, and tunings differ from place to place, teacher to teacher and instrument to instrument. `docs/SOURCES.md` says where each comes from and what was checked.
+
+### Other tunings
+
+`tuning` changes how all the note names are tuned. The A of octave 4 stays at its pitch.
+
+| Line | Means |
+| --- | --- |
+| `tuning equal` | Twelve equal steps, as without the line |
+| `tuning just C` | Pure chords in C, and rough ones far from it |
+| `tuning pythagorean` | Pure fifths |
+| `tuning meantone` | Pure major thirds, for old music |
+| `tuning werckmeister` | A keyboard tuning of around 1700 |
+| `tuning 19` | The octave in 19 equal steps, or any number from 2 to 311. Names work if the tuning has a good fifth, as 17, 19, 22, 24, 31 and 53 do. Without a key, numbers are its steps. |
+| `tuning 0 150 5/4 3/2` | Your own notes, in cents or ratios, from low to high. With twelve of them the names are tuned; otherwise use numbers. |
+| `pitch 432` | How many hertz the A of octave 4 has, 380 to 500. 440 if you do not write it. |
+
+`scale` gives a scale of your own a name. It can come from a Scala file, which is looked up beside the song:
+
+```
+scale mine: 0 204 5/4 498 3/2 906
+pitch 442
+key G mine
+pluck tuning just G: G4 B4 D5 | 1 3 5
+```
+
+`scale old: ~/Scales/old.scl` reads the file. The last number of a list is the octave if it is `2/1` or `1200`.
+
+## Time
+
+### Bars
+
+| Line | Means |
+| --- | --- |
+| `beats 7/8` | Seven eighths in a bar. `tempo` still counts quarter notes. |
+| `beats 2+2+3/8` | The same, and how they are grouped |
+| `beats: 4 | 3/4 | 7/8` | A length for each bar. It goes round like every line. |
+| `pickup 1` | The first bar is only one beat long. `pickup 3/8` works too. |
+| `seconds 20` | Every bar lasts 20 seconds, 0.5 to 120, whatever the tempo. For music without a pulse. |
+
+The steps of a bar still share it evenly. Two ways to share it otherwise:
+
+| Step | Means |
+| --- | --- |
+| `C4:3 D4` | C4 is three times as long as a step without a number. Numbers such as `1.5` work, on rests and brackets too. |
+| `[C4 D4 E4]:2 F4` | Three notes in the time of two: a triplet over two beats |
+
+```
+tempo 132
+beats: 7/8 | 7/8 | 5/8
+drums: kick:2 snare:2 kick:3 | kick:2 snare:2 kick:3 | kick:3 snare:2
+bass: [A1 A1 C2]:3 E2:4 | A1:7 | G1:3 F1:2
+```
+
+### Tempo
+
+| Line | Means |
+| --- | --- |
+| `tempo 90>120` | Faster and faster, from the start of the part to its end. Above the parts: over the whole song. |
+| `tempo 90>60@4>80@8` | 60 is reached at the end of bar 4, 80 at the end of bar 8 |
+| `tempo: 90 | 90>70 | 60 80 100 | 90` | A tempo for each bar. Several numbers share the bar like steps, `-` keeps the tempo, and the last one stays. |
+| `swing 50 1/16` | Swings sixteenths instead of eighths |
+| `groove 0 12 -4 15` | How many thousandths of a second each sixteenth is late, from -100 to 100. The list goes round. |
+
+`C4(pause)` stops time for everyone at the end of that step, for one beat; `C4(pause 2.5)` for two and a half. What sounds goes on.
+
+```
+tempo: 76 80 72 60 | 70 84 80 58
+piano: C5 E5 G5 B5(pause 0.5) | A5 G5 E5 D5(pause 2)
+piano: C3+G3 - - - | F3+C4 - G3+B3 -
+```
+
+### Lines against each other
+
+`steps`, a length, and the line runs on its own: every step is that long, and the line goes round without looking at the bars. `|` is only there to be read.
+
+```
+tempo 108
+beats 4
+cowbell steps 1/8: x . x x . x . x x . x .
+conga steps 1/8:   x . . x . .
+rim steps 1/4:     x . .
+hat:               x x x x
+```
+
+A part that only has such lines is as long as the longest of them.
+
+## Ways to play a note
+
+Words in brackets after a step say how it is played. Several can stand together: `C4(trill, pp)`.
+
+| Loudness | Means |
+| --- | --- |
+| `C4(pp)` | `ppp` `pp` `p` `mp` `mf` `f` `ff` `fff`, from very soft to very loud. `mf` is as without a word. `sfz` is a sudden loud note. |
+| `C4(p>ff)` | One note that grows or fades |
+| `C4(swell)` | Grows and fades |
+| `C4(accent)` | Louder |
+
+| Notes | Means |
+| --- | --- |
+| `(legato)` | Flows into the next note |
+| `(staccato)` | Half as long |
+| `(tenuto)` | Its whole length, on a line that is `staccato` or `legato` |
+| `(slide D4)` | Comes from D4. `C4>G4` goes to another note. |
+| `(scoop)`, `(fall)` | Starts a little low; drops at the end |
+| `(bend 2)`, `(bend 2 back)` | Bends up by two half steps, and back. `-1` bends down, `0.5` by a quarter tone. |
+| `(vibrato 40)` | Trembles, 0 to 100. 35 without a number. |
+| `(shake)` | A wide, slow trembling, as in Indian singing |
+| `(trill)`, `(trill 1)` | Goes to the next note of the key and back, fast; or by so many half steps |
+| `(mordent)`, `(turn)` | One quick step down and back; above, itself, below, itself |
+| `(grace D4 E4)` | Up to six quick notes before this one |
+| `(tremolo)`, `(tremolo 1/16)` | Again and again |
+| `(harmonic)` | A thin sound an octave up |
+| `(palm)` | A hand rests on the strings |
+| `(strum)`, `(strum up)` | The notes of a chord one after another, like a hand over strings |
+| `(roll)`, `(roll down)` | The same, slower |
+
+These words can also stand between a sound and its colon, for the whole line: `legato` `staccato` `tremolo` `strum` `palm`, and `vibrato 30`.
+
+```
+tempo 80
+key E minor
+strings legato vibrato 25: E4(p>f) - G4 A4 | B4(trill) - A4(turn) - | E4(slide B3, pp) - - -
+guitar strum: Em(f) Em(strum up, p) G D
+```
+
+| Effect | Numbers | Does |
+| --- | --- | --- |
+| `dynamics` | 0 to 200 | How hard the notes are played. 100 is usual. |
+| `vibrato` | 0 to 100 | How much every note trembles |
+| `late` | -200 to 200 | Plays later, or earlier below 0, in thousandths of a second |
+| `steps` | a length | The line runs on its own; see **Lines against each other** |
+
+### Over many bars
+
+Every effect that can move takes more than two numbers. Without places they are spread evenly over the part. `@8` means at the end of bar 8.
+
+```
+tempo 90
+strings dynamics 20>140@6>40@8 cut 600>6000@6>900: Am@3 | F@3 | C@3 | G@3 | Am@3 | F@3 | E@3 | E@3
+```
+
+## Harmony
+
+A chord is a capital letter and what follows it. Besides the names under **Chords**, these can be put together: `m` `maj` `dim` `aug` `sus2` `sus4` and `6` `7` `9` `11` `13`, then any of `b5` `#5` `b9` `#9` `#11` `b13`, and `add9`, `add11`, `no3`, `no5`. So `C7b9`, `C7#11`, `Cmaj7#5`, `Cm9b5`, `C13b9`, `Cmaj9#11`. Also `C6/9`, `C7alt`, `Cmmaj7`, `Cø7` (or `Chdim7`) and the power chord `Cpow`.
+
+| Write | Means |
+| --- | --- |
+| `Am7` | Folded into the octave around middle C, so chords move smoothly |
+| `Am7@3` | Built up from the A of octave 3. `E5@2` is a power chord, because of the octave. |
+| `Am7@3(inversion 1)` | Starts on its second note |
+| `Am7@3(drop 2)` | The second note from the top an octave lower. `drop 3` too. |
+| `Am7@3(open)` | Spread over two octaves |
+| `V7`, `ii7`, `bVII`, `viio7`, `V7/ii` | Roman numbers in the key. Capitals are major, small letters minor. `V7/ii` leads to `ii`. They take `@3` and all endings. |
+
+`&` puts several voices into one bar. Each voice has its own steps and holds its own notes:
+
+```
+tempo 100
+swing 60
+key Bb major
+piano: Bb4 C5 D5 F5 & D4 - Bb3 - | G5 - F5 - & Eb4 D4 C4 -
+epiano: ii9@3 V7b9@3 | Imaj9@3 V7/ii@3
+bass: C2 F2 | Bb1 G1
+```
+
+## Riffs and parts that change
+
+```
+seed 3
+key A minor
+play: verse x2, verse 2
+
+hook = 1 3 5 8 | 7 5 [3 2] 1
+
+[verse]
+lead: hook | hook(up 2)
+bass: A1 - E2 - | A1 - G1 - | C2 - G2 - | E2 - - -
+drums: kick {hat, hat hat, open} snare hat
+
+[verse] ending 1
+lead: 8 - - -
+
+[verse] ending 2
+lead: 5 - 1 -
+
+[verse 2] like verse up 3 without drums
+bass: A1 | A1 | C2 | E2
+```
+
+| Write | Means |
+| --- | --- |
+| `hook = C4 | D4` | A riff can be longer than a bar. Then its name stands alone in a bar and takes as many as it needs. |
+| `hook^5` | The riff 5 half steps higher |
+| `hook(up 2)`, `hook(down 1)` | Moved in the scale of the key |
+| `hook*2` | Twice |
+| `{C4, E4 G4, .}` | One of these each time round, by chance. Up to 32, with commas between them. |
+| `seed 3` | Other choices, but the same ones each time the song is saved. This is also for `?` and `human`. |
+| `[verse] ending 1` | Plays after the verse, the first time round. `ending 2` the second time, and the last ending for all rounds after it. |
+| `[verse 2] like verse` | All the lines of the verse. Lines written here take the place of those with the same sound, or are added. |
+| `like verse up 3` | Moved by half steps; `down 3` too |
+| `like verse without drums` | Leaves lines out. Several go with commas. |
 
 ## Chance
 
-`?` and `human` use the same luck each time a song is saved, so a saved song is always the same. When a song goes round while playing, each round is different.
+`?`, `{ }` and `human` use the same luck each time a song is saved, so a saved song is always the same. When a song goes round while playing, each round is different.
 
 ## Limits
 
-Noctave 1.0 does not have these:
+Noctave does not have these:
 
-- Tunings other than twelve equal notes in an octave. No quarter tones.
-- Written notes below C0 or above B6.
-- Parts of a beat in the length of a bar. `beats 7` works, `7/8` is written as 7 beats at a faster tempo.
-- A tempo that changes slowly. Each part has one tempo.
 - Sung words, recording, MIDI in or out, and sheet music.
 - Real recorded instruments. All sounds are made by the synth, except your own sound files.
 
@@ -322,7 +579,6 @@ The reader never stops at a problem. It says what is wrong and where, leaves out
 | `Bb` for the note B flat | `Bb4`. `Bb` is a chord too. |
 | `piano: kick` | Put drum names on a line that starts with `drums:`. |
 | `piano: C4 E4 G4` in a bar of 4 beats | Three even steps. For three beats and a rest write `C4 E4 G4 .` |
-| `hook*2` | `[hook]*2` |
 
 ## Making it sound good
 

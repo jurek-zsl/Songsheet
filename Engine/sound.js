@@ -1,5 +1,5 @@
 // The sound: everything is worked out here, there are no recordings. Engine().Desk() makes a song one bar at a time.
-// This is the tested engine of the Songsheet plugin, unchanged, so that every song sounds as it did there.
+// It began as the engine of the Songsheet plugin; Tests/fingerprints.txt makes sure that old songs still sound as they did there.
 
 function Engine() {
   var RATE = 44100,
@@ -1166,9 +1166,16 @@ function Engine() {
         re,
         recipe ? JSON.stringify(recipe) : '',
       ].join(' '),
-      v = kept[key];
+      play = e.play,
+      whole = len,
+      v;
+    if (play) key += JSON.stringify(play);
+    if (e.cut) key += JSON.stringify(e.cut);
+    v = kept[key];
     if (v) return v;
     seed = 7;
+    // a note that bends up is read faster, so it has to be made longer
+    if (play && (play.curve || play.vibrato)) len = Math.ceil(len * reach(play) * 200) / 200 + 0.02;
     shape = at >= 0 || re >= 0 ? { attack: at >= 0 ? at / 1000 : -1, release: re >= 0 ? re / 1000 : -1 } : null;
     ring = !e.drum && shape && shape.release > 0 ? shape.release : 0;
     var f = hertz(e.note + (e.drum || e.slice !== undefined ? 0 : e.pitch)),
@@ -1185,12 +1192,13 @@ function Engine() {
         e.sound === 'chop'
           ? [kept['loop' + e.kit + tempo] || (kept['loop' + e.kit + tempo] = loop(e.kit, tempo))]
           : song.wave[e.sound];
+      if (e.cut && s) s = taken(s, e, len, speed);
       v = s
         ? s.map(function (w) {
             return slice(
               w,
-              e.slice < 0 ? 0 : e.slice,
-              e.slice < 0 ? 1 : e.pieces,
+              e.slice < 0 || e.cut ? 0 : e.slice,
+              e.slice < 0 || e.cut ? 1 : e.pieces,
               speed,
               len,
               e.back,
@@ -1216,6 +1224,7 @@ function Engine() {
         });
     }
     if (v.length !== 2 || !v[0].length) v = v.length === 1 && v[0].length ? [v[0], v[0]] : [v, v];
+    if (play) v = acted(v, play, whole);
     ring = 0;
     shape = null;
     kept[key] = v;
@@ -1227,6 +1236,107 @@ function Engine() {
       delete kept[keptOrder.shift()];
     }
     return v;
+  }
+  // ---- how a note is played: bends, trembling, swells, legato, palm and harmonics, on the finished sound
+
+  function reach(play) {
+    // how much faster than usual a bent note is read at most
+    var top = play.vibrato ? play.vibrato[0] / 100 : 0;
+    (play.curve || []).forEach(function (p) {
+      top = Math.max(top, p[1]);
+    });
+    return Math.pow(2, Math.max(0, top) / 12);
+  }
+  function semis(play, t) {
+    // how many half steps above the note, at a time in seconds
+    var c = play.curve,
+      x = 0,
+      i;
+    if (c) {
+      for (i = 0; i < c.length && c[i][0] < t; i++);
+      if (!i) x = c[0][0] > 0 && c[0][1] ? 0 : c[0][1];
+      else if (i === c.length) x = c[i - 1][1];
+      else {
+        x = (t - c[i - 1][0]) / Math.max(1e-6, c[i][0] - c[i - 1][0]);
+        x = c[i - 1][1] + (c[i][1] - c[i - 1][1]) * (0.5 - 0.5 * Math.cos(Math.PI * x));
+      }
+    }
+    if (play.vibrato && t > play.vibrato[2])
+      x += (play.vibrato[0] / 100) * Math.min(1, (t - play.vibrato[2]) / 0.25) * Math.sin(TAU * play.vibrato[1] * (t - play.vibrato[2]));
+    return x;
+  }
+  function acted(v, play, len) {
+    var same = v[0] === v[1],
+      sides = same ? [v[0]] : v;
+    if (play.curve || play.vibrato) {
+      sides = sides.map(function (w) {
+        var tail = 0.08 + ring,
+          n = Math.min(w.length, Math.ceil((len + tail) * RATE)),
+          o = new Float32Array(Math.max(1, n)),
+          p = 0,
+          speed = 1,
+          i,
+          k;
+        for (i = 0; i < n; i++) {
+          if (!(i & 15)) speed = Math.pow(2, semis(play, i / RATE) / 12);
+          k = p | 0;
+          if (k + 1 >= w.length) break;
+          o[i] = w[k] + (w[k + 1] - w[k]) * (p - k);
+          p += speed;
+        }
+        return fade(o, 0.0005, len, tail);
+      });
+    } else if (play.touch || play.swell)
+      sides = sides.map(function (w) {
+        return w.slice(0);
+      });
+    if (play.swell)
+      sides.forEach(function (w) {
+        var c = play.swell,
+          n = len * RATE,
+          i,
+          x,
+          k;
+        for (i = 0; i < w.length; i++) {
+          x = Math.min(0.99999, i / n) * (c.length - 1);
+          k = x | 0;
+          w[i] *= c[k] + (c[k + 1] - c[k]) * (x - k);
+        }
+      });
+    if (play.touch === 'legato')
+      sides.forEach(function (w) {
+        // no new attack: the sound is there at once, and comes in softly
+        var skip = Math.min(Math.floor(0.012 * RATE), w.length >> 2),
+          i,
+          n = 0.035 * RATE;
+        w.copyWithin(0, skip);
+        for (i = 0; i < n && i < w.length; i++) w[i] *= i / n;
+        for (i = Math.max(0, w.length - skip); i < w.length; i++) w[i] = 0;
+      });
+    if (play.touch === 'palm')
+      sides.forEach(function (w) {
+        var y = 0,
+          z = 0,
+          g = 1,
+          k = Math.pow(0.001, 1 / (0.28 * RATE)),
+          i;
+        for (i = 0; i < w.length; i++) {
+          y += (w[i] - y) * 0.16;
+          z += (y - z) * 0.3;
+          w[i] = z * g * 1.5;
+          g *= k;
+        }
+      });
+    if (play.touch === 'harmonic')
+      sides.forEach(function (w) {
+        var y = 0,
+          i;
+        for (i = 0; i < w.length; i++) {
+          y += (w[i] - y) * 0.22;
+          w[i] = y * 0.9;
+        }
+      });
+    return same ? [sides[0], sides[0]] : sides;
   }
   function like(r) {
     if (!r.like) return plain(r);
@@ -1263,6 +1373,79 @@ function Engine() {
       p += Math.exp(g * bent(i / n));
     }
     return fade(o, 0.0005, len, 0.08);
+  }
+  function taken(sides, e, len, speed) {
+    // a part of a recording, slower or faster at the same pitch. cut: from and to in seconds, and per cent (0: as long as the step)
+    var size = sides[0].length,
+      a = e.slice < 0 ? 0 : Math.floor((size * e.slice) / e.pieces),
+      b = e.slice < 0 ? size : Math.floor((size * (e.slice + 1)) / e.pieces),
+      to = e.cut[1] ? Math.min(b, a + Math.floor(e.cut[1] * RATE)) : b,
+      from = Math.min(to, a + Math.floor(e.cut[0] * RATE)),
+      by = e.cut[2] ? e.cut[2] / 100 : clamp((len * RATE) / Math.max(1, to - from), 0.25, 4);
+    sides = sides.map(function (w) {
+      return w.subarray(from, to);
+    });
+    // what is played higher is over sooner, so it is made longer first
+    return Math.abs(by * speed - 1) < 1e-4 ? sides : stretched(sides, by * speed);
+  }
+  function stretched(sides, by) {
+    // pieces of the recording are laid over each other where they fit best, closer together or further apart
+    var one = 2048,
+      hop = 1024,
+      reach = 600,
+      a = sides[0],
+      b = sides[1] || a,
+      size = Math.max(1, Math.round(a.length * by)),
+      out = [new Float32Array(size), new Float32Array(size)],
+      at = 0,
+      from,
+      best,
+      top,
+      d,
+      i,
+      k,
+      n,
+      m,
+      sum,
+      g;
+    function alike(x, y) {
+      // how well the sound from x goes on with the sound from y
+      var s = 0,
+        p = 1e-9;
+      for (n = 0; n < hop; n += 6) {
+        m = a[x + n] + b[x + n];
+        s += m * (a[y + n] + b[y + n]);
+        p += m * m;
+      }
+      return s / Math.sqrt(p);
+    }
+    if (a.length < one * 2) return sides;
+    for (i = 0; i < size; i += hop) {
+      from = Math.min(a.length - one - 1, Math.max(0, Math.round(i / by)));
+      if (i) {
+        k = Math.min(a.length - one - 1, at + hop); // what would come next by itself
+        best = from;
+        top = -Infinity;
+        for (d = Math.max(0, from - reach); d <= Math.min(a.length - one - 1, from + reach); d += 8)
+          if ((sum = alike(d, k)) > top) {
+            top = sum;
+            best = d;
+          }
+        from = best;
+        for (d = Math.max(0, best - 7); d <= Math.min(a.length - one - 1, best + 7); d++)
+          if ((sum = alike(d, k)) > top) {
+            top = sum;
+            from = d;
+          }
+      }
+      for (n = 0; n < one && i + n < size; n++) {
+        g = n < hop ? (i ? 0.5 - 0.5 * Math.cos((Math.PI * n) / hop) : 1) : 0.5 + 0.5 * Math.cos((Math.PI * (n - hop)) / hop);
+        out[0][i + n] += a[from + n] * g;
+        out[1][i + n] += b[from + n] * g;
+      }
+      at = from;
+    }
+    return sides.length > 1 ? out : [out[0]];
   }
   function slice(w, n, pieces, speed, len, back, wraps) {
     var from = Math.floor((w.length * n) / pieces),
@@ -1617,9 +1800,10 @@ function Engine() {
       sinceKick = 9,
       owed = 0,
       tape = [new Float32Array(4096), new Float32Array(4096), 0, 0];
+    var along, long; // a value on its way through the part, and how many bars the part has
     function knob(k, name, spec, x) {
       var v = k[name];
-      return v ? v[0] + (v[1] - v[0]) * x : spec[2];
+      return v ? along(v, x, long) : spec[2];
     }
     // cut goes evenly in pitch, not in hertz
     function cuts(k, n, x0, x1, whole, t, spec) {
@@ -1632,9 +1816,9 @@ function Engine() {
         f;
       for (i = 0; i < m; i++) {
         x = x0 + ((x1 - x0) * i) / m;
-        f = v[0] * Math.pow(v[1] / v[0], x);
+        f = along(v, x, long, true);
         if (w) {
-          t.wob += whole / m / (w[0] + (w[1] - w[0]) * x);
+          t.wob += whole / m / along(w, x, long);
           f = 90 * Math.pow(Math.min(f, 9000) / 90, 0.5 - 0.5 * Math.cos(TAU * t.wob));
         }
         a[i] = f;
@@ -1656,14 +1840,14 @@ function Engine() {
       if (k.lowcut) {
         v = k.lowcut;
         c = new Float32Array((n >> 4) + 1);
-        for (i = 0; i < c.length; i++) c[i] = v[0] * Math.pow(v[1] / v[0], x0 + ((x1 - x0) * i) / c.length);
+        for (i = 0; i < c.length; i++) c[i] = along(v, x0 + ((x1 - x0) * i) / c.length, long, true);
         filter(L, R, n, t.f2, c, 0, 25, 1);
       }
       if (k.cut || k.wobble)
         filter(L, R, n, t.f1, cuts(k, n, x0, x1, whole, t, spec), 0, knob(k, 'res', spec.res, (x0 + x1) / 2), 0);
       if (k.gate)
         for (i = 0; i < n; i++) {
-          t.gate += whole / n / (k.gate[0] + (k.gate[1] - k.gate[0]) * (x0 + ((x1 - x0) * i) / n));
+          t.gate += whole / n / along(k.gate, x0 + ((x1 - x0) * i) / n, long);
           t.gate -= Math.floor(t.gate);
           t.open += ((t.gate < 0.55 ? 1 : 0) - t.open) * 0.012;
           L[i] *= t.open;
@@ -1675,7 +1859,7 @@ function Engine() {
       }
       if (k.duck)
         for (i = 0; i < n; i++) {
-          a = 1 - kicks[i] * (k.duck[0] / 100);
+          a = 1 - kicks[i] * ((k.duck.path ? along(k.duck, x0 + ((x1 - x0) * i) / n, long) : k.duck[0]) / 100);
           L[i] *= a;
           R[i] *= a;
         }
@@ -1712,6 +1896,8 @@ function Engine() {
         now = {},
         peaks = {},
         i;
+      along = score.along;
+      long = sect.length;
       owed += sec * RATE;
       n = Math.floor(owed);
       owed -= n;

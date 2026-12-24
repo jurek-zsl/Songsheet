@@ -6,7 +6,16 @@ public struct Wave: Sendable {
     public let right: [Float]
 }
 
-/// Opens the sound files that a song names, and remembers them.
+/// Everything a song needs from other files.
+public struct Materials: Sendable {
+    /// Recordings, by their name in the song.
+    public var waves: [String: Wave] = [:]
+    /// What is in the Scala files, by the path that the song gives.
+    public var scales: [String: String] = [:]
+    public init() {}
+}
+
+/// Opens the files that a song names, and remembers the sounds.
 public final class SampleShelf: @unchecked Sendable {
     /// Where sound files may be read from.
     public enum Reach: Sendable {
@@ -22,17 +31,28 @@ public final class SampleShelf: @unchecked Sendable {
     public init() {}
 
     /// Relative names are looked up beside the song.
-    public func open(_ samples: [String: String], beside folder: URL?, reach: Reach = .anywhere) -> (waves: [String: Wave], missing: [String: String]) {
-        var waves: [String: Wave] = [:], missing: [String: String] = [:]
-        for (name, path) in samples {
-            do { waves[name] = try open(path, beside: folder, reach: reach) } catch {
+    public func open(_ report: Report, beside folder: URL?, reach: Reach = .anywhere) -> (materials: Materials, missing: [String: String]) {
+        var all = Materials(), missing: [String: String] = [:]
+        for (name, path) in report.samples {
+            do { all.waves[name] = try wave(find(path, beside: folder, reach: reach), path) } catch {
                 missing[name] = "The sound file for \"\(name)\" could not be opened: \(error.localizedDescription)"
             }
         }
-        return (waves, missing)
+        for (name, path) in report.files {
+            do {
+                let url = try find(path, beside: folder, reach: reach)
+                guard (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) ?? 0 < 1_000_000, let data = try? Data(contentsOf: url) else {
+                    throw SongError("there is no file at \(path).")
+                }
+                let text = String(data: data, encoding: .utf8) ?? String(decoding: data, as: UTF8.self)
+                guard Reader.shared.isScala(text) else { throw SongError("this is not a Scala file that can be read.") }
+                all.scales[path] = text
+            } catch { missing["scale " + name] = "The file for the scale \"\(name)\" could not be opened: \(error.localizedDescription)" }
+        }
+        return (all, missing)
     }
 
-    private func open(_ path: String, beside folder: URL?, reach: Reach) throws -> Wave {
+    private func find(_ path: String, beside folder: URL?, reach: Reach) throws -> URL {
         let expanded = (path as NSString).expandingTildeInPath
         guard expanded.hasPrefix("/") || folder != nil else {
             throw SongError("save the song first, or write the whole path, such as ~/Music/loop.wav.")
@@ -41,6 +61,10 @@ public final class SampleShelf: @unchecked Sendable {
         if case .inside(let folders) = reach, !folders.contains(where: { url.isInside($0) }) {
             throw SongError("\(path) is outside the songs folder.")
         }
+        return url
+    }
+
+    private func wave(_ url: URL, _ path: String) throws -> Wave {
         guard let changed = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date else {
             throw SongError("there is no file at \(path).")
         }

@@ -89,16 +89,16 @@ import Observation
         if place >= report.order.count { place = 0 }
         if let loop, loop >= report.order.count { self.loop = nil }
         editor.paint(marks, problems)
-        look(for: report.samples)
+        look(for: report)
         if isPlaying, hasMusic { Conductor.shared.changed(self) }
     }
 
     /// Whether the sound files that the song names can be opened.
-    private func look(for samples: [String: String]) {
-        guard !samples.isEmpty || !missing.isEmpty else { return }
+    private func look(for report: Report) {
+        guard report.needsFiles || !missing.isEmpty else { return }
         let folder = folder, revision = revision
         Task {
-            let found = await Task.detached { Conductor.shelf.open(samples, beside: folder).missing }.value
+            let found = await Task.detached { Conductor.shelf.open(report, beside: folder).missing }.value
             guard revision == self.revision, found != missing else { return }
             missing = found
             editor.paint((try? Reader.shared.marks(text)) ?? [], problems)
@@ -203,14 +203,14 @@ import Observation
         guard saving == nil else { return }
         saving = 0
         message = nil
-        let text = text, samples = report.samples, folder = folder, flag = Flag()
+        let text = text, report = report, folder = folder, flag = Flag()
         stopSaving = flag
         Task {
             let result = await Task.detached(priority: .userInitiated) { () -> Result<URL, Error> in
                 Result {
                     var said = 0.0
                     return try Exporter.save(
-                        text, waves: Conductor.shelf.open(samples, beside: folder).waves, as: kind, to: url, replacing: true,
+                        text, materials: Conductor.shelf.open(report, beside: folder).materials, as: kind, to: url, replacing: true,
                         progress: { done in
                             guard done - said > 0.01 || done == 1 else { return }
                             said = done

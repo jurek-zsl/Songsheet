@@ -6,7 +6,7 @@ function Studio() {
     engine = Engine();
 
   function open(text, waves, place) {
-    var song = score.read(text);
+    var song = score.read(text, waves && waves['.scl']);
     song.wave = {};
     Object.keys(song.samples).forEach(function (name) {
       song.wave[name] = (waves && waves[name]) || [new Float32Array(2), new Float32Array(2)];
@@ -23,13 +23,22 @@ function Studio() {
   // The words that sound in one bar: start, end, from when, until when (0 to 1), and again.
   function lights(song, where) {
     var out = [],
-      swing = score.of(song, where, 'swing'),
-      beats = score.of(song, where, 'beats');
+      time = score.clock(song, where);
+    function place(x) {
+      x = score.swing(song, where, Math.min(1, x));
+      return time ? time.at(x) / time.seconds : x;
+    }
     function add(a, b, from, to) {
-      out.push(a, b, score.swung(swing, beats, Math.min(1, from)), score.swung(swing, beats, Math.min(1, to)));
+      out.push(a, b, place(from), place(to));
     }
     song.sections[where.section].all.forEach(function (t) {
       var n = t.bars.length;
+      if (t.loop && score.heard(song, t)) {
+        var beats = score.of(song, where, 'beats');
+        score.looped(song, where, t).forEach(function (e) {
+          add(e.start, e.end, e.t, e.t + (e.first * t.loop.unit) / beats);
+        });
+      }
       if (!n || !score.heard(song, t)) return;
       var bar = where.bar % n;
       t.bars[bar].forEach(function (e) {

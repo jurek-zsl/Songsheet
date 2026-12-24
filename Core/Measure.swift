@@ -139,10 +139,10 @@ public struct Measurements: Codable, Sendable {
     public let tracks: [Track]
 
     /// Renders the song, or one place of it, and measures it.
-    public static func measure(_ text: String, waves: [String: Wave] = [:], place: Int? = nil, cancelled: () -> Bool = { false }) throws -> Measurements {
+    public static func measure(_ text: String, materials: Materials = .init(), place: Int? = nil, cancelled: () -> Bool = { false }) throws -> Measurements {
         let report = try Reader.shared.read(text)
         guard report.events > 0 else { throw SongError("There is no music in this song yet.") }
-        let render = try Render(text, waves: waves, place: place, stems: true)
+        let render = try Render(text, materials: materials, place: place, stems: true)
         var meter = LoudnessMeter(), top = 0.0, clipped = 0, frames = 0
         let whole = Balance()
         struct Stretch { let place: Int, from: Int; var to: Int, top = 0.0; let balance = Balance() }

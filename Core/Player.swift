@@ -32,12 +32,12 @@ public final class Player: @unchecked Sendable {
     }
     public struct Song: Sendable {
         public var text: String
-        public var waves: [String: Wave]
+        public var materials: Materials
         public var version: Int
         /// The one place of the play line that goes round and round.
         public var loop: Int?
-        public init(text: String, waves: [String: Wave] = [:], version: Int = 0, loop: Int? = nil) {
-            (self.text, self.waves, self.version, self.loop) = (text, waves, version, loop)
+        public init(text: String, materials: Materials = .init(), version: Int = 0, loop: Int? = nil) {
+            (self.text, self.materials, self.version, self.loop) = (text, materials, version, loop)
         }
     }
 
@@ -97,7 +97,7 @@ public final class Player: @unchecked Sendable {
         queue.async { [self] in
             shut(fading: true)
             do {
-                let script = try Script(files: ["reader", "sound", "session"], root: "Studio")
+                let script = try Script(files: ["tables", "reader", "sound", "session"], root: "Studio")
                 self.script = script
                 live = try script.call(script.root, "Live")
                 (origin, end, count, slowest, ready) = (0, 0, 0, 0.12, [])
@@ -145,7 +145,7 @@ public final class Player: @unchecked Sendable {
     private func give(_ song: Song, jump: Int?) throws {
         guard let script, let live else { return }
         more = true
-        _ = try script.call(live, "set", [song.text, script.waves(song.waves), song.version, song.loop ?? -1, jump ?? -1])
+        _ = try script.call(live, "set", [song.text, script.hand(song.materials), song.version, song.loop ?? -1, jump ?? -1])
     }
 
     private func position() -> Int {

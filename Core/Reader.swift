@@ -55,6 +55,10 @@ public struct Report: Codable, Sendable, Equatable {
     public var problems: [Problem]
     public let samples: [String: String]
     public let sampleAt: [String: [Int]]
+    /// The Scala files of the song's own scales, by their name.
+    public let files: [String: String]
+    /// Whether other files have to be opened before the song can sound as it should.
+    public var needsFiles: Bool { !samples.isEmpty || !files.isEmpty }
     /// Sounds and samples made in this song.
     public let own: [String]
     public let master: [String: Knob]
@@ -163,7 +167,7 @@ public final class Reader: @unchecked Sendable {
     private func with<Result>(_ body: (Script) throws -> Result) throws -> Result {
         lock.lock()
         defer { lock.unlock() }
-        if script == nil { script = try Script(files: ["reader", "pages"], root: "Pages") }
+        if script == nil { script = try Script(files: ["tables", "reader", "pages"], root: "Pages") }
         return try body(script!)
     }
 
@@ -177,6 +181,11 @@ public final class Reader: @unchecked Sendable {
             let json = try script.call(script.root, "report", [text]).toString() ?? ""
             return try JSONDecoder().decode(Report.self, from: Data(json.utf8))
         }
+    }
+
+    /// Whether a text is a Scala file with a scale in it.
+    public func isScala(_ text: String) -> Bool {
+        (try? with { try $0.call($0.root, "isScala", [text]).toBool() }) ?? false
     }
 
     public func marks(_ text: String) throws -> [Mark] {

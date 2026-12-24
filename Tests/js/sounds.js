@@ -1,6 +1,6 @@
 // node Tests/js/sounds.js : measures every sound: level, tuning, clicks, and how long it takes
 const fs = require('fs'), vm = require('vm'), path = require('path'), g = vm.createContext({ console });
-for (const f of ['reader', 'sound']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../../Engine', f + '.js'), 'utf8'), g);
+for (const f of ['tables', 'reader', 'sound']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../../Engine', f + '.js'), 'utf8'), g);
 const S = g.Score(), E = g.Engine(); let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const rms = a => Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length), peak = a => a.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 function strength(a, f, from, n) { let re = 0, im = 0; n = Math.min(n, a.length - from); for (let i = 0; i < n; i++) { const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n), p = 2 * Math.PI * f * i / 44100; re += a[from + i] * w * Math.cos(p); im += a[from + i] * w * Math.sin(p); } return Math.hypot(re, im) / n; }

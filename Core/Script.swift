@@ -79,10 +79,11 @@ final class Script {
 
     func floats(_ value: JSValue) -> [Float] { look(value, as: Float.self) { Array($0) } }
 
-    /// The user's own recordings, handed to the engine.
-    func waves(_ samples: [String: Wave]) -> JSValue {
+    /// The user's own recordings and scales, handed to the engine.
+    func hand(_ materials: Materials) -> JSValue {
         let object = JSValue(newObjectIn: context)!
-        for (name, wave) in samples {
+        object.setValue(materials.scales, forProperty: ".scl")
+        for (name, wave) in materials.waves {
             let sides = [wave.left, wave.right].map { side -> JSValue in
                 let array = context.objectForKeyedSubscript("Float32Array").construct(withArguments: [side.count])!
                 look(array, as: Float.self) { target in _ = target.update(from: side) }

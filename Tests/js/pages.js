@@ -2,7 +2,7 @@
 // and playing goes on at the right bar when a song changes
 const fs = require('fs'), vm = require('vm'), path = require('path'), at = f => path.join(__dirname, '../..', f);
 const g = vm.createContext({ console, Float64Array, Float32Array, Int32Array });
-for (const f of ['reader', 'sound', 'session', 'pages']) vm.runInContext(fs.readFileSync(at(`Engine/${f}.js`), 'utf8'), g);
+for (const f of ['tables', 'reader', 'sound', 'session', 'pages']) vm.runInContext(fs.readFileSync(at(`Engine/${f}.js`), 'utf8'), g);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const P = g.Pages(), S = g.Studio();

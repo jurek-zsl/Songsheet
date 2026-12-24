@@ -65,7 +65,7 @@ public enum Exporter {
     /// `target` is a file, or a folder for `.tracks`. Without `replacing` a free name is chosen. Returns where it was saved.
     @discardableResult
     public static func save(
-        _ text: String, waves: [String: Wave] = [:], as kind: Kind, to target: URL, replacing: Bool = false, place: Int? = nil,
+        _ text: String, materials: Materials = .init(), as kind: Kind, to target: URL, replacing: Bool = false, place: Int? = nil,
         progress: (Double) -> Void = { _ in }, cancelled: () -> Bool = { false }
     ) throws -> URL {
         let files = FileManager.default, report = try Reader.shared.read(text)
@@ -75,7 +75,7 @@ public enum Exporter {
         let room = try files.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: target, create: true)
         defer { try? files.removeItem(at: room) }
         do {
-            let render = try Render(text, waves: waves, place: place, stems: kind == .tracks)
+            let render = try Render(text, materials: materials, place: place, stems: kind == .tracks)
             let made = room.appending(path: "song" + (kind == .tracks ? "" : "." + kind.ending))
             var done = 0
             func each(_ body: (Render.Bar) throws -> Void) throws {

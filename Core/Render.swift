@@ -17,9 +17,9 @@ final class Render {
     private let script: Script
     private let whole: JSValue
 
-    init(_ text: String, waves: [String: Wave], place: Int? = nil, stems: Bool = false) throws {
-        script = try Script(files: ["reader", "sound", "session"], root: "Studio")
-        whole = try script.call(script.root, "Whole", [text, script.waves(waves), place ?? -1, stems])
+    init(_ text: String, materials: Materials, place: Int? = nil, stems: Bool = false) throws {
+        script = try Script(files: ["tables", "reader", "sound", "session"], root: "Studio")
+        whole = try script.call(script.root, "Whole", [text, script.hand(materials), place ?? -1, stems])
         bars = Int(whole.forProperty("bars").toInt32())
         guard bars > 0 else { throw SongError("There is no music in this song yet.") }
     }

@@ -1,5 +1,5 @@
 // node Tests/js/words.js : what the language means, and that no text can break the reader
-const fs = require('fs'), vm = require('vm'), path = require('path'), src = fs.readFileSync(path.join(__dirname, '../../Engine/reader.js'), 'utf8');
+const fs = require('fs'), vm = require('vm'), path = require('path'), src = require('./load.js')('reader');
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
 const g = vm.createContext({ console }); vm.runInContext(src + ';var S = Score(), read = S.read, barEvents = S.barEvents, barSeconds = S.barSeconds, lit = S.lit, pitches = S.pitches;', g);
 const bar = (t, n = 0) => g.barEvents(g.read(t), g.read(t).bars[n], 0), r3 = x => Math.round(x * 1000) / 1000;

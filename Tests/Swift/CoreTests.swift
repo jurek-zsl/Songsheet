@@ -33,7 +33,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(Starter.all.count, 18)
         XCTAssertEqual(Starter.all.filter(\.full).count, 6)
         XCTAssertFalse(Starter.all.contains { $0.about.isEmpty || $0.text.hasPrefix("//") })
-        XCTAssert(Shipped.guide().hasPrefix("# Noctave 1.0"))
+        XCTAssert(Shipped.guide().hasPrefix("# Noctave 2.0"))
     }
 
     func testWavIsCompleteAndNeverReplacesAFile() throws {
@@ -83,14 +83,25 @@ final class CoreTests: XCTestCase {
         try FileManager.default.createDirectory(at: songs, withIntermediateDirectories: true)
         try FileManager.default.copyItem(at: wave, to: songs.appending(path: "hit.wav"))
         let shelf = SampleShelf()
-        let near = shelf.open(["a": "hit.wav", "b": wave.path, "c": "none.wav"], beside: songs, reach: .inside([songs]))
-        XCTAssertEqual(near.waves.keys.sorted(), ["a"])
+        func report(_ text: String) throws -> Report { try Reader.shared.read(text) }
+        let near = shelf.open(try report("sample a: hit.wav\nsample b: \(wave.path)\nsample c: none.wav"), beside: songs, reach: .inside([songs]))
+        XCTAssertEqual(near.materials.waves.keys.sorted(), ["a"])
         XCTAssertEqual(near.missing.keys.sorted(), ["b", "c"])
-        XCTAssertEqual(shelf.open(["b": wave.path], beside: nil).waves.count, 1)
-        let sound = try Render("sample a: hit.wav\ntempo 240\na: C4 1 x .", waves: near.waves)
+        XCTAssertEqual(shelf.open(try report("sample b: \(wave.path)"), beside: nil).materials.waves.count, 1)
+        let sound = try Render("sample a: hit.wav\ntempo 240\na: C4 1 x .", materials: near.materials)
         var top: Float = 0
         while let bar = try sound.next() { top = max(top, bar.left.map(abs).max() ?? 0) }
         XCTAssertGreaterThan(top, 0.01)
+    }
+    func testScalaFiles() throws {
+        try Data("! two.scl\nTwo notes\n 2\n 3/2\n 2/1\n".utf8).write(to: folder.appending(path: "two.scl"))
+        try Data("not a scale".utf8).write(to: folder.appending(path: "bad.scl"))
+        let report = try Reader.shared.read("scale two: two.scl\nscale bad: bad.scl\nscale none: none.scl\nkey C two\npiano: 1 2")
+        XCTAssertEqual(report.problems, [])
+        let found = SampleShelf().open(report, beside: folder)
+        XCTAssertEqual(found.missing.keys.sorted(), ["scale bad", "scale none"])
+        XCTAssertEqual(Array(found.materials.scales.keys), ["two.scl"])
+        XCTAssertEqual(report.sampleAt["scale bad"]?.count, 2)
     }
     func testChangingAFileKeepsTheOldVersion() throws {
         let url = folder.appending(path: "a.song")

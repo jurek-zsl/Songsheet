@@ -7,7 +7,7 @@ import SongsheetCore
 /// comes out of the player with what the engine made, sample by sample. With "switch" the Mac's sound output is changed
 /// while it plays, and put back; "rate" changes to one with another sample rate; "unplug" takes the other output away.
 /// The other output is a stand-in made of the real one: only real headphones can show that the sound moves to them.
-func playTest(_ song: (text: String, waves: [String: Wave]), seconds: Double, output: String?) throws {
+func playTest(_ song: (text: String, materials: Materials), seconds: Double, output: String?) throws {
     final class Tape: @unchecked Sendable {
         let lock = NSLock()
         var wanted: [Float] = [], heard: [Float] = [], pieces: [(at: Int, count: Int)] = []
@@ -25,7 +25,7 @@ func playTest(_ song: (text: String, waves: [String: Wave]), seconds: Double, ou
         tape.lock.withLock { tape.heard += sound }
     }
     let began = Date()
-    player.play(.init(text: song.text, waves: song.waves))
+    player.play(.init(text: song.text, materials: song.materials))
     while player.moment() == nil, Date().timeIntervalSince(began) < 5 { usleep(2000) }
     let first = Date().timeIntervalSince(began)
     var switched = ""

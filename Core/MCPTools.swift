@@ -82,12 +82,12 @@ final class MCPTools {
             if let place = report.place(part) { return place }
             throw SongError("There is no part called \"\(part)\" in the play line. The parts are: \(report.order.map { report.sections[$0].name }.joined(separator: ", ")).")
         }
-        func ready(_ text: String, _ folder: URL) throws -> (report: Report, waves: [String: Wave], missing: [String: String]) {
+        func ready(_ text: String, _ folder: URL) throws -> (report: Report, materials: Materials, missing: [String: String]) {
             let report = try Reader.shared.read(text)
             guard report.events > 0 else { throw SongError("There is no music in this song yet.\n" + Self.describe(report, text)) }
             guard report.seconds <= Self.longest else { throw SongError("This song is \(Int(report.seconds)) seconds long. Here, songs of up to 15 minutes can be rendered; the app itself can save longer ones.") }
-            let opened = shelf.open(report.samples, beside: folder, reach: .inside([Places.songs]))
-            return (report, opened.waves, opened.missing)
+            let opened = shelf.open(report, beside: folder, reach: .inside([Places.songs]))
+            return (report, opened.materials, opened.missing)
         }
 
         switch name {
@@ -104,7 +104,7 @@ final class MCPTools {
             return try read(find(need("path")))
         case "check_song":
             let (text, folder) = try source(), report = try Reader.shared.read(text)
-            let missing = shelf.open(report.samples, beside: folder, reach: .inside([Places.songs])).missing
+            let missing = shelf.open(report, beside: folder, reach: .inside([Places.songs])).missing
             return Self.describe(report, text, missing)
         case "create_song":
             let text = try need("text"), file = try create(need("name"), text)
@@ -128,7 +128,7 @@ final class MCPTools {
             return "Saved \(file.path)\n" + Self.describe(try Reader.shared.read(text), text)
         case "measure_song":
             let (text, folder) = try source(), song = try ready(text, folder)
-            let result = try Measurements.measure(text, waves: song.waves, place: placeOf(say("part"), in: song.report), cancelled: cancelled)
+            let result = try Measurements.measure(text, materials: song.materials, place: placeOf(say("part"), in: song.report), cancelled: cancelled)
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys]
             encoder.keyEncodingStrategy = .convertToSnakeCase
@@ -141,7 +141,7 @@ final class MCPTools {
             let part = try say("part"), place = try placeOf(part, in: song.report)
             let title = file.deletingPathExtension().lastPathComponent + (place.map { " - " + song.report.sections[song.report.order[$0]].name } ?? "")
             let target = Places.songs.appending(path: "Renders").appending(path: Self.clean(title) + (kind.ending.isEmpty ? "" : "." + kind.ending))
-            let saved = try Exporter.save(text, waves: song.waves, as: kind, to: target, place: place, cancelled: cancelled)
+            let saved = try Exporter.save(text, materials: song.materials, as: kind, to: target, place: place, cancelled: cancelled)
             return (["Saved \(saved.path)"] + song.missing.values.sorted()).joined(separator: "\n")
         case "open_song":
             let file = try find(need("path"))

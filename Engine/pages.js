@@ -25,6 +25,7 @@ function Pages() {
     return String(v);
   }
   function said(v, spec) {
+    if (v.text) return v.text;
     var one = spec[0] === 'rate' ? fraction : String;
     return one(v[0]) + (v[1] !== v[0] ? '>' + one(v[1]) : '');
   }
@@ -83,6 +84,7 @@ function Pages() {
       problems: s.problems,
       samples: s.samples,
       sampleAt: s.sampleAt,
+      files: s.files,
       own: Object.keys(s.sounds).concat(Object.keys(s.samples)),
       master: values(s.master, score.MASTER),
       tracks: tracks,
@@ -90,7 +92,7 @@ function Pages() {
         return {
           name: p.name,
           bars: p.length,
-          seconds: score.barSeconds(s, { section: i }) * p.length,
+          seconds: score.partSeconds(s, i),
           tempo: score.of(s, { section: i }, 'tempo'),
           beats: score.of(s, { section: i }, 'beats'),
           start: p.start || 0,
@@ -298,6 +300,9 @@ function Pages() {
     taste: taste,
     beat: beat,
     step: step,
+    isScala: function (t) {
+      return !!Tables().scala(t);
+    },
     catalog: catalog,
   };
 }
