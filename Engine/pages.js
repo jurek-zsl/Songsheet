@@ -181,7 +181,7 @@ function Pages() {
     var next = song.sections[shown + 1],
       p = song.sections[shown],
       at = p && p.name && next ? next.start : t.length,
-      before = t.slice(0, at).replace(/\s+$/, '');
+      before = t.slice(0, at).trimEnd();
     return [
       before.length,
       before.length,
@@ -344,6 +344,30 @@ function Pages() {
       bars: score.MOST_BARS,
       events: score.MOST_EVENTS,
       steps: score.MOST_STEPS,
+      more: [
+        ['Ways to play a note, in brackets after it, such as C4(trill)', told(score.HOW)],
+        ['How loud, in the same brackets', [Object.keys(score.FORCE).join(', ')]],
+        ['Scales, for a line such as  key D bayati', grouped(score.SCALES)],
+        ['Tunings, for a line such as  tuning just C  or  tuning 24', told(score.TUNINGS)],
+        ['Hand drums and their strokes', Object.keys(score.HANDS).map(function (k) { return k + ': ' + score.HANDS[k].strokes; })],
+        ['Rhythms by name, for a hand drum, such as  tabla: teental', Object.keys(score.CYCLES).map(function (k) { return k + ', ' + score.CYCLES[k][0] + ' beats: ' + score.CYCLES[k][2]; })],
+        ['Numbers for a bus', [Object.keys(score.BUS).join(', ')]],
+        ['For your own sounds, on a line such as  sound mine: saw x3 cut 2000', [Object.keys(score.WAVES).concat(Object.keys(score.FILTERS), Object.keys(score.MAKE)).join(', ')]],
+      ],
+    });
+  }
+  function told(list) {
+    return Object.keys(list).map(function (k) {
+      return k + ': ' + (list[k].about || list[k]);
+    });
+  }
+  function grouped(list) {
+    var by = {};
+    Object.keys(list).forEach(function (k) {
+      (by[list[k].group] = by[list[k].group] || []).push(k);
+    });
+    return Object.keys(by).map(function (g) {
+      return g + ': ' + by[g].join(', ');
     });
   }
 

@@ -367,8 +367,8 @@ function Score() {
   );
   var DEEP = { bass: 1, sub: 1, boom: 1, reese: 1, growl: 1, acid: 1 };
   var LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-  var MOST_EVENTS = 20000,
-    MOST_BARS = 1000,
+  var MOST_EVENTS = 100000,
+    MOST_BARS = 4000,
     MOST_STEPS = 128;
 
   // ---- notes and their tuning. A note is a half step (n), its place in the chain of fifths (p) and a quarter tone up or
@@ -888,16 +888,20 @@ function Score() {
       var last = null, // the notes a dash makes longer
         voices = []; // the same for each voice of a line with &
 
-      function closing(text, j, b) {
-        // the end of what is in ( ) or { }, or -1
-        var open = text[j],
-          shut = open === '(' ? ')' : '}',
-          level = 0;
-        for (; j < b; j++) {
-          if (text[j] === open) level++;
-          if (text[j] === shut && !--level) return j;
+      function pairs(text, a, b) {
+        // where each bracket is closed, looked up once so that thousands of open ones cost no time
+        var mates = {},
+          open = { ']': [], ')': [], '}': [] },
+          c,
+          i;
+        for (i = a; i < b; i++) {
+          c = text[i];
+          if (c === '[') open[']'].push(i);
+          else if (c === '(') open[')'].push(i);
+          else if (c === '{') open['}'].push(i);
+          else if ((c === ']' || c === ')' || c === '}') && open[c].length) mates[open[c].pop()] = i;
         }
-        return -1;
+        return mates;
       }
       // cuts a piece of text into its steps
       function items(text, a, b, place) {
@@ -907,7 +911,7 @@ function Score() {
           k,
           w,
           m,
-          level;
+          mates = pairs(text, a, b);
         function weight() {
           var m = /^:(\d+(?:\.\d+)?)(?=[\s\]]|$)/.exec(text.slice(i, b));
           if (!m) return;
@@ -925,29 +929,26 @@ function Score() {
             continue;
           }
           if (text[i] === '[') {
-            for (j = i + 1, level = 1; j < b && level; j++) {
-              if (text[j] === '[') level++;
-              if (text[j] === ']') level--;
-            }
-            if (level) {
+            if (!has(mates, i)) {
               if (!place) bad(from + i, from + i + 1, 'This [ needs a ] in the same bar.');
               i++;
               continue;
             }
+            j = mates[i] + 1;
             w = /^\*(\d+)/.exec(text.slice(j, b));
             list.push({ a: i + 1, b: j - 1, group: true, times: w ? +w[1] : 1 });
             i = j + (w ? w[0].length : 0);
             weight();
             continue;
           }
-          if (text[i] === '{' && (j = closing(text, i, b)) > 0) {
+          if (text[i] === '{' && (j = mates[i])) {
             // one of these, a new choice each time
             list.push({ a: i + 1, b: j, pick: true });
             i = j + 1;
             weight();
             continue;
           }
-          for (j = i; j < b && !/[\s\[\]]/.test(text[j]); j++) if (text[j] === '(' && (k = closing(text, j, b)) > 0) j = k;
+          for (j = i; j < b && !/[\s\[\]]/.test(text[j]); j++) if (text[j] === '(' && (k = mates[j])) j = k;
           w = text.slice(i, j);
           if (/^(?:[xXo](?:\*\d+[<>\/\\]*)?|[.\-]){2,}$/.test(w)) {
             // a grid: x..xo.x*3
@@ -1125,6 +1126,10 @@ function Score() {
               e.held.push([out.bar, t1, d, A, B]);
             });
           return;
+        }
+        if (w.length > 1000) {
+          last = null;
+          return bad(A, B, 'This step is too long. Put a space between steps.');
         }
         if (w.indexOf('(') > 0 && !has(riffs, w)) {
           // what stands in brackets says how it is played
@@ -1561,10 +1566,15 @@ function Score() {
         mark('comment', from + m.index, from + line.length);
         line = line.slice(0, m.index);
       }
-      if (above && above.text.trim() && /^\s*\|/.test(line)) {
-        above.text = above.text.replace(/\|(\s*)$/, ' $1');
-        above.text += new Array(from - above.from - above.text.length + 1).join(' ') + line;
-      } else lines.push({ from: from, text: line });
+      if (above && above.full && /^\s*\|/.test(line)) {
+        m = above.bits.length - 1;
+        above.bits[m] = above.bits[m].replace(/\|(\s*)$/, ' $1');
+        above.bits.push(new Array(from - above.from - above.size + 1).join(' ') + line);
+        above.size = from - above.from + line.length;
+      } else lines.push({ from: from, bits: [line], size: line.length, full: /\S/.test(line) });
+    });
+    lines = lines.map(function (l) {
+      return { from: l.from, text: l.bits.join('') };
     });
     // the key and tuning are read first, so it does not matter whether they stand above or below the notes
     var own = {},
@@ -1592,8 +1602,8 @@ function Score() {
       var a = l.from + l.text.search(/\S/),
         why = tuning_line(m[1].toLowerCase(), m[2], hands[at_part], a);
       mark('word', a, a + m[1].length);
-      if (why) bad(a, l.from + l.text.replace(/\s+$/, '').length, why);
-      else mark(m[1].toLowerCase() === 'scale' ? 'section' : 'note', l.from + l.text.length - m[2].length, l.from + l.text.replace(/\s+$/, '').length);
+      if (why) bad(a, l.from + l.text.trimEnd().length, why);
+      else mark(m[1].toLowerCase() === 'scale' ? 'section' : 'note', l.from + l.text.length - m[2].length, l.from + l.text.trimEnd().length);
     });
     function tonic(word) {
       var m = /^([A-Ga-g])(##|bb|t#|db|[#bdt])?(\d)?(m)?$/.exec(word || '');
@@ -1822,7 +1832,7 @@ function Score() {
         first;
       if (!line.trim()) return;
       var a = from + line.search(/\S/),
-        b = from + line.replace(/\s+$/, '').length;
+        b = from + line.trimEnd().length;
       if ((m = /^\s*(tempo|speed|swing|beats|volume)\s*:?\s*(\S*)\s*$/i.exec(line))) {
         name = m[1].toLowerCase().replace('speed', 'tempo');
         mark('word', a, a + m[1].length);
@@ -2095,17 +2105,17 @@ function Score() {
       song.sections.push((section = { name: '', tracks: always, master: {} }));
       always = [];
     }
+    var last_times = {}; // the endings of each part, in order
+    song.sections.forEach(function (s, n) {
+      if (s.ending) (last_times[s.of] = last_times[s.of] || []).push(n);
+    });
+    Object.keys(last_times).forEach(function (i) {
+      last_times[i].sort(function (a, b) {
+        return song.sections[a].ending - song.sections[b].ending;
+      });
+    });
     function endings(i) {
-      return song.sections
-        .map(function (s, n) {
-          return n;
-        })
-        .filter(function (n) {
-          return song.sections[n].ending && song.sections[n].of === i;
-        })
-        .sort(function (a, b) {
-          return song.sections[a].ending - song.sections[b].ending;
-        });
+      return last_times[i] || [];
     }
     function put(i, pass) {
       // a part, and the ending that belongs to this time round

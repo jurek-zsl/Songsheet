@@ -743,7 +743,7 @@ Noctave does not have these:
 - Real recorded instruments. All sounds are made by the synth, except your own sound files, SoundFonts and SFZ instruments.
 - Sheet music on the screen. Save as MusicXML and open that in a notation app.
 
-A song can have 1000 bars and 20000 notes and hits, and a bar can have 128 steps. What goes past that is not played.
+A song can have 4000 bars and 100000 notes and hits, and a bar can have 128 steps. What goes past that is not played, and the song says so.
 
 ## When something is wrong
 

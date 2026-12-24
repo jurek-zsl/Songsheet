@@ -32,6 +32,7 @@ const bad = async (re, name, args) => { const r = await call(name, args); assert
   assert((await good('noctave_guide')).startsWith(guide.trim()));
   assert.strictEqual((await ask('resources/read', { uri: 'noctave://guide' })).result.contents[0].text.trim(), guide.trim());
   assert.match(await good('list_sounds'), /supersaw/);
+  for (const word of ['teental', 'bayati', 'pythagorean', 'trill', 'fff', 'darbuka: dum', 'morph']) assert((await good('list_sounds')).includes(word), word);
   assert.match(await good('list_songs'), /First Steps/);
   assert.match(await good('read_song', { starter: 'first steps' }), /tempo 92/);
 

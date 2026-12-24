@@ -26,7 +26,7 @@ final class MCPTools {
 
     nonisolated(unsafe) static let list: [[String: Any]] = [
         tool("noctave_guide", "Read the language guide", "The whole guide to Noctave, the language songs are written in: every rule, sound, effect and limit, with examples. Read it before writing a song.", reads: true),
-        tool("list_sounds", "List sounds", "All instruments, drums, drum kits, effects with their ranges, words and chords, in short form.", reads: true),
+        tool("list_sounds", "List sounds", "All instruments, drums, drum kits, hand drums, effects with their ranges, words, chords, ways to play a note, scales, tunings and named rhythms, in short form.", reads: true),
         tool("list_songs", "List songs", "The songs in the songs folder, the songs open in the app, and the starter songs that come with it.", reads: true),
         tool("read_song", "Read a song", "The text of a song. Give either path or starter.", ["path": text(song), "starter": text("The name of a starter song, from list_songs.")], reads: true),
         tool("check_song", "Check a song", "Reads a song and gives every problem with its line and column, the length, and the parts. Give either path or text.", ["path": text(song), "text": text("Noctave text that is not in a file.")], reads: true),
@@ -283,6 +283,7 @@ final class MCPTools {
         return (["Noctave \(all.version)", "", "Sounds:"] + rows(all.sounds) + ["", "Drums: " + all.drums.filter { $0.value == 1 }.keys.sorted().joined(separator: ", ")]
             + ["Effects that fill their step: " + all.drums.filter { $0.value == 2 }.keys.sorted().joined(separator: ", "), "", "Drum kits:"] + rows(all.kits)
             + ["", "Words for a track:"] + rows(all.words) + ["", "Numbers for a track:"] + specs(all.knobs) + ["", "Numbers for master:"] + specs(all.master)
-            + ["", "Chords, after a root such as C or F#: major, " + all.chords.filter { !$0.isEmpty }.joined(separator: ", ")]).joined(separator: "\n")
+            + ["", "Chords, after a root such as C or F#: major, " + all.chords.filter { !$0.isEmpty }.joined(separator: ", ")]
+            + all.more.flatMap { ["", $0.name + ":"] + $0.sounds.map { "- " + $0 } }).joined(separator: "\n")
     }
 }

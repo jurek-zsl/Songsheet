@@ -126,6 +126,8 @@ public struct Catalog: Sendable {
     }
     public let drums: [String: Int]
     public let kits: [String: String]
+    /// Everything else there is, as titles with lines below them.
+    public let more: [Group]
     public let words: [String: String]
     public let knobs: [String: Spec]
     public let master: [String: Spec]
@@ -152,6 +154,10 @@ public struct Catalog: Sendable {
         groups = (all["groups"] as? [[Any]] ?? []).compactMap { row in
             guard row.count == 2, let name = row[0] as? String, let sounds = row[1] as? [String] else { return nil }
             return Group(name: name, sounds: sounds)
+        }
+        more = (all["more"] as? [[Any]] ?? []).compactMap { row in
+            guard row.count == 2, let name = row[0] as? String, let lines = row[1] as? [String] else { return nil }
+            return Group(name: name, sounds: lines)
         }
         drums = all["drums"] as? [String: Int] ?? [:]
         kits = all["kits"] as? [String: String] ?? [:]

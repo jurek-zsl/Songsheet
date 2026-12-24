@@ -35,5 +35,5 @@ for (const [spec, table] of [[S.KNOBS, effects], [S.MASTER, master]])
     if (!line) { assert(table === master, name); continue; }
     assert(line.includes(s[0] === 'rate' ? 'a length' : s[0] + ' to ' + s[1]), line);
   }
-assert.strictEqual(S.MOST_BARS, 1000); assert.strictEqual(S.MOST_EVENTS, 20000); assert.strictEqual(S.MOST_STEPS, 128);
+assert(guide.includes(`A song can have ${S.MOST_BARS} bars and ${S.MOST_EVENTS} notes and hits, and a bar can have ${S.MOST_STEPS} steps.`));
 console.log('guide ok, ' + examples.length + ' examples');
