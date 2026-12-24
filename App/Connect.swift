@@ -76,9 +76,11 @@ struct ConnectView: View {
             }
             HelperCard(helper: Helper(kind: .claude))
             HelperCard(helper: Helper(kind: .codex))
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Then ask for a song, and say that it should be written in Noctave:").font(.callout).foregroundStyle(.secondary)
-                Text("“Write a slow, warm song in Noctave with Songsheet, and play it for me.”").textSelection(.enabled)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Then ask for a song").font(.headline)
+                Text("“Write a slow, warm song with Songsheet, and play it for me.”").textSelection(.enabled)
+                Text("Claude writes new songs. Codex, when we tried it, would only change songs that are there, so ask it for that:").font(.callout).foregroundStyle(.secondary)
+                Text("“With Songsheet, save a slower version of the starter Back Room with a different beat, and play it for me.”").textSelection(.enabled)
             }
             DisclosureGroup("Claude desktop app and other MCP clients") {
                 VStack(alignment: .leading, spacing: 8) {

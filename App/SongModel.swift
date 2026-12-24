@@ -115,7 +115,8 @@ import Observation
     }
 
     func apply(_ change: TextChange?, undoName: String) {
-        guard let change, editor.change(change, undoName: undoName) else { return }
+        // a field that is only looked at sends its number too
+        guard let change, (text as NSString).substring(with: change.range) != change.text, editor.change(change, undoName: undoName) else { return }
         refresh()
     }
     /// Changes only what is different, so the cursor and the lights stay where they are.

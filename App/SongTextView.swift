@@ -83,10 +83,15 @@ final class SongTextView: NSTextView, NSTextStorageDelegate, NSTextViewDelegate 
         needsDisplay = true
     }
 
+    /// A button or a knob changes the text. The cursor may be in another part, and the panel must not go there.
+    private var isChanging = false
+
     /// One change that can be undone. The music follows.
     func change(_ change: TextChange, undoName: String) -> Bool {
         guard change.range.upperBound <= textStorage!.length, shouldChangeText(in: change.range, replacementString: change.text) else { return false }
         let selected = selectedRange()
+        isChanging = true
+        defer { isChanging = false }
         breakUndoCoalescing()
         textStorage!.replaceCharacters(in: change.range, with: NSAttributedString(string: change.text, attributes: typingAttributes))
         didChangeText()
@@ -112,7 +117,7 @@ final class SongTextView: NSTextView, NSTextStorageDelegate, NSTextViewDelegate 
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
-        if pending.isEmpty { model?.cursorMoved(to: selectedRange().location) }
+        if pending.isEmpty, !isChanging { model?.cursorMoved(to: selectedRange().location) }
     }
 
     // MARK: colours

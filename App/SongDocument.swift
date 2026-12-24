@@ -57,11 +57,15 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
     // A song that was never saved comes back too when the app opens again, also one that was not changed yet.
     override func encodeRestorableState(with coder: NSCoder) {
         super.encodeRestorableState(with: coder)
-        if fileURL == nil { coder.encode(model.text as NSString, forKey: "song") }
+        guard fileURL == nil else { return }
+        coder.encode(model.text as NSString, forKey: "song")
+        coder.encode(displayName as NSString?, forKey: "name")
     }
     override func restoreState(with coder: NSCoder) {
         super.restoreState(with: coder)
-        if fileURL == nil, model.text.isEmpty, let text = coder.decodeObject(of: NSString.self, forKey: "song") { model.start(with: text as String) }
+        guard fileURL == nil else { return }
+        if let name = coder.decodeObject(of: NSString.self, forKey: "name") { displayName = name as String }
+        if model.text.isEmpty, let text = coder.decodeObject(of: NSString.self, forKey: "song") { model.start(with: text as String) }
     }
 
     /// Another program changed the file. If nothing here is unsaved, follow it; the music follows too.
@@ -129,7 +133,7 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
         panel.directoryURL = fileURL?.deletingLastPathComponent() ?? Places.songs.deletingLastPathComponent()
         panel.canCreateDirectories = true
         switch kind {
-        case .m4a: (panel.allowedContentTypes, panel.message) = ([.mpeg4Audio], "A small file, good for sharing.")
+        case .m4a: (panel.allowedContentTypes, panel.message) = ([UTType("com.apple.m4a-audio")!], "A small file, good for sharing.")
         case .wav: (panel.allowedContentTypes, panel.message) = ([.wav], "Full quality, sixteen bits.")
         case .tracks:
             panel.allowedContentTypes = [.folder]

@@ -120,11 +120,9 @@ enum MainMenu {
             return row
         }
         let starters = Starter.all.filter { !$0.full }.map(starter) + [line()] + Starter.all.filter(\.full).map(starter)
-        // AppKit fills the menu that holds this item
-        let recent = sub("Open Recent", [item("Clear Menu", #selector(NSDocumentController.clearRecentDocuments(_:)))])
         _ = menu("File", [
             item("New", #selector(NSDocumentController.newDocument(_:)), "n"), sub("New from Starter", starters),
-            item("Open…", #selector(NSDocumentController.openDocument(_:)), "o"), recent, line(),
+            item("Open…", #selector(NSDocumentController.openDocument(_:)), "o"), line(),  // AppKit adds Open Recent here
             item("Close", #selector(NSWindow.performClose(_:)), "w"),
             item("Save…", #selector(NSDocument.save(_:)), "s"),
             item("Duplicate", #selector(NSDocument.duplicate(_:)), "s", [.command, .shift]),
