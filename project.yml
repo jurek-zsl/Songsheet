@@ -1,0 +1,91 @@
+# The Xcode project is made from this file with "xcodegen". The project is kept in the repository, so you only need
+# xcodegen if you change this file or add source files.
+name: Songsheet
+options:
+  bundleIdPrefix: io.github.jurek-zsl
+  deploymentTarget: { macOS: "14.0" }
+  createIntermediateGroups: true
+settings:
+  configs:
+    Release: { CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO }
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # signed for this Mac only; the entitlement for the just-in-time compiler needs a signature, or the engine is ten times slower
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_ENTITLEMENTS: App/Songsheet.entitlements
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  SongsheetCore:
+    type: library.static
+    platform: macOS
+    sources: [Core]
+    settings:
+      base: { CODE_SIGNING_ALLOWED: NO, SKIP_INSTALL: YES, SWIFT_OBJC_INTERFACE_HEADER_NAME: "", PRODUCT_BUNDLE_IDENTIFIER: io.github.jurek-zsl.songsheet.core }
+  noctave:
+    type: tool
+    platform: macOS
+    sources: [Tool]
+    dependencies: [{ target: SongsheetCore }]
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: io.github.jurek-zsl.songsheet.noctave, SKIP_INSTALL: YES }
+  Songsheet:
+    type: application
+    platform: macOS
+    sources:
+      - { path: App, excludes: [Info.plist, Songsheet.entitlements] }
+      - { path: Engine, type: folder, buildPhase: resources }
+      - { path: Starters, type: folder, buildPhase: resources }
+      - { path: docs/NOCTAVE.md, buildPhase: resources }
+    dependencies:
+      - { target: SongsheetCore }
+      - { target: noctave, embed: true, codeSign: true, copy: { destination: executables } }
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.music
+        NSPrincipalClass: NSApplication
+        NSHumanReadableCopyright: Music you write as text, in Noctave.
+        NSSupportsAutomaticTermination: false
+        NSSupportsSuddenTermination: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Song
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSItemContentTypes: [io.github.jurek-zsl.songsheet.song]
+            NSDocumentClass: SongDocument
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: io.github.jurek-zsl.songsheet.song
+            UTTypeDescription: Song
+            UTTypeConformsTo: [public.plain-text]
+            UTTypeTagSpecification: { public.filename-extension: [song] }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.jurek-zsl.songsheet
+        PRODUCT_MODULE_NAME: SongsheetApp
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        COMBINE_HIDPI_IMAGES: YES
+        REGISTER_APP_GROUPS: NO
+  Tests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/Swift
+      - { path: Engine, type: folder, buildPhase: resources }
+      - { path: Starters, type: folder, buildPhase: resources }
+      - { path: docs/NOCTAVE.md, buildPhase: resources }
+    dependencies: [{ target: SongsheetCore }]
+    settings:
+      base: { PRODUCT_BUNDLE_IDENTIFIER: io.github.jurek-zsl.songsheet.tests, GENERATE_INFOPLIST_FILE: YES, CODE_SIGN_ENTITLEMENTS: "" }
+schemes:
+  Songsheet:
+    build: { targets: { Songsheet: all, Tests: [test] } }
+    test: { targets: [Tests] }
+    run: { config: Debug }
