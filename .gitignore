@@ -1,0 +1,12 @@
+# build products
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+# the plugin this began as, kept only on the maker's Mac
+reference/
+# sound files that were made while trying things
+*.wav
+*.m4a
+*.aiff

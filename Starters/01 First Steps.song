@@ -1,0 +1,15 @@
+// Four bars that explain everything
+# First Steps
+# Press Cmd+Return to play and to stop. Change anything while it plays: it joins in at the next bar.
+
+tempo 92
+
+// The words between two | marks share one bar. Four words are four beats.
+drums: kick hat snare hat | kick hat snare [hat hat]
+
+// C4 is a note. Am is a chord. A dash holds the sound and a dot is silence.
+piano: Am | F | C | G
+bass: A2 - . A2 | F2 - . F2 | C2 - . C2 | G2 - . B2
+
+// Square brackets squeeze several words into one step. Try taking "echo" away.
+bell quiet echo: E5 . [D5 C5] . | A4 - C5 . | G4 . [C5 D5] E5 | D5 - - .

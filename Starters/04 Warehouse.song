@@ -1,0 +1,25 @@
+// Techno: one kick, one bass line, a filter that opens
+# Warehouse
+
+tempo 132
+play: doors, floor, lift, floor
+
+master: loud 50 space 60
+
+[doors]
+kick 909: x x x x
+acid delay 25 cut 300>1800: [A1 A1] [A2 A1] [C2 A1] [A1 G1] | [A1 A1] [E2 A1] [A1 A2] [D2 C2]
+hat 909 volume 70: [. x] [. x] [. x] [. x]
+
+[floor]
+kick 909: x x x x | x x x x | x x x x | x x x [x x]
+open 909: [. x] [. x] [. x] [. x]
+clap 909 reverb 25: . x . x
+rim delay 40 volume 70: rim(5,16)
+acid drive 40 duck 40 cut 900>7000: [A1 A1] [A2 A1] [C2 A1] [A1 G1] | [A1 A1] [E2 A1] [A1 A2] [D2 C2]
+stab delay 45 reverb 40 duck 40: . . [. Am] . | . [. Am] . . | . . [. F] . | . [. G] . [. Am]
+
+[lift]
+pad reverb 70 cut 300>9000 lowcut 200: Am | F | C | G
+clap reverb 50 volume 60: . . . . | . . . . | x*2 x*2 x*2 x*2 | x*4 x*4 x*8 x*8<
+riser: x | - | - | [- .]

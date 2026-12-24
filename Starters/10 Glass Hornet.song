@@ -1,0 +1,115 @@
+// Breakcore: two minutes of cut-up drums
+# Glass Hornet
+# Breakcore at 190. The drum loop is cut in 16 pieces and played out of order. Press Cmd+Return.
+
+tempo 190
+volume 82
+play: dawn, sting, half, swarm, window, climb, hornet, half, stampede, swarm, ash
+
+master: loud 52 space 55 repeats 50 time 3/16
+
+// sounds made for this song
+sound venom: saw square x4 detune 26 spread 55 sub 50 cut 260 fall 3800 decay 210 res 62 drive 55
+sound glint: tri sine x2 detune 9 spread 70 fm 22 ratio 3 attack 2 release 380 cut 6500
+sound scream: supersaw x7 detune 48 drive 28 cut 7500 vibrato 12
+
+[dawn]
+master: volume 45>70
+glass reverb 70 volume 110: Bbm9 | - | Gbmaj7 | - | Ebm9 | - | F7 | -
+glint reverb 60 delay 45: Bb4 . F5 . Db5 . C5 . | . . Ab4 . Bb4 - - . | Bb4 . Gb5 . F5 . Db5 . | . . C5 . Bb4 - - .
+| Bb4 . Eb5 . Gb5 . F5 . | . . Db5 . Eb5 - - . | C5 . A4 . F4 . A4 . | C5 . Eb5 . F5 - - -
+vinyl volume 160: x
+chop volume 70 cut 300>5000 lowcut 60: . | . | . | . | 1 . 3 . 5 . . . | . . 11 . 13 . . 16 | 1 . 3 4 5 . 7 8 | 9 . 11 . 13*4 13*8<
+riser volume 55: . | . | . | . | x | - | - | -
+boom volume 80: . | . | . | . | Eb2 | - | F1 | -
+
+[sting]
+chop drive 28 volume 135: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 | 1 1 4 4 5 6 9 9 5 5 11 12 13 13*2 13*4 16
+| 1 2 3 4 13 6 7 8 9 9 4 4 5 10 15 5*3 | 1 4 5 5*2 9 4 5*4 7 13~ 13~ 11 11 5*2 5*3 5*4\ 16
+| 1 2 9 9 5 6 7 1 1 10 4 12 5 14 5 16 | 1*2 4 5 7 8*2 9 13 13 4*3 5 5 11~ 11 13*8> -  5
+| 1 2 3 4 5 5 5^5 5^7 9 9^-5 11 12 13 13 15 16 | 5*2 5*2 5*4 5*4 13*8/ - 13*8\ - 1 4 9 1 5!  5*2 5*4 5*6
+| 1 2 3 4 5 6 7 8 9 10 4 1 13 14 15 16 | 9 9 5 7 1 4 13 7 9*3 - 5 12 5^3 5^6 5^9 5^12
+| 1 7 3 4 5 1 7 8 5 10 11 4 13 14*2 7*2 16 | 1 4 5 5*4 . 4 5 5*6 . 1 13 . 5*2 5*3 5*4 5*6
+| 1 2 3 9 5 6 9 8 1 10 1 12 13 3 15 16 | 1*3 - 5 7 9*3 - 13 7 4 4 5~ - 13 13 5*4 5*8
+| 1 1^3 4 4^5 5 6 7~ 8 9 9 11 9 13 5 7 16 | 13 13*2 5 5*2 13*3 5*3 13*4 5*4 13*6 5*6 13*8 5*8 13*8/ - - -
+kick hard volume 72: x . . . | x . . x | x . . . | x . [. x] .
+reese volume 90 duck 45 lowcut 38: Bb1 - - [- Bb1] | - - Db2 F2 | Gb1 - - [- Gb1] | - - Bb1 Db2 | Eb2 - - [- Eb2] | - - Gb2 Db2 | F1 - - [- F1] | - A1 C2 Eb2
+glass quiet reverb 50 duck 60: Bbm9 | - | Gbmaj7 | - | Ebm9 | - | F7 | -
+glint delay 30 reverb 30 volume 130: [Bb5 F5] [Db5 F5] [C5 F5] [Ab4 C5] | [Bb4 Db5] F5 [Eb5 Db5] C5 | [Bb5 Gb5] [Db5 Gb5] [F5 Db5] [Bb4 Db5] | [Gb5 F5] Db5 [C5 Db5] Bb4
+| [Bb5 Gb5] [Eb5 Gb5] [F5 Eb5] [Db5 Eb5] | [Gb5 F5] Eb5 [Db5 Eb5] Gb5 | [A5 F5] [C5 F5] [Eb5 C5] [A4 C5] | [F5 Eb5] C5 [A4 C5] [Eb5 F5]
+crash volume 60: x . . . | . | . | . | . | . | . | .
+
+[half]
+tempo 190
+chop dusty drive 30 cut 900>9000 volume 130: 1 - . 4 - . . . 5^-5 - - . . . 7 . | . . 9 - 4 . . . 5^-5 - . . 5*2 5*3 5*4 . | 1 - . 4 - . 9 . 5^-5 - - . 3 . 7 . | 5*4 . 5*4 . 5*6 . 5*6 . 13*8 - 13*8/ - 13*8\ - 13~ -
+boom: Bb1 - - . . . Bb1 . | Db2>Bb1 - - - . . . . | Gb1 - - . . . Gb1 . | F1 - - - F1>C2 - - -
+choir reverb 60: Bbm | - | Gb | F
+hoover volume 62 delay 35 cut 700>6000: . . . . Bb3 - Db4 - | F4 - - - Eb4 - Db4 - | Bb3 - - - Gb4 - F4 - | C4 - - - A3 - - -
+snare hard reverb 50 volume 80: . . x . | . . x .
+riser volume 60: . | . | x | -
+crash volume 70: x | . | . | .
+
+[swarm]
+chop break drive 45 crush 14 volume 130: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 | 5 5 1 4 5*2 5*2 9 9 13 7 5^7 5^5 5^3 5 5*4 5*8
+| 1 4 5 4 1 4 5 8 9 4 5 12 13*3 - 5*3 - | 13*4 1 5*4 1 13*6 1 5*8 1 9 9^12 5 5^12 13~ - 5*8\ -
+| 1 2 3 4 5 5^2 5^4 5^5 9 10 11 12 13 13^-2 13^-4 13^-5 | 1*2 5 1*2 5 4*2 13 7 7 5*3 5*3 5*4 5*4 5*6 5*6 5*8 5*8
+| 1 9 5 7 1 9 13 7 4 4 5 5 1~ - 5 16 | 5 . 5 . 5*2 . 5*2 . 5*4 5*4 13*8 13*8 5*12 5*12 5*16/ -
+kick hard: x x x x | x x x [x x] | x x x x | x [x x] x x*4
+venom duck 55: [Bb1 Bb1] [Bb2 Bb1] [Bb1 Db2] [F2 Bb1] | [Bb1 Bb1] [Ab2 Bb1] [Bb1 F2] [Db2 C2] | [Gb1 Gb1] [Gb2 Gb1] [Gb1 Bb1] [Db2 Gb1] | [Gb1 Gb1] [F2 Gb1] [Gb1 Db2] [Bb1 Ab1]
+| [Eb2 Eb2] [Eb3 Eb2] [Eb2 Gb2] [Bb2 Eb2] | [Eb2 Eb2] [Db3 Eb2] [Eb2 Bb1] [Gb1 Eb2] | [F1 F1] [F2 F1] [F1 A1] [C2 F1] | [F1 F1] [Eb2 F1] [F1 C2] [A1 F1*2]
+scream reverb 35 delay 25 duck 60 volume 60: F5 - - Db5 | - Eb5 F5 Ab5 | Gb5 - - Db5 | - F5 Eb5 Db5 | Eb5 - - Bb4 | - Db5 Eb5 Gb5 | F5 - - C5 | - Eb5 [C5 A4] [C5 F5]
+supersaw quiet duck 70 lowcut 250: Bbm9 | - | Gbmaj7 | - | Ebm9 | - | F7 | -
+crash volume 70: x | . | . | . | x | . | . | .
+
+[window]
+master: volume 55
+piano reverb 65 human 40: [Bb3 F4] [Db5 C5] - [F4 Ab4] | Bb4 - - . | [Gb3 Db4] [Bb4 F5] - [Db5 Bb4] | Ab4 - Bb4 .
+| [Eb4 Bb4] [Gb5 F5] - [Eb5 Db5] | Eb5 - - . | [F3 C4] [A4 Eb5] - [C5 A4] | F4 - [A4 C5] Eb5
+choir reverb 80: Bbm | - | Gb | - | Ebm | - | F7 | -
+glass volume 60 reverb 80: Bbm9 | - | Gbmaj7 | - | Ebm9 | - | F7 | -
+vinyl volume 170: x
+rain volume 90: x
+chop dusty quiet cut 700 reverb 45: 1 . . 4 . . . . 13 . . . . . 7 . | . . . 4 . . 9 . 13 . . . 15 . . .
+sub volume 70: Bb1 | - | Gb1 | - | Eb1 | - | F1 | -
+
+[climb]
+snare break reverb 25 lowcut 120 volume 60: x*4 x*4 x*4 x*4 | x*4 x*4 x*8 x*8 | x*8 x*8 x*8 x*8 | x*16/ - . .
+chop volume 80 lowcut 1500>60 drive 30: 5*2 5*2 5*2 5*2 | 5*4 5*4 13*4 13*4 | 5*4 5*6 5*8 5*12 | 13*16\ - . 13~
+hoover delay 40 cut 500>9000 volume 80: Bb3 - Db4 - | F4 - Ab4 - | Gb4>Bb4 - - - | F5 - . .
+riser volume 100: x | - | - | [- - .]
+supersaw cut 300>9000 lowcut 200 gate 1/16: Bbm9 | Gbmaj7 | Ebm9 | [F7 - .]
+
+[hornet]
+chop drive 48 crush 8 volume 130: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 | 1 1 5 5 9 9 5 5 4 4 13 13 5*4 5*4 5*8 5*8
+| 5^12 5^10 5^7 5^5 5^3 5 5^-2 5^-5 1 4 5 7 9 4 13 16 | 1*3 - 5*3 - 9*3 - 5*3 - 13*6 - 5*8/ - 13*12 - 5*16\ -
+| 1 2 5 4 1 2 5 4 9 10 13 12 9 10 13 16 | 5~ - 13~ - 5~ 13~ 5~ 13~ 5*2 13*2 5*3 13*3 5*4 13*4 5*8 13*8
+| 1 4 5 1 4 5 1 5 9 4 13 9 4 13 5*2 5*2 | 1*16> - - - 5*16< - - - 13*8 5*8 13*8 5*8 13*16/ - 5*16/ -
+| 1 2 3 4 5 5*2 7 8 9 9*2 11 12 13 13*2 15*2 16*2 | 1^5 5^5 1^5 5^5 1^3 5^3 1^3 5^3 1 5 1 5 1^-3 5^-3 1^-5 5^-5
+| 1 2 3 4 5 6 7 8 5 6 7 8 5 8 5 8 | 5*2 8 5*2 8 5*3 8 5*3 8 5*4 8 5*4 8 5*6 5*6 5*12 5*12
+| 1 2 3 9 5 4 9 5 1 9 5 4 13 5 13 5 | 9~ - 5 5 4~ - 13 13 5*4 . 5*4 . 13*8 . 13*8 .
+| 1*2 1*2 5 4 9*2 9*2 5 4 1*4 5*4 1*4 5*4 1*8 5*8 1*8 5*8 | 5*3 5*3 5*3 5*3 5*4 5*4 5*4 5*4 5*6 5*6 5*8 5*8 5*12 5*16 13*16/ -
+kick hard volume 90: x . x . | x x . x | x . [x x] . | x x*2 x*3 x*4
+venom duck 50 wobble 1/8>1/16 volume 110: Bb1 - - Bb1 | - Bb1 Db2 F1 | Gb1 - - Gb1 | - Gb1 Bb1 Db2 | Eb2 - - Eb2 | - Eb2 Gb1 Db2 | F1 - - F1 | - F1 A1 C2
+scream delay 30 reverb 35 duck 55 volume 62: [Bb5 Ab5] [F5 Db5] Eb5 F5 | [Ab5 F5] [Eb5 Db5] C5 - | [Bb5 Ab5] [Gb5 Db5] F5 Gb5 | [F5 Eb5] [Db5 Bb4] C5 -
+| [Gb5 F5] [Eb5 Bb4] Db5 Eb5 | [Gb5 Ab5] [Bb5 Ab5] Gb5 - | [A5 F5] [Eb5 C5] A4 C5 | [Eb5 F5] [A5 C6] Bb5*4 F5*4
+stab delay 20 volume 140: . [. Bbm] . . | [. Bbm] . . Bbm*2 | . [. Gb] . . | [. Gb] . . Gb*2 | . [. Ebm] . . | [. Ebm] . . Ebm*2 | . [. F7] . . | [. F7] . F7 F7*3
+glass volume 60 duck 70: Bbm9 | - | Gbmaj7 | - | Ebm9 | - | F7 | -
+zap volume 50 delay 40: . | . . . x | . | x*2 . . x*4\ 
+crash volume 70: x | . | . | . | x | . | . | .
+
+[stampede]
+kick hard volume 85: x x x x | x x x x | x x x x | x x x*2 x*4 | x x x x | x x x x | x x x*2 x*2 | x*3 x*3 x*4 x*8/
+open 909 volume 90: [. x] [. x] [. x] [. x]
+chop crush 30 drive 30 volume 110: . . 5 . | . . 5 5*2 | . . 5 . | 5*4 13*4 5*8 13*8/
+hoover volume 105 reverb 20: [Bb3 Bb3] [. Bb3] [Db4 .] [C4 Ab3] | [Bb3 Bb3] [. F4] [Eb4 Db4] . | [Gb3 Gb3] [. Gb3] [Bb3 .] [Db4 Bb3] | [Gb3 Gb3] [. F4] [Db4 Bb3] .
+| [Eb4 Eb4] [. Eb4] [Gb4 .] [F4 Eb4] | [Db4 Db4] [. Eb4] [Gb4 Bb4] . | [F4 F4] [. F4] [A4 .] [C5 A4] | [F4 A4] [C5 Eb5] F5 F5>Bb4
+growl duck 60 volume 120: [. Bb1] [. Bb1] [. Bb1] [. Db2] | [. Bb1] [. Bb1] [. F2] [. Db2] | [. Gb1] [. Gb1] [. Gb1] [. Bb1] | [. Gb1] [. Gb1] [. Db2] [. Bb1] | [. Eb2] [. Eb2] [. Eb2] [. Gb2] | [. Eb2] [. Eb2] [. Db2] [. Bb1] | [. F1] [. F1] [. F1] [. A1] | [. F1] [. A1] [. C2] [. Eb2]
+crash volume 60: x | . | . | . | x | . | . | .
+
+[ash]
+master: volume 75>50 cut 18000>1200 tape 45
+glass reverb 80: Bbm9 | - | Gbmaj7 | - | Ebm9 | - | F7 | - | Bbm9 | - | - | -
+glint reverb 70 delay 60: Bb4 . F5 . Db5 . C5 . | . . Ab4 . Bb4 - - . | Bb4 . Gb5 . F5 . Db5 . | . . C5 . Bb4 - - . | Bb4 . Eb5 . Gb5 . F5 . | . . Db5 . Eb5 - - . | C5 . A4 . F4 . A4 . | C5 . Eb5 . F5 - - - | Bb5 - - - | . | Bb4 - - - | .
+chop dusty volume 80>30 reverb 30>80: 1 . 3 4 5 . 7 8 | 9 . 11 . 13 . 15 . | 1 . . 4 5 . . . | 9 . . . 13*8> - - - | 1 . . . 5 . . . | . . . . 13~ - . . | 1 . . . . . . . | . . . . 5*8\ - - - | . | . | . | .
+impact volume 80 reverb 60: x | . | . | . | . | . | . | . | x | - | . | .
+vinyl volume 170: x

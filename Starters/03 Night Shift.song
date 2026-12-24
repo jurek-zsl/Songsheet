@@ -1,0 +1,20 @@
+// Trap: long 808s, fast hats
+# Night Shift
+
+tempo 142
+play: watch, street x2
+
+master: loud 45
+
+[watch]
+bell reverb 60 delay 30 cut 1200>9000: E4 . B4 . G4 . F#4 . | E4 . C5 . B4 . G4 . | E4 . B4 . G4 . F#4 . | D#4 . A4 . F#4 . B4 .
+choir quiet reverb 70: Em | C | Em | B7
+
+[street]
+kick trap: x.....x...x..... | x..x......x..x..
+clap trap reverb 20: ........x....... | ........x......x
+hat trap: x.x.x*3.x.x.x.x*6< | x.x*4.x.x.x.x*3x*3x*8\
+open trap volume 70: ..............x. | ................
+boom: E1 - - - . . E1 - | . . . C2 - - B1 - | E1 - - - . . E1>E2 - | . . . B1 - - D#2 -
+bell reverb 50 delay 25: E4 . B4 . G4 . F#4 . | E4 . C5 . B4 . G4 . | E4 . B4 . G4 . F#4 . | D#4 . A4 . F#4 . B4 .
+choir reverb 60 volume 70: Em | C | Em | B7

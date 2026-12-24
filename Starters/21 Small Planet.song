@@ -1,0 +1,11 @@
+// A waltz for a quiet evening
+# Small Planet
+
+tempo 84
+beats 3
+
+piano arp: Cmaj7 | Am7 | Fmaj7 | G | Cmaj7 | Em7 | Fmaj7 | Gsus4
+strings quiet: C | Am | F | G | C | Em | F | G
+bass quiet: C2 - - | A1 - - | F2 - - | G2 - - | C2 - - | E2 - - | F2 - - | G2 - -
+bell quiet echo: G5 - E5 | - - . | A5 - C6 | B5 - - | G5 - E5 | D5 - B4 | C5 - - | - - .
+rim quiet: . x x

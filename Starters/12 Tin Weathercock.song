@@ -1,0 +1,60 @@
+// A fast waltz with cut-up drums
+# Tin Weathercock
+# A fast waltz for a small tower in bad weather. Press Cmd+Return.
+
+tempo 168
+beats 3
+play: drizzle, turning, turning, gust, eye, turning, gust, storm, storm, drizzle
+
+master: loud 22 space 45 repeats 30 time 1/8
+
+// a squeezebox and a wind-up chime, made for this song
+sound squeeze: saw square x3 detune 11 spread 45 cut 3200 attack 22 release 130 vibrato 6
+sound chime: sine tri x2 detune 5 spread 60 fm 16 ratio 4 attack 1 release 620
+
+[drizzle]
+vinyl volume 190: x
+impact volume 45 cut 420 reverb 70: x | . | . | . | . | . | . | .
+chime reverb 45 delay 25: F#5 . . | D5 . . | G5 . . | E5 . . | F#5 . . | . A#4 . | B4 . . | . . .
+squeeze quiet reverb 35 cut 400>2600: Bm | - | G | A | D | F#7 | Em | F#7
+
+[turning]
+vinyl volume 130: x
+squeeze volume 105 reverb 22: F#5 [E5 D5] C#5 | D5 - B4 | G5 [F#5 E5] D5 | E5 - C#5
+| F#5 [G5 F#5] E5 | D5 [C#5 B4] A#4 | B4 - [C#5 D5] | C#5 - -
+pluck volume 80 pan -25: . Bm Bm | . Bm Bm | . G G | . A A | . D D | . F#7 F#7 | . Em Em | . F#7 F#7
+bass volume 90: B1 - . | F#2 - . | G1 - . | A1 - . | D2 - . | F#1 - . | E2 - . | F#1 - [. A#1]
+tamb volume 170 human 20: . x x
+kick volume 70: x . .
+
+[gust]
+vinyl volume 130: x
+strings volume 80 reverb 40: G | Em | A | D | Em | Bm | F#7 | Bm
+flute volume 105 reverb 35 delay 15: A5 - F#5 | G5 [F#5 E5] D5 | E5 - [F#5 G5] | F#5 - -
+| G5 - E5 | F#5 [E5 D5] B4 | C#5 [D5 C#5] A#4 | B4 - -
+pluck volume 85 pan 25: [G3 B3] [D4 B3] [G4 D4] | [E3 G3] [B3 G3] [E4 B3] | [A3 C#4] [E4 C#4] [A4 E4] | [D3 F#3] [A3 F#3] [D4 A3]
+| [E3 G3] [B3 G3] [E4 B3] | [B3 D4] [F#4 D4] [B4 F#4] | [F#3 A#3] [C#4 A#3] [E4 C#4] | [B3 D4] [F#4 D4] B3
+bass volume 90: G1 - - | E2 - - | A1 - - | D2 - A1 | E2 - - | B1 - - | F#1 - - | B1 - F#1
+kick volume 78: x . .
+snare quiet volume 70: . x x*2 | . x x
+riser volume 40: . | . | . | . | . | . | x | -
+
+[eye]
+tempo 150
+vinyl volume 200: x
+pad volume 90 reverb 60: Gmaj7 | - | F#m7 | - | Em9 | - | F#7 | -
+chime volume 110 reverb 55 delay 35: D5 . F#5 | . B5 . | A5 . E5 | . C#5 . | B4 . G5 | . F#5 . | E5 . C#5 | A#4 - -
+sub volume 50: G1 | - | F#1 | - | E1 | - | F#1 | -
+
+[storm]
+tempo 176
+impact volume 65 reverb 45: x | . | . | . | . | . | . | .
+crash volume 60: x | . | . | . | x | . | . | .
+squeeze volume 110 reverb 25: F#5 [E5 D5] C#5 | D5 [C#5 D5] B4 | G5 [F#5 E5] D5 | E5 [D5 E5] C#5
+| F#5 [G5 F#5] E5 | D5 [C#5 B4] A#4 | B4 [A#4 B4] [C#5 D5] | C#5*3 [E5 C#5] A#4
+flute volume 75 reverb 40: B5 - - | F#5 - - | B5 - - | A5 - - | A5 - - | A#5 - - | G5 - - | F#5 - -
+strings volume 85 reverb 35 duck 25: Bm | - | G | A | D | F#7 | Em | F#7
+bass volume 95: B1 B1 [F#1 B1] | B1 B1 F#1 | G1 G1 [D2 G1] | A1 A1 [E2 A1] | D2 D2 [A1 D2] | F#1 F#1 [C#2 F#1] | E2 E2 [B1 E2] | F#1 F#1 A#1
+kick volume 88: x . [. x] | x . .
+snare volume 82: . x x | . x x*3
+shaker volume 190: x*2 x*2 x*2

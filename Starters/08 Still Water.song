@@ -1,0 +1,14 @@
+// Ambient: no drums, long rooms
+# Still Water
+
+tempo 60
+play: still x2
+
+master: space 95 repeats 70 time 3/8
+
+[still]
+glass attack 1500 release 4000 reverb 90: Dmaj9 | - | Bm9 | - | Gmaj9 | - | A7sus4 | -
+choir attack 2000 release 3000 reverb 95 volume 60: . | . | Bm | - | G | - | A | -
+mallet reverb 80 delay 60 human 60: F#5?60 . A5?50 . | . E5?70 . D5 | D5?60 . F#5?50 . | . A4 . . | B4?70 . D5?60 . | . F#5?50 . . | E5 . D5?50 . | . . A4 .
+sub volume 45 attack 800 release 1200: D1 | - | B0 | - | G1 | - | A1 | -
+rain volume 60: x

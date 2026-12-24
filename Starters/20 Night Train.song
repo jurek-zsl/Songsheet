@@ -1,0 +1,24 @@
+// A song with parts, a train beat and a swing
+# Night Train
+
+tempo 112
+swing 35
+play: station, tracks x2, bridge, tracks x2, station
+
+[station]
+pad: Dm9 | - | Bbmaj7 | -
+shaker quiet: x*4 x*4 x*4 x*4
+pluck echo: D4 . A4 . | [F4 E4] . C4 . | D4 . Bb4 . | [A4 G4] . F4 .
+
+[tracks]
+drums: kick [hat hat] snare [hat hat] | kick [hat kick] snare [hat open]
+shaker quiet: x*4 x*4 x*4 x*4
+bass: [D2 .] [D2 D3] [A2 .] [C3 A2] | [D2 .] [D2 D3] [F2 .] [G2 A2] | [Bb1 .] [Bb1 Bb2] [F2 .] [A2 F2] | [C2 .] [C2 C3] [G2 .] [Bb2 C3]
+organ quiet: . Dm7 . Dm7 | . Dm7 . Dm7 | . Bbmaj7 . Bbmaj7 | . C7 . C7
+lead quiet echo: D4 - [F4 G4] A4 | - . [C5 A4] G4 | F4 - [D4 F4] Bb4 | - . [A4 G4] E4
+
+[bridge]
+drums: kick . rim . | kick . rim [tom tom]
+bass: G2 - - - | A2 - - - | Bb2 - - - | A2 - - C3
+strings: Gm | Am | Bbmaj7 | A7
+flute echo: D5 - C5 Bb4 | A4 - - E4 | F4 - G4 A4 | C#5 - - -

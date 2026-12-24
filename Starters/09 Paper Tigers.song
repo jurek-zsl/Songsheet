@@ -1,0 +1,24 @@
+// Rock: guitars, bass and a loud drummer
+# Paper Tigers
+
+tempo 148
+play: riff x2, chorus
+
+master: loud 45 space 25
+
+[riff]
+kick break: x . [. x] . | x [. x] . x
+snare break reverb 15: . x . x
+hat break: x*2 x*2 x*2 x*2
+guitar left short: E2+B2 E2+B2 [G2+D3 E2+B2] E2+B2 | E2+B2 E2+B2 [A2+E3 G2+D3] D2+A2
+guitar right: E3+B3 - G3+D4 - | E3+B3 - A3+E4 D3+A3
+bass drive 30: E2*2 E2*2 [G2 E2] E2*2 | E2*2 E2*2 [A2 G2] D2*2
+
+[chorus]
+kick break: x [. x] x . | x [. x] x [. x]
+snare break reverb 15: . x . x*2
+crash volume 70: x . . .
+guitar left: C3+G3 - - - | G2+D3 - - - | D3+A3 - - - | E2+B2 - - -
+guitar right: G3+C4 - - - | G3+B3 - - - | F#3+A3 - - - | G3+B3 - - -
+bass drive 30: C2*2 C2*2 C2*2 C2*2 | G1*2 G1*2 G1*2 G1*2 | D2*2 D2*2 D2*2 D2*2 | E2*2 E2*2 E2*2 [E2 D2]
+organ quiet: C | G | D | Em

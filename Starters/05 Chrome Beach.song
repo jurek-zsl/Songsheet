@@ -1,0 +1,21 @@
+// House: warm chords that pump
+# Chrome Beach
+
+tempo 122
+swing 20
+play: shore, waves x2
+
+master: loud 40 space 45
+
+[shore]
+epiano chorus 50 reverb 40 cut 500>8000: [Fm9 .] [. Fm9] . [. Fm9] | [Dbmaj9 .] [. Dbmaj9] . . | [Abmaj7 .] [. Abmaj7] . [. Abmaj7] | [Eb .] [. Eb] . .
+shaker human 30: x*4 x*4 x*4 x*4
+
+[waves]
+kick 909: x x x x
+clap 909 reverb 20: . x . x
+open 909: [. x] [. x] [. x] [. x]
+shaker human 30 volume 80: x*4 x*4 x*4 x*4
+bass duck 60: [. F2] [. F2] [Ab2 F2] [. F2] | [. Db2] [. Db2] [F2 Db2] [. Eb2] | [. Ab1] [. Ab1] [C2 Ab1] [. Ab1] | [. Eb2] [. Eb2] [G2 Eb2] [F2 Eb2]
+epiano chorus 50 reverb 30 duck 50: [Fm9 .] [. Fm9] . [. Fm9] | [Dbmaj9 .] [. Dbmaj9] . . | [Abmaj7 .] [. Abmaj7] . [. Abmaj7] | [Eb .] [. Eb] . .
+supersaw volume 70 duck 60 reverb 40 cut 600>6000: Fm9 | Dbmaj9 | Abmaj7 | Eb

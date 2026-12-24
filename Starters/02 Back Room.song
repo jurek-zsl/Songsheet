@@ -1,0 +1,21 @@
+// Lo-fi: a dusty beat to work to
+# Back Room
+
+tempo 78
+swing 45
+play: door, table x2
+
+master: tape 35 cut 9000 loud 25 space 35
+
+[door]
+epiano chorus 40 reverb 30 human 40: Dm9 - - . | G7 - - . | Cmaj9 - - . | A7 - - .
+vinyl volume 200: x
+
+[table]
+kick dusty: x . [. x] . | x [. x] . [x .]
+snare dusty reverb 20: . x . x
+hat dusty volume 80 human 50: x x x x x x x [x x]
+bass volume 85 duck 25: D2 - [. D2] F2 | G1 - [. B1] D2 | C2 - [. C2] E2 | A1 - [C#2 .] E2
+epiano chorus 40 reverb 30 human 40: Dm9 - - . | G7 - - . | Cmaj9 - - . | A7 - - .
+mallet delay 40 reverb 40 human 30 volume 80: . [A4 C5] . E5 | . [D5 B4] . . | [. G4] B4 [D5 C5] . | . . [E5 C#5] A4
+vinyl volume 200: x

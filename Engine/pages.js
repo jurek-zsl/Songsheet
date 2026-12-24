@@ -1,0 +1,303 @@
+// What the app's editor and mixer ask of the reader. The text is the song: every knob and button is a small change of the text,
+// given as [from, to, new text], or null when there is nothing to change. Needs reader.js.
+
+function Pages() {
+  var score = Score(),
+    has = score.has,
+    RATES = ['1/32', '1/16', '3/32', '1/8', '3/16', '1/4', '3/8', '1/2', '1/1'],
+    INKS = ['word', 'drum', 'note', 'chord', 'section', 'rest', 'comment'],
+    text = null,
+    song = null;
+
+  function read(t) {
+    if (t !== text || !song) {
+      song = score.read(t);
+      text = t;
+    }
+    return song;
+  }
+  function size(r) {
+    return +r.split('/')[0] / +r.split('/')[1];
+  }
+  function fraction(v) {
+    for (var i = 0; i < RATES.length; i++) if (Math.abs(size(RATES[i]) - v) < 1e-6) return RATES[i];
+    for (i = 1; i < 100; i++) if (Math.abs(v * i - Math.round(v * i)) < 1e-6) return Math.round(v * i) + '/' + i;
+    return String(v);
+  }
+  function said(v, spec) {
+    var one = spec[0] === 'rate' ? fraction : String;
+    return one(v[0]) + (v[1] !== v[0] ? '>' + one(v[1]) : '');
+  }
+  function values(set, specs) {
+    var out = {};
+    Object.keys(set || {}).forEach(function (k) {
+      out[k] = { from: set[k][0], to: set[k][1], text: said(set[k], specs[k]) };
+    });
+    return out;
+  }
+
+  // the colours: kind, start, end, and again
+  function marks(t) {
+    var s = read(t),
+      out = new Int32Array(s.marks.length * 3);
+    s.marks.forEach(function (m, i) {
+      out[i * 3] = INKS.indexOf(m[0]);
+      out[i * 3 + 1] = m[1];
+      out[i * 3 + 2] = m[2];
+    });
+    return out;
+  }
+
+  // everything the panels show, as JSON
+  function report(t) {
+    var s = read(t),
+      tracks = [],
+      seen = {};
+    s.sections.forEach(function (p) {
+      p.all.forEach(function (k) {
+        if (seen[k.id]) return;
+        seen[k.id] = 1;
+        tracks.push({
+          id: k.id,
+          sound: k.sound,
+          drum: k.drum,
+          kit: k.kit,
+          shared: s.shared.indexOf(k) >= 0,
+          mute: !!k.words.mute,
+          solo: !!k.words.solo,
+          silent: !score.heard(s, k),
+          bars: k.bars.length,
+          knobs: values(k.knobs, score.KNOBS),
+        });
+      });
+    });
+    return JSON.stringify({
+      tempo: s.tempo,
+      swing: s.swing,
+      beats: s.beats,
+      volume: s.volume,
+      events: s.events,
+      bars: s.bars.length,
+      seconds: score.seconds(s),
+      order: s.order,
+      problems: s.problems,
+      samples: s.samples,
+      sampleAt: s.sampleAt,
+      own: Object.keys(s.sounds).concat(Object.keys(s.samples)),
+      master: values(s.master, score.MASTER),
+      tracks: tracks,
+      sections: s.sections.map(function (p, i) {
+        return {
+          name: p.name,
+          bars: p.length,
+          seconds: score.barSeconds(s, { section: i }) * p.length,
+          tempo: score.of(s, { section: i }, 'tempo'),
+          beats: score.of(s, { section: i }, 'beats'),
+          start: p.start || 0,
+          tracks: p.all.map(function (k) {
+            return k.id;
+          }),
+          master: values(p.master, score.MASTER),
+        };
+      }),
+    });
+  }
+
+  function track(id) {
+    var hit = null;
+    song.sections.forEach(function (p) {
+      p.all.forEach(function (k) {
+        if (k.id === id) hit = k;
+      });
+    });
+    return hit;
+  }
+  // what can hold words and numbers: a track's number, 'master', or 'part' for the master line of the part that is shown
+  function holder(id, shown) {
+    var p = song.sections[shown] || song.sections[0],
+      k;
+    if (id === 'master') return { spot: song.spot, knobs: song.master, specs: score.MASTER };
+    if (id === 'part') return p && p.spot && { spot: p.spot, knobs: p.master, specs: score.MASTER };
+    k = track(+id);
+    return k && { spot: k.spot, knobs: k.knobs, words: k.words, specs: score.KNOBS };
+  }
+
+  // value: text for a number, true for a word by itself, null to take it away
+  function put(t, shown, id, word, value) {
+    read(t);
+    var h = holder(id, shown),
+      spec = h && h.specs[word],
+      at,
+      head;
+    if (!h) return null;
+    if (typeof value === 'string') {
+      value = value.trim();
+      if (!spec || !score.value(value, spec)) return null;
+    } else if (value === true && !has(score.WORDS, word)) return null;
+    if (!h.spot) {
+      // the song has no master line yet
+      if (value === null) return null;
+      at = song.tempoAt ? t.indexOf('\n', song.tempoAt[1]) + 1 || t.length : 0;
+      return [at, at, (at && t[at - 1] !== '\n' ? '\n' : '') + 'master: ' + word + ' ' + value + '\n'];
+    }
+    at = h.spot.at && h.spot.at[word];
+    if (value === null) return at ? [t[at[0] - 1] === ' ' ? at[0] - 1 : at[0], at[2], ''] : null;
+    if (at) return value === true ? null : [at[1], at[2], value];
+    // a line without a name gets one first, so that words can stand there
+    head = h.spot.bare ? [h.spot.start, h.spot.bare, ': '] : [h.spot.end, '', ''];
+    return [head[0], head[0], head[1] + ' ' + word + (value === true ? '' : ' ' + value) + head[2]];
+  }
+
+  function tempo(t, shown, value) {
+    read(t);
+    var p = song.sections[shown],
+      at = (p && p.tempo !== undefined && p.tempoAt) || song.tempoAt;
+    value = String(Math.max(30, Math.min(300, value)));
+    return at ? [at[0], at[1], value] : [0, 0, 'tempo ' + value + '\n'];
+  }
+
+  // a new line under the last line of the part that is shown
+  function line(t, shown, words) {
+    read(t);
+    var next = song.sections[shown + 1],
+      p = song.sections[shown],
+      at = p && p.name && next ? next.start : t.length,
+      before = t.slice(0, at).replace(/\s+$/, '');
+    return [
+      before.length,
+      before.length,
+      (before ? '\n' : '') + words + (t.slice(before.length).trim() || before ? '' : '\n'),
+    ];
+  }
+  function lineFor(s) {
+    if (has(score.DRUMS, s)) return score.DRUMS[s] === 2 ? s + ': x - - -' : s + ': x...x...x...x...';
+    if (s === 'chop') return 'chop: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16';
+    if (song && has(song.samples, s)) return s + ': C4 - - -';
+    if (/^(bass|sub|boom|reese|growl|acid)$/.test(s)) return s + ': C2 - . C2 | C2 - G1 Bb1';
+    if (/^(pad|glass|strings|synthstrings|choir|organ|supersaw)$/.test(s)) return s + ': Cm | Ab | Eb | Bb';
+    return s + ': C4 Eb4 G4 - | Bb4 G4 Eb4 -';
+  }
+  function addSound(t, shown, name) {
+    read(t);
+    return line(t, shown, lineFor(name));
+  }
+
+  // the text of a small song that lets one sound or kit be heard
+  function taste(t, name, kit) {
+    read(t);
+    var own = t
+        .split('\n')
+        .filter(function (l) {
+          return /^\s*(sound|sample)\s/i.test(l);
+        })
+        .join('\n'),
+      say;
+    if (kit)
+      say =
+        'kick ' + kit + ': x.....x.x.......\nsnare ' + kit + ': ....x.......x...\nhat ' + kit +
+        ': x.x.x.x.x.x.x.x.\nopen ' + kit + ': ..............x.';
+    else if (has(score.DRUMS, name)) say = name + (score.DRUMS[name] === 2 ? ': x - . .' : ': x . x .');
+    else if (name === 'chop') say = lineFor(name);
+    else if (has(song.samples, name)) say = name + ': x - - -';
+    else say = name + (/^(bass|sub|boom|reese|growl|acid)$/.test(name) ? ': C2 Eb2 G2 -' : ': C4 Eb4 G4 -');
+    return own + '\ntempo 130\n' + say;
+  }
+
+  // A line such as "kick: x...x..." can be clicked. Finds its steps in the text: [place, sign], or null.
+  function cells(t, k, bar) {
+    if (!k.drum || !k.places.length) return null;
+    var place = k.places[bar % k.places.length],
+      words = t.slice(place[0], place[1]),
+      re = /[xXo](?:\*\d+[<>\/\\]*)?|[.\-]/g,
+      out = [],
+      m;
+    if (!words.trim() || !/^(?:\s|[xXo](?:\*\d+[<>\/\\]*)?|[.\-])+$/.test(words)) return null;
+    while ((m = re.exec(words))) out.push([place[0] + m.index, m[0]]);
+    return out;
+  }
+  function beat(t, shown, bar) {
+    read(t);
+    var p = song.sections[shown];
+    return JSON.stringify(
+      (p ? p.all : [])
+        .filter(function (k) {
+          return k.drum;
+        })
+        .map(function (k) {
+          var c = cells(t, k, bar);
+          return {
+            id: k.id,
+            bars: k.places.length,
+            cells:
+              c &&
+              c.map(function (x) {
+                return x[1];
+              }),
+          };
+        })
+    );
+  }
+  // what: 'next' turns one step on, loud, soft and off; 'finer' doubles the steps; 'grid' writes the hits as sixteen steps
+  function step(t, id, bar, what, n) {
+    read(t);
+    var k = track(+id),
+      c = k && cells(t, k, bar),
+      place;
+    if (!k || !k.places.length) return null;
+    place = k.places[bar % k.places.length];
+    if (what === 'next')
+      return c && c[n] ? [c[n][0], c[n][0] + c[n][1].length, { '.': 'x', '-': 'x', x: 'X', X: 'o', o: '.' }[c[n][1]] || '.'] : null;
+    if (what === 'finer')
+      return c
+        ? [
+            place[0],
+            place[1],
+            ' ' +
+              c
+                .map(function (x) {
+                  return x[1] + '.';
+                })
+                .join('') +
+              ' ',
+          ]
+        : null;
+    var grid = '................'.split('');
+    k.bars[bar % k.bars.length].forEach(function (e) {
+      grid[Math.min(15, Math.round(e.t * 16))] = e.vel > 1.1 ? 'X' : e.vel < 0.6 ? 'o' : 'x';
+    });
+    return [place[0], place[1], ' ' + grid.join('') + ' '];
+  }
+
+  // every name the language knows, as JSON
+  function catalog() {
+    return JSON.stringify({
+      version: score.VERSION,
+      sounds: score.SOUNDS,
+      drums: score.DRUMS,
+      kits: score.KITS,
+      words: score.WORDS,
+      knobs: score.KNOBS,
+      master: score.MASTER,
+      make: score.MAKE,
+      waves: Object.keys(score.WAVES),
+      chords: Object.keys(score.CHORDS),
+      rates: RATES,
+      bars: score.MOST_BARS,
+      events: score.MOST_EVENTS,
+      steps: score.MOST_STEPS,
+    });
+  }
+
+  return {
+    marks: marks,
+    report: report,
+    put: put,
+    tempo: tempo,
+    line: line,
+    addSound: addSound,
+    taste: taste,
+    beat: beat,
+    step: step,
+    catalog: catalog,
+  };
+}

@@ -1,0 +1,24 @@
+// Synthwave: big drums and an engine of a bass
+# Neon Rain
+
+tempo 104
+play: verse x2, chorus
+
+master: loud 42 space 60 repeats 45
+
+[verse]
+kick 909: x . x .
+snare 808 reverb 45 volume 130: . x . x
+hat 808: x*2 x*2 x*2 x*2
+reese volume 80: D2*4 D2*4 D2*4 D2*4 | Bb1*4 Bb1*4 Bb1*4 Bb1*4 | F1*4 F1*4 F1*4 F1*4 | C2*4 C2*4 C2*4 C2*4
+glass reverb 60 chorus 40: Dm | Bb | F | C
+
+[chorus]
+kick 909: x . x . | x . x [. x]
+snare 808 reverb 45 volume 130: . x . x
+hat 808: x*4 x*4 x*4 x*4
+tom reverb 40: . | . | . | . . . x*4\
+crash: x | . | . | .
+reese volume 80: D2*4 D2*4 D2*4 D2*4 | Bb1*4 Bb1*4 Bb1*4 Bb1*4 | F1*4 F1*4 F1*4 F1*4 | C2*4 C2*4 C2*4 C2*4
+supersaw volume 60 reverb 40: Dm | Bb | F | C
+brass delay 35 reverb 35: D5 - F5 E5 | - D5 C5 - | A4 - C5 F5 | E5 - - C5

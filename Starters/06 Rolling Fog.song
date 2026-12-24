@@ -1,0 +1,19 @@
+// Drum and bass: a cut-up break over a dark bass
+# Rolling Fog
+
+tempo 174
+play: mist x2, roll x2
+
+master: loud 48 space 60
+
+[mist]
+glass reverb 80: Am9 | - | Fmaj7 | Em7
+chop cut 400>6000 reverb 20: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
+sub volume 60: A1 | - | F1 | E1
+
+[roll]
+chop drive 25: 1 2 3 4 5 6 7 8 9 10 4 9 13 14 15 16 | 1 2 3 4 5 6 9 8 1 10 4 9 13 7 5*2 16
+kick break volume 80: x . [. x] .
+reese duck 40 cut 300>1600 res 30: A1 - - [- C2] | - - G1 - | F1 - - [- F1] | E1 - G1 B1
+glass reverb 70 volume 80: Am9 | - | Fmaj7 | Em7
+mallet delay 45 reverb 40: [E5 .] [C5 .] [. B4] . | . [A4 .] [. C5] . | [A4 .] [C5 .] [. E5] . | [D5 .] [B4 .] . .
