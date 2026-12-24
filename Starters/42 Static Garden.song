@@ -1,0 +1,41 @@
+// Electronic: a growing bass, everything ducks to the kick, and a sound that changes shape over sixteen bars
+# Static Garden
+
+tempo 126
+key F minor
+play: seed, root, bloom, dust, bloom, seed
+
+sound petal: partials 100,20,60,10,40>30,100,20,80,10 morph 700 detune 14 x3 sustain 60 decay 900 release 260 sway 5 sway-pitch 8
+sound root2: saw square detune 10 sub 60 lowpass cut 180>900 res 45 decay 300 drive 35
+bus wide: width 160 reverb 35 duck 55 flanger 14
+bus beat: squeeze 40 drive 10
+master: loud 58 space 44 time 3/16
+
+arp1 = 1@5 5@4 3@5 1@5 5@5 3@5 1@5 5@4
+
+[seed]
+petal to wide volume 130 cut 500>7000@8: arp1 arp1 | arp1 arp1 | arp1(up 2) arp1(up 2) | arp1(down 2) arp1(down 2) | arp1 arp1 | arp1 arp1 | arp1(up 2) arp1(up 2) | arp1(up 4) arp1(up 4)
+pad to wide volume 80 cut 300>2500: Fm9 | - | Dbmaj7 | Eb6
+hat to beat volume 0>150: ..x...x...x...x.
+drums volume 45: . | . | . | . | . | . | . | riser
+
+[root]
+kick 909 to beat volume 70: x...x...x...x...
+hat 909 to beat volume 140: ..x...x...x...x.
+clap 909 to beat volume 110 reverb 14: ....x.......x...
+root2 duck 45 volume 45: [1@2 .] [. 1@2] [1@2 1@3] [. 1@2] | [1@2 .] [. 1@2] [7b@1 .] [1@2 .] | [6@1 .] [. 6@1] [6@1 6@2] [. 6@1] | [7@1 .] [. 7@1] [7@1 5@1] [7@1 .]
+petal to wide volume 130 cut 900>3000: arp1 arp1 | arp1 arp1 | arp1(up 2) arp1(up 2) | arp1(down 2) arp1(down 2)
+
+[bloom] like root
+supersaw to wide volume 75 cut 1200>9000: Fm9@3 | - | Dbmaj7@3 | Eb@3 | Fm9@3 | - | Dbmaj7@3 | Eb@3 C7#5@3
+lead reverb 24 delay 30 volume 75: 8 - [7 5] - | [. 5] 7 8 - | 6 - [5 3] - | [. 3] 4 5 - | 8 - [7 5] - | [. 5] 7 10 - | 9 8 [7 6] - | 5 - [4 3] 2
+open 909 to beat volume 110: ..x...x...x...x.
+shaker to beat volume 90: xoxoxoxoxoxoxoxo
+drums volume 40: impact | . | . | . | . | . | . | [. . . faller]
+
+[dust]
+pad to wide volume 110 cut 2500>500: Fm9 | Dbmaj7 | Bbm9 | C7#5
+petal to wide volume 130 crush 25: 5 - 3 - | 6 - 5 3 | 4 - 5 6 | 5(vibrato) - - -
+root2 volume 34: 1@2 - - - | 6@1 - - - | 4@1 - - - | 5@1 - - -
+rim reverb 40 delay 40 volume 60: . . . x | . x . . | . . . x | . x . x
+snare 909 to beat volume 60 cut 600>9000: . | . | . | x x [x x] [x*4]

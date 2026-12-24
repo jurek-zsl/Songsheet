@@ -1,0 +1,22 @@
+// Solo piano: the tempo breathes with the melody
+# Unsent Letter
+
+key E minor
+play: opening, turn, close
+
+master: space 58
+
+[opening]
+tempo: 64 72 76 62 | 70 78 74 58 | 68 76 82 74 | 70 64 56 50 | 66 76 82 78 | 80 84 78 66 | 70 72 64 56 | 58 50
+piano reverb 26 dynamics 55>85@5>60: B4:3 [A4 G4] | F#4 - G4 - | A4:3 [G4 F#4] | E4 - - . | B4:3 [C5 B4] | E5 - D5 B4 | C5 [B4 A4] G4 F#4 | E4(pause 1):4
+piano reverb 26 dynamics 45>70@5>48: [E2 B2] [G3 B3] [G3 B2] [E3 B2] | [D2 A2] [F#3 A3] [B2 G3] [D3 B3] | [A2 E3] [C4 E3] [A3 E3] [C3 E3] | [E2 B2] [G3 B2] E3 . | [G2 D3] [B3 D3] [G3 D3] [B2 D3] | [C3 G3] [E4 G3] [G2 D3] [B3 D3] | [A2 E3] [C4 E3] [B2 F#3] [D#4 F#3] | [E2 B2] [G3 B3] E4 -
+
+[turn]
+tempo: 72 80 86 82 | 84 88 84 72 | 76 86 92 88 | 90 84 72 60 | 78 88 96 98 | 100 96 84 66 | 62 58 52 48 | 50 44
+piano reverb 28 dynamics 65>118@6>45: [B4 D5] G5 - F#5 | [E5 D5] C5 - B4 | [A4 C5] F#5 - E5 | [D5 C5] B4 - . | [B4 D5] G5+B5 - F#5+A5 | E5+G5 E5+C6 - D#5+B5 | B5(p) [A5 G5] F#5 D#5 | E5(pp, pause 1.5):4
+piano reverb 28 dynamics 55>105@6>40: [G2 D3] [B3 D4] [G3 D4] [B3 D3] | [C3 G3] [E4 G3] [C4 G3] [E3 G3] | [D3 A3] [C4 F#4] [A3 F#4] [C4 A3] | [G2 D3] [B3 D3] G3 [F#3 F3] | [E2 B2 E3] [G3 B3] [E3 B3] [G3 B2] | [C2 G2 E3] [G3 C4] [F#2 C3] [A3 C4] | [B1 F#2] [B2 D#3] [A3 B2] - | E2+B2 - G3 -
+
+[close]
+tempo: 60 68 70 58 | 64 70 64 52 | 60 62 54 46 | 44 36
+piano reverb 34 dynamics 48>30: B4:3 [A4 G4] | F#4 - G4 - | A4 [G4 F#4] - D#4 | E4(ppp, pause 2):4
+piano reverb 34 dynamics 40>26: [E2 B2] [G3 B3] G3 - | [D2 A2] [F#3 A3] [B2 G3] - | [A2 E3] C4 [B2 F#3] - | [E2 B2] [E3 G3] [B3 E4] G4

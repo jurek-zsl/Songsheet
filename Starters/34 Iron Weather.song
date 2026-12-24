@@ -1,0 +1,40 @@
+// Metal: riffs in 7/8, 5/4 and 9/8 that keep changing
+# Iron Weather
+
+tempo 152
+key E phrygian
+play: gears x2, storm, gears, slab, storm
+
+bus guitars: squeeze 25 deep 2 bright 2
+bus kit: squeeze 45 drive 12
+master: loud 38 space 22
+
+[gears]
+beats: 7/8 | 7/8 | 7/8 | 9/8
+metal to guitars volume 160 pan -75: [E2(palm) E2(palm)] E5@2 E2(palm) [E2(palm) E2(palm)] F5@2 - E2(palm) | [E2(palm) E2(palm)] E5@2 E2(palm) [E2(palm) E2(palm)] G5@2 F5@2 - | [E2(palm) E2(palm)] E5@2 E2(palm) [E2(palm) E2(palm)] F5@2 - E2(palm) | [E2(palm) E2(palm)] Bb5@2 - A5@2 - G5@2 F5@2 D5@2 -
+metal to guitars volume 160 pan 75 late 14 human 12: [E2(palm) E2(palm)] E5@2 E2(palm) [E2(palm) E2(palm)] F5@2 - E2(palm) | [E2(palm) E2(palm)] E5@2 E2(palm) [E2(palm) E2(palm)] G5@2 F5@2 - | [E2(palm) E2(palm)] E5@2 E2(palm) [E2(palm) E2(palm)] F5@2 - E2(palm) | [E2(palm) E2(palm)] Bb5@2 - A5@2 - G5@2 F5@2 D5@2 -
+bass drive 45 cut 1800 volume 42 lowcut 55: [E1 E1] E1 E1 [E1 E1] F1 - E1 | [E1 E1] E1 E1 [E1 E1] G1 F1 - | [E1 E1] E1 E1 [E1 E1] F1 - E1 | [E1 E1] Bb1 - A1 - G1 F1 D1 -
+kick hard to kit volume 55 lowcut 45: [x x] x . [x x] x . . | [x x] x . [x x] x x . | [x x] x . [x x] x . . | [x x] x . x . x x x [x x]
+snare hard to kit volume 75: . . x . . . x | . . x . . . x | . . x . . . x | . . x . . x . . [x x]
+china to kit volume 120 pan 40: x . x . x . x | x . x . x . x | x . x . x . x | x . x . x . x . x
+
+[storm]
+beats: 4 | 4 | 4 | 5
+metal to guitars volume 160 pan -75: E5@2 - [E2(palm)*4] [E2(palm)*4] | C5@2 - [C2(palm)*4] [C2(palm)*4] | A5@2 - [A2(palm)*4] [A2(palm)*4] | B5@2 - F5@2 - [F2(palm)*4]
+metal to guitars volume 160 pan 75 late 14 human 12: E5@2 - [E2(palm)*4] [E2(palm)*4] | C5@2 - [C2(palm)*4] [C2(palm)*4] | A5@2 - [A2(palm)*4] [A2(palm)*4] | B5@2 - F5@2 - [F2(palm)*4]
+metal pan 12 reverb 25 delay 18 volume 90: [B4 G4 E4 G4] [B4 G4 E4 G4] C5(bend 1 back) - | [C5 G4 E4 G4] [C5 G4 E4 G4] D5 - | [E5 C5 A4 C5] [E5 C5 A4 C5] F5 [E5 D5] | [D#5 B4 F#4 B4] [D#5 B4 F#4 B4] [F5 C5 A4 C5] [F5 C5 A4 C5] F#5(shake)
+bass drive 45 cut 1800 volume 42 lowcut 55: [E1*4] [E1*4] [E1*4] [E1*4] | [C1*4] [C1*4] [C1*4] [C1*4] | [A1*4] [A1*4] [A1*4] [A1*4] | [B1*4] [B1*4] [F1*4] [F1*4] [F1*4]
+kick hard to kit volume 55 lowcut 45: [x*4] [x*4] [x*4] [x*4] | [x*4] [x*4] [x*4] [x*4] | [x*4] [x*4] [x*4] [x*4] | [x*4] [x*4] [x*4] [x*4] [x*4]
+snare hard to kit volume 75: . x . x | . x . x | . x . x | . x . x [x*4]
+crash to kit volume 120 pan -30: x . . . | x . . . | x . . . | x . x . .
+ride to kit volume 150 pan 40: x x x x
+
+[slab]
+tempo 76
+beats: 4 | 3 | 4 | 5
+metal to guitars volume 160 pan -75: E5@2 - - [- F5@2] | E5@2 - [Bb5@2 A5@2] | E5@2 - - [- G5@2] | F#5@2 - F5@2 - [E2(palm) E2(palm)]
+metal to guitars volume 160 pan 75 late 14 human 12: E5@2 - - [- F5@2] | E5@2 - [Bb5@2 A5@2] | E5@2 - - [- G5@2] | F#5@2 - F5@2 - [E2(palm) E2(palm)]
+bass drive 45 cut 1600 volume 42 lowcut 50: E1 - - [- F1] | E1 - [Bb1 A1] | E1 - - [- G1] | F#1 - F1 - [E1 E1]
+kick hard to kit volume 55 lowcut 45: x . [. x] [. x] | x . [x x] | x . [. x] [. x] | x . x . [x*4]
+snare hard to kit volume 75: . . x . | . . x | . . x . | . . . x .
+china to kit volume 120 pan 40: x x x x | x x x | x x x x | x x x x x

@@ -25,9 +25,8 @@ struct WelcomeView: View {
             .padding(28).frame(width: 290)
             Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
-                    list("Start from one of these", Starter.all.filter { !$0.full })
-                    list("Listen to a whole song", Starter.all.filter(\.full)).padding(.top, 14)
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(Starter.Shelf.allCases, id: \.self) { list($0.rawValue, Starter.on($0)) }
                 }
                 .padding(18)
             }

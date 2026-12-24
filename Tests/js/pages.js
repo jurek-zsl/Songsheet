@@ -46,11 +46,13 @@ for (const f of fs.readdirSync(at('Starters'))) {
   const t = fs.readFileSync(at('Starters/' + f), 'utf8'), s = S.open(t, {}, -1);
   ok(!s.problems.length && s.events, f + ' ' + JSON.stringify(s.problems[0]));
   ok(/^\/\/ \S/.test(t) && t.split('\n')[1] === '# ' + f.slice(3, -5), f + ' starts with what it is and its name');
+  const sung = (i) => /^lyrics:/.test(t.slice(t.lastIndexOf('\n', i) + 1)); let words = 0; // the words of a song light up too
   for (const b of s.bars.filter((b, i) => i % 7 === 0)) for (const x of [0.03, 0.3, 0.62, 0.9]) {
-    const l = S.lights(s, b), sw = S.score.swung(S.score.of(s, b, 'swing'), S.score.of(s, b, 'beats'), x), mine = new Set(), theirs = new Set(S.score.lit(s, b, x).map(String));
-    for (let i = 0; i < l.length; i += 4) if (sw >= l[i + 2] && sw < l[i + 3]) mine.add(l[i] + ',' + l[i + 1]);
+    const l = S.lights(s, b), time = S.score.clock(s, b), moved = S.score.swing(s, b, x), sw = time ? time.at(moved) / time.seconds : moved, mine = new Set(), theirs = new Set(S.score.lit(s, b, x).map(String));
+    for (let i = 0; i < l.length; i += 4) if (sw >= l[i + 2] && sw < l[i + 3]) { if (sung(l[i])) words++; else mine.add(l[i] + ',' + l[i + 1]); }
     ok([...mine].sort().join(' ') === [...theirs].sort().join(' '), 'lights of ' + f);
   }
+  ok(!/^lyrics:/m.test(t) || words, 'the words of ' + f + ' light up');
 }
 
 // a changed song goes on where it was

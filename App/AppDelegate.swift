@@ -120,7 +120,7 @@ enum MainMenu {
             row.toolTip = starter.about
             return row
         }
-        let starters = Starter.all.filter { !$0.full }.map(starter) + [line()] + Starter.all.filter(\.full).map(starter)
+        let starters = Starter.Shelf.allCases.flatMap { [NSMenuItem.sectionHeader(title: $0.rawValue)] + Starter.on($0).map(starter) }
         _ = menu("File", [
             item("New", #selector(NSDocumentController.newDocument(_:)), "n"), sub("New from Starter", starters),
             item("Open…", #selector(NSDocumentController.openDocument(_:)), "o"),  // AppKit adds Open Recent here

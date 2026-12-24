@@ -1,0 +1,45 @@
+// A song with a sung voice and words. The singer only knows vowels; record your own voice over it with Song, Record.
+# Small Hours
+
+tempo 82
+key G major
+play: intro, verse, chorus, verse 2, chorus, out
+
+bus choir: reverb 34 chorus 25 volume 60
+master: space 50 loud 24
+
+[intro]
+acoustic volume 115 pan -25 strum: G@3(p) . G@3(p, strum up) . | Cadd9@3(p) . G@3(p, strum up) .
+piano pan 20 reverb 24 volume 60: . . [D5 B4] - | . . [E5 D5] -
+
+[verse]
+singer reverb 24 delay 10: 5@3 [1 2] 3 - | 3 [2 1] 2 - | 1 [1 2] 3 [5 3] | 2 - - . | 5@3 [1 2] 3 - | 4 [3 2] 3 - | 2 [1 7@3] 1 [2 1] | 1 - - .
+lyrics: Rain on the road | all of the night | I keep a small light on | here | Slow goes the sea | home on the wind | and I am a long way | out
+acoustic volume 115 pan -25 strum: G@3 G@3(p, strum up) G@3 [. G@3(p, strum up)] | D@3 D@3(p, strum up) D@3 [. D@3(p, strum up)] | Em@3 Em@3(p, strum up) Em@3 [. Em@3(p, strum up)] | D@3 D@3(p, strum up) Dsus4@3 D@3(p, strum up) | G@3 G@3(p, strum up) G@3 [. G@3(p, strum up)] | C@3 C@3(p, strum up) C@3 [. C@3(p, strum up)] | Am@3 Am@3(p, strum up) D@3 D@3(p, strum up) | G@3 G@3(p, strum up) G@3 .
+upright volume 80: G1 - D2 - | D2 - A1 - | E2 - B1 - | D2 - F#2 - | G2 - D2 - | C2 - G1 - | A1 - D2 - | G1 - - -
+tamb volume 90 pan 40: . x . x
+
+[chorus]
+singer reverb 26 delay 14: 5 - 5 [6 5] | 3 - - . | 4 - 4 [5 4] | 2 - - . | 5 - 6 7 | 8 [7 6] 5 3 | 4 3 2 [1 2] | 1 - - .
+lyrics: Oh, oh, stay with | me, | oh, oh, till the | day. | Oh, sing it | all the way a- | cross the bay to | me
+singer to choir: 3 - 3 - | 1 - - . | 1 - 1 - | 7@3 - - . | 3 - 4 5 | 5 - 3 1 | 1 - 7@3 - | 5@3 - - .
+lyrics: ooh ooh | ooh | ooh ooh | ooh | ooh ooh ooh | ah ah ah | ooh ooh | mm
+acoustic volume 115 pan -25 strum: G@3 G@3(p, strum up) G@3 [G@3 G@3(p, strum up)] | Em@3 Em@3(p, strum up) Em@3 [Em@3 Em@3(p, strum up)] | C@3 C@3(p, strum up) C@3 [C@3 C@3(p, strum up)] | D@3 D@3(p, strum up) D@3 [D@3 D@3(p, strum up)] | G@3 G@3(p, strum up) D@3 [D@3 D@3(p, strum up)] | Em@3 Em@3(p, strum up) C@3 [C@3 C@3(p, strum up)] | Am@3 Am@3(p, strum up) D@3 [D@3 D@3(p, strum up)] | G@3 G@3(p, strum up) G@3 .
+cellos pan 20 reverb 30 volume 55: G2 - B2 - | E3 - B2 - | C3 - E3 - | D3 - F#3 - | G3 - F#3 - | E3 - C3 - | A2 - D3 - | G2 - - -
+upright volume 80: G1 - - D2 | E2 - - B1 | C2 - - G1 | D2 - - A1 | G1 - D2 - | E2 - C2 - | A1 - D2 - | G1 - - -
+kick volume 85: x . [. x] .
+snare soft volume 95: . x . x
+tamb volume 90 pan 40: [x o] [X o] [x o] [X o]
+
+[verse 2] like verse
+lyrics: Leaves on the glass | one by the one | I read a slow page out | loud | Soon comes the sun | gold on the floor | and we will a-wake to- | day
+strings reverb 34 pan 25 volume 80: G | D | Em | D | G | C | Am D | G
+kick volume 65: x . . .
+
+[out]
+tempo 82>58
+singer reverb 34 delay 18: 5@3 [1 2] 3 - | 2 - 7@3 - | 1(p>ppp):4
+lyrics: Rain on the road | home, home | mm
+acoustic volume 115 pan -25 strum: G@3 . G@3(p, strum up) . | C@3 . D@3(p) . | G@3(pp, roll):4
+piano pan 20 reverb 34 volume 60: . . [D5 B4] - | . . [E5 D5] - | [G4 B4 D5] G5 - -
+upright volume 70: G1 - - - | C2 - D2 - | G1 - - -

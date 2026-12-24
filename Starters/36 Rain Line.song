@@ -1,0 +1,31 @@
+// Indian raga: a slow opening over the drone, then a melody in teental, sixteen beats
+# Rain Line
+
+key D yaman
+play: alap, gat x2, taan, tihai
+
+master: space 46
+
+[alap]
+seconds 10
+sitar pan -40 volume 48 reverb 30: [5@2 1@3 1@3 1@2] | [7@2 1@3 1@3 1@2] | [5@2 1@3 1@3 1@2] | [5@2 1@3 1@3 1@2]
+sitar reverb 28 dynamics 80: 7@3(slide 6@3):1.5 1:3 .:1 2(slide 1):1 7@3:1.5 1:2 | 7@3:1 2:1.5 3(shake):3 .:1 [4 3]:1 2(bend -2 back):2 1:1.5 | 3:1 4(slide 3):1.5 5:3.5 [6 5]:1 4:1 3(shake):2 | 5(slide 3):1 [4 3]:1 2:1.5 [7@3 2]:1 1(vibrato 20):4 .:1
+
+[gat]
+tempo 96
+sitar pan -40 volume 38 reverb 24: 5@2 1@3 1@3 1@2
+sitar reverb 18: . . . . | . . . [3 4] | 5 [4 3] 4(slide 3) 3 | 2 [3 2] 1 [7@3 1]
+flute pan 30 volume 58 reverb 36 vibrato 15: 3 - - [4 3] | 2 - 1 - | . | .
+tabla volume 90: teental
+
+[taan]
+tempo 96>132
+sitar pan -40 volume 38 reverb 24: 5@2 1@3 1@3 1@2
+sitar reverb 16: [7@3 1 2 3] [4 3 2 1] [2 3 4 5] [6 5 4 3] | [3 4 5 6] [7 6 5 4] [5 6 7 8] [7 6 5 4] | [9 8 7 6] [8 7 6 5] [7 6 5 4] [6 5 4 3] | [5 4 3 2] [4 3 2 1] [3 2 1 7@3] [2 1 7@3 1]
+tabla volume 95: dha [ti ri] [ki ta] dha | dha [ti ri] dhin [na na] | na [ti ri] [ki ta] tin | [ta ki] dhin dhin [ti ri ki ta]
+
+[tihai]
+tempo 126
+sitar pan -40 volume 38 reverb 24: 5@2 1@3 1@3 1@2
+sitar reverb 18: [3 4] [5 4] [3 2] 1 | . [3 4] [5 4] [3 2] | 1 . [3 4] [5 4] | [3 2] 1(accent) - -
+tabla volume 100: [dha ti] [ri ki] [ta ge] dha | . [dha ti] [ri ki] [ta ge] | dha . [dha ti] [ri ki] | [ta ge] dha(accent) . .

@@ -1587,6 +1587,13 @@ function Score() {
       // [verse]   [verse] ending 2   [verse 2] like verse up 2 without drums, bass
       return /^\s*\[([^\[\]|]+)\]\s*(?:ending\s+(\d{1,2})|like\s+(.+?))?\s*$/i.exec(line);
     }
+    if (!own.scale)
+      lines.forEach(function (l) {
+        var m = /^\s*(scale)(?=[\s:])(?!\s*=)\s*:?\s*(.*)$/i.exec(l.text);
+        if (!m) return;
+        l.done = true;
+        set_hand(l, m, {});
+      });
     lines.forEach(function (l) {
       var m;
       if (heading(l.text)) {
@@ -1595,16 +1602,20 @@ function Score() {
       }
       m = /^\s*(key|tuning|pitch|scale)(?=[\s:])(?!\s*=)\s*:?\s*(.*)$/i.exec(l.text);
       if (!m || own[m[1].toLowerCase()]) return;
+      if (/^scale$/i.test(m[1])) return; // read already, so that a key above can name it
       l.done = true;
       if (!hands[at_part])
         hands[at_part] = { tune: hands[0].tune, key: hands[0].key, pitch: hands[0].pitch, tonic: hands[0].tonic };
       if (hands[at_part] === EQUAL) hands[at_part] = { tune: EQUAL.tune, key: null, pitch: 440 };
+      set_hand(l, m, hands[at_part]);
+    });
+    function set_hand(l, m, h) {
       var a = l.from + l.text.search(/\S/),
-        why = tuning_line(m[1].toLowerCase(), m[2], hands[at_part], a);
+        why = tuning_line(m[1].toLowerCase(), m[2], h, a);
       mark('word', a, a + m[1].length);
       if (why) bad(a, l.from + l.text.trimEnd().length, why);
       else mark(m[1].toLowerCase() === 'scale' ? 'section' : 'note', l.from + l.text.length - m[2].length, l.from + l.text.trimEnd().length);
-    });
+    }
     function tonic(word) {
       var m = /^([A-Ga-g])(##|bb|t#|db|[#bdt])?(\d)?(m)?$/.exec(word || '');
       if (!m) return null;
@@ -1899,6 +1910,7 @@ function Score() {
             if (!model) bad(a, b, 'There is no part called ' + like[1] + ' above this one.');
             else
               section.like = {
+                words: [],
                 part: model,
                 up: like[3] ? +like[3] * (like[2].toLowerCase() === 'up' ? 1 : -1) : 0,
                 without: (like[4] || '').toLowerCase().split(/[\s,]+/).filter(Boolean),
@@ -1987,6 +1999,11 @@ function Score() {
         mark('word', a, first);
         if (name === 'lyrics' && !mine(name)) {
           var above = section ? section.tracks : always;
+          if (!above.length && section && section.like) {
+            // other words for the same tune
+            section.like.words.push([line.slice(m[0].length), from + m[0].length, a, first]);
+            return;
+          }
           if (!above.length) return bad(a, first, 'Lyrics go under the line of notes that they are sung to.');
           return sing(above[above.length - 1], line.slice(m[0].length), from + m[0].length);
         }
@@ -2078,6 +2095,23 @@ function Score() {
       Object.keys(s.like.part.master).forEach(function (k) {
         if (!has(s.master, k)) s.master[k] = s.like.part.master[k];
       });
+      var told = s.like.words,
+        sung = s.like.part.tracks.filter(function (t) {
+          return t.lyrics;
+        });
+      if (!sung.length)
+        sung = s.like.part.tracks.filter(function (t) {
+          return t.sound === 'singer';
+        });
+      if (!sung.length)
+        sung = s.like.part.tracks
+          .filter(function (t) {
+            return !t.drum && t.sound !== 'drums';
+          })
+          .slice(0, 1);
+      told.slice(sung.length).forEach(function (w) {
+        bad(w[2], w[3], 'Lyrics go under the line of notes that they are sung to.');
+      });
       s.like.part.tracks.forEach(function (t) {
         var name = t.source[0],
           n = (seen[name] = (seen[name] || 0) + 1),
@@ -2091,7 +2125,8 @@ function Score() {
         }
         if (s.like.without.indexOf(name) >= 0 || s.like.without.indexOf(t.sound) >= 0) return;
         track(t.source[0], t.source[1], t.source[2], t.source[3], t.source[4], (t.source[5] || 0) + s.like.up);
-        if (t.lyrics && s.tracks.length) sing(s.tracks[s.tracks.length - 1], t.lyrics[0], t.lyrics[1]);
+        if (told[sung.indexOf(t)]) sing(s.tracks[s.tracks.length - 1], told[sung.indexOf(t)][0], told[sung.indexOf(t)][1]);
+        else if (t.lyrics && s.tracks.length) sing(s.tracks[s.tracks.length - 1], t.lyrics[0], t.lyrics[1]);
       });
       mine.forEach(function (t) {
         if (used.indexOf(t) < 0) s.tracks.push(t);

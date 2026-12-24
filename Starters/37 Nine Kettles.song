@@ -1,0 +1,30 @@
+// Gamelan: gong cycles in pelog, with kettles that weave between the bars
+# Nine Kettles
+
+key 295hz pelog
+play: open, full x2, slow
+
+master: space 62
+
+[open]
+tempo 60>104
+bonang reverb 34: 6 - 5 - | 3 - 2 - | 3 5 6 5 | 3 2 1 2
+gong volume 90 reverb 40: . . . . | . . . . | . . . . | . . . 2@1
+
+[full]
+tempo 104
+saron reverb 26: 3 2 3 1 | 3 2 1 2 | 5 6 5 3 | 2 1 3 2
+saron reverb 26 volume 55 pan 30: [3@5 3@5] [2@5 2@5] [3@5 3@5] [1@5 1@5] | [3@5 3@5] [2@5 2@5] [1@5 1@5] [2@5 2@5] | [5@5 5@5] [6@5 6@5] [5@5 5@5] [3@5 3@5] | [2@5 2@5] [1@5 1@5] [3@5 3@5] [2@5 2@5]
+bonang reverb 30 volume 60 pan -30: [3 2] [3 2] [3 1] [3 1] | [3 2] [3 2] [1 2] [1 2] | [5 6] [5 6] [5 3] [5 3] | [2 1] [2 1] [3 2] [3 2]
+bonang reverb 30 volume 42 pan -10: [. 3@5 2@5 3@5] [. 3@5 2@5 3@5] [. 3@5 1@5 3@5] [. 3@5 1@5 3@5] | [. 3@5 2@5 3@5] [. 3@5 2@5 3@5] [. 1@5 2@5 1@5] [. 1@5 2@5 1@5] | [. 5@5 6@5 5@5] [. 5@5 6@5 5@5] [. 5@5 3@5 5@5] [. 5@5 3@5 5@5] | [. 2@5 1@5 2@5] [. 2@5 1@5 2@5] [. 3@5 2@5 3@5] [. 3@5 2@5 3@5]
+gender reverb 34 volume 70: [6@3 3] [5@3 2] [6@3 3] [3@3 1] | [6@3 3] [5@3 2] [3@3 1] [5@3 2] | [1 5] [2 6] [1 5] [6@3 3] | [5@3 2] [3@3 1] [6@3 3] [5@3 2]
+gong reverb 40 volume 55: . . . 1@2 | . . . 2@2 | . . . 3@2 | . . . .
+gong reverb 45: . . . . | . . . . | . . . . | . . . 2@1
+djembe volume 45 reverb 20: bass . [. tone] bass | . [tone tone] bass . | bass . [. tone] bass | [tone tone] bass [bass bass] bass
+
+[slow]
+tempo 100>46
+saron reverb 34: 5 3 2 1 | 3 2 1 2 | 2 - - -
+gender reverb 38 volume 80: [1 5] [6@3 3] [5@3 2] [3@3 1] | [6@3 3] [5@3 2] [3@3 1] [5@3 2] | 5@3+2 - - -
+bonang reverb 34 volume 55: [5 3] [5 3] [2 1] [2 1] | [3 2] [3 2] [1 2] - | 2 - - -
+gong reverb 50: . . . . | . . . . | 2@1 - - -

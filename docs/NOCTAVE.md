@@ -462,7 +462,7 @@ key G mine
 pluck tuning just G: G4 B4 D5 | 1 3 5
 ```
 
-`scale old: ~/Scales/old.scl` reads the file. The last number of a list is the octave if it is `2/1` or `1200`.
+A `scale` line counts for the whole song, wherever it stands. `scale old: ~/Scales/old.scl` reads the file. The last number of a list is the octave if it is `2/1` or `1200`.
 
 ## Time
 
@@ -698,6 +698,7 @@ bass: A1 | A1 | C2 | E2
 | `seed 3` | Other choices, but the same ones each time the song is saved. This is also for `?` and `human`. |
 | `[verse] ending 1` | Plays after the verse, the first time round. `ending 2` the second time, and the last ending for all rounds after it. |
 | `[verse 2] like verse` | All the lines of the verse. Lines written here take the place of those with the same sound, or are added. |
+| `[verse 2] like verse` and then `lyrics: …` | The same tune with other words. The `lyrics:` line stands first, right under the name of the part. |
 | `like verse up 3` | Moved by half steps; `down 3` too |
 | `like verse without drums` | Leaves lines out. Several go with commas. |
 

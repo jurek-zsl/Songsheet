@@ -1,0 +1,37 @@
+// Jazz trio with a saxophone: swing, walking bass and altered chords
+# Late Tram
+
+tempo 144
+swing 72
+key Bb major
+play: head, bridge, head 2, tag
+
+bus band: squeeze 20 deep 1
+master: space 32 loud 28
+
+[head]
+sax reverb 22 late 12 dynamics 85: . [D5 F5] [- D5] C5 | [Bb4 G4] - . [. F#4] | [G4 Bb4] [D5 C5] - [Bb4 G4] | [F4 - E4]:2 F4 . | . [D5 F5] [- A5] G5 | [F5 D5] - [C#5 D5] [Eb5 F5] | [Gb5 E5] [Db5 Bb4] [A4 G4] [Eb4 C4] | D4 - - .
+epiano to band pan -30 reverb 18 dynamics 62: . [. Bbmaj9@3] - . | [. G7b9@3] . . [. G7#5@3] | Cm9@3(drop 2) . [. Cm9@3] . | [. F7alt@3] . . . | . [. Dm7@3] - . | [. G7alt@3] . [G7b9@3 .] . | [. Cm9@3] . [. F7#9@3] - | Bbmaj9@3 - . .
+upright to band volume 48: Bb1 D2 F2 A2 | G2 F2 D2 B1 | C2 Eb2 G2 Bb2 | A2 F2 Eb2 C2 | D2 F2 A2 C3 | B2 G2 F2 Db2 | C2 G2 F2 A1 | Bb1 F2 Bb2 [A2 Ab2]
+ride to band volume 170 pan 35: x [x x] x [x x]
+hat to band volume 130 pan -40: . x . x
+snare to band volume 70: . . . [. o] | . [. o] . . | . . [. o] . | . . . [o o]
+kick to band volume 35: o o o o
+
+[bridge]
+sax reverb 22 late 12 dynamics 95: F#5 - [E5 C#5] [A4 F#4] | [G#4 B4] [D5 F5] E5 - | [C#5 E5] [G#5 F#5] - [E5 C#5] | B4 - . [. E5] | [Eb5 G5] [Bb5 A5] - [G5 Eb5] | [Ab4 C5] [E5 F#5] D5 - | [Db5 B4] [A4 G4] [F#4 Eb4] [C4 A3] | F4(vibrato) - . .
+epiano to band pan -30 reverb 18 dynamics 66: [. F#m9@3] . - . | [. B7b9@3] . . [E7#5@3 .] | Amaj9@3 - . . | [. Amaj9@3] . [. F#7alt@3] . | [. Fm9@3] . - . | [. Bb7#11@3] . . . | [Cm9@3 .] . [. F7alt@3] . | F7alt@3 - . .
+upright to band volume 48: F#2 A2 C#3 E3 | B2 A2 E2 G#2 | A2 C#3 E3 C#3 | A2 E2 F#2 E2 | F2 Ab2 C3 Eb3 | Bb2 Ab2 F2 D2 | C2 Eb2 F2 A2 | F2 C2 A1 F1
+ride to band volume 180 pan 35: x [x x] x [x x]
+hat to band volume 140 pan -40: . x . x
+snare to band volume 70: . [. o] . . | . . . [o .] | . . [. x] . | [. o] . . x | . [. o] . . | . . . [o .] | [. o] . . . | [x x x] [x x x] x .
+
+[head 2] like head
+sax reverb 22 late 12 dynamics 88: . [D5 F5] [- Bb5] A5 | [Ab5 F5] [D5 B4] - [. Ab4] | [G4 Bb4] [D5 F5] - [Eb5 D5] | [C#5 - Ab4]:2 F4 . | . [D5 F5] [- A5] G5 | [F5 Eb5] [Db5 B4] [Bb4 G4] [F4 Eb4] | [D4 Eb4] [G4 Bb4] [A4 Ab4] [Gb4 E4] | F4 - - .
+
+[tag]
+tempo 144>92@4
+sax reverb 28 late 14 dynamics 80>45: . [D5 F5] [- D5] C5 | [Bb4 G4] - [F4 D4] - | [Eb4 G4] [Bb4 D5] C5 - | C5(p, vibrato, pause 1):4
+epiano to band pan -30 reverb 26 dynamics 60>40: Dm7@3 - Db7#9@3 - | Cm9@3 - . . | Cm9@3 - B7#11@3 - | Bbmaj9@3(roll):4
+upright to band volume 48: D2 A2 Db2 Ab2 | C2 G2 Bb2 G2 | C2 G2 B1 F#2 | Bb1:4
+ride to band volume 160 pan 35: x [x x] x [x x] | x [x x] x [x x] | x x x . | x - - -

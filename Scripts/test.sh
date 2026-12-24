@@ -1,5 +1,5 @@
 #!/bin/bash
-# Scripts/test.sh : builds the app and runs every test that does not play in real time. About two minutes.
+# Scripts/test.sh : builds the app and runs every test that does not play in real time. About three minutes.
 # Scripts/test.sh sound : also compares every saved track of every song with Tests/fingerprints.txt. A few minutes more.
 # Scripts/play-all.sh plays every song from start to end.
 cd "$(dirname "$0")/.." || exit 1
@@ -8,7 +8,7 @@ logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
 names=() pids=()
 run() { name=$1; shift; "$@" > "$logs/$name" 2>&1 & names+=("$name") pids+=($!); }
-for test in same wild words tuning time play instruments banks mix midi sounds pages guide mcp; do run "$test" node "Tests/js/$test.js"; done
+for test in same wild words tuning time play instruments banks mix midi sounds pieces pages guide mcp; do run "$test" node "Tests/js/$test.js"; done
 failed=0
 finish() {
   for i in "${!pids[@]}"; do

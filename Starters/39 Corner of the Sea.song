@@ -1,0 +1,45 @@
+// Latin dance: son clave, a piano that never sits on the beat, and brass
+# Corner of the Sea
+
+tempo 186
+key A minor
+play: rhythm, verse, call x2, verse 2, call, last
+
+bus perc: squeeze 25
+bus brassy: reverb 20 bright 2
+master: loud 40 space 32
+
+montuno = [. A4+A5] [E4+E5 A4+A5] [- C5+C6] [- E4+E5] | [- G4+G5] [E4+E5 G4+G5] [- B4+B5] [- E4+E5] | [- F4+F5] [D4+D5 F4+F5] [- A4+A5] [- D4+D5] | [- E4+E5] [G#4+G#5 E4+E5] [- B4+B5] [- D5+D6]
+
+[rhythm]
+clave to perc volume 80 pan -45 reverb 12: . x x . | [x .] [. x] . x
+conga to perc: [o o] [X o] [o o] [x x] | [o o] [X o] [o x] [x x]
+bongo to perc volume 55 pan 25: [x o] [x o] [x o] [X o]
+maracas to perc volume 60 pan -30: [x o] [x o]
+upright volume 70: . [. E2] - A2 | - [- E2] - G2 | - [- D2] - F2 | - [- B1] - E2
+
+[verse] like rhythm
+piano volume 52 pan -20 dynamics 105: montuno
+trumpet to brassy volume 110 pan 12 vibrato 15: . | . . [. E5] [E5 D5] | C5 [- A4] - . | . | . | . . [. B4] [C5 D5] | E5 [- G#4] - . | .
+cowbell to perc volume 55 pan 45: x . x .
+
+[call] like verse without trumpet
+singer volume 125 reverb 20: [. A4] [C5 E5] - [D5 C5] | [B4 D5] - . . | [. A4] [D5 F5] - [E5 D5] | [E5 B4] - . .
+lyrics: ah eh ay oh ah | oh ah | ah eh ay oh ah | eh ah
+trumpet to brassy volume 110 pan 12: . | . . [E5 E5] [. G5] | . | . . [B4 D5] [. G#5]
+trombone to brassy volume 110 pan -16: . | . . [B3 B3] [. D4] | . | . . [G#3 B3] [. D4]
+sax to brassy volume 100 pan 0: . | . . [G4 G4] [. B4] | . | . . [E4 G#4] [. B4]
+timbale to perc volume 50 pan 20: . . . . | . . . . | . . . . | [. x] [x x] [x x x] [X X]
+
+[verse 2] like verse without trumpet
+flute volume 85 reverb 22: [A5 C6] [- B5] [A5 G5] [E5 .] | [G5 A5] [- G5] [E5 D5] [E5 .] | [F5 A5] [- G5] [F5 E5] [D5 .] | [E5 G#5] [- B5] [D6 C6] [B5 G#5] | A5(trill) - [E5 G5] [A5 .] | [B5 A5] [G5 E5] [D5 E5] [G5 .] | [F5 E5] [D5 F5] [A5 F5] [D5 .] | [E5 F5] [G#5 B5] E6 -
+
+[last]
+piano volume 52 pan -20 dynamics 110: [. A4+A5] [E4+E5 A4+A5] [- C5+C6] [- E4+E5] | [- E4+E5] [G#4+G#5 B4+B5] - . | A3+C4+E4+A4 . . .
+trumpet to brassy volume 120 pan 12: . . [E5 E5] [. A5] | . [B5 G#5] [E5 D5] [B4 .] | A5(accent) . . .
+trombone to brassy volume 120 pan -16: . . [C4 C4] [. E4] | . [D4 B3] [G#3 F3] [E3 .] | A3(accent) . . .
+sax to brassy volume 110: . . [A4 A4] [. C5] | . [G#4 E4] [D4 B3] [G#3 .] | E4(accent) . . .
+upright volume 70: . [. E2] - A2 | - [- B1] E2 . | A1 . . .
+conga to perc: [o o] [X o] [o o] [x x] | [x x x] [x x x] [X X] . | X . . .
+timbale to perc volume 60 pan 20: . . . . | [x x x] [x x x] [X X] . | X . . .
+crash to perc volume 60: . | . | x . . .

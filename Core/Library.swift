@@ -30,18 +30,25 @@ public struct Starter: Sendable, Identifiable, Hashable {
     public let name: String
     public let about: String
     public let text: String
-    /// Whether it is a whole song, not a small one to start from.
-    public let full: Bool
+    public let shelf: Shelf
+    /// Where it stands in the list. The first number of the file's name says it.
+    public enum Shelf: String, CaseIterable, Sendable {
+        case small = "Start from one of these"
+        case whole = "Listen to a whole song"
+        case kinds = "Many kinds of music"
+    }
     public var id: String { name }
+
+    public static func on(_ shelf: Shelf) -> [Starter] { all.filter { $0.shelf == shelf } }
 
     public static let all: [Starter] = {
         let folder = Shipped.url("Starters")
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         return files.filter { $0.pathExtension == "song" }.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { url in
-            // "10 Name.song" begins with "// what it is"; the tens are the full songs
+            // "10 Name.song" begins with "// what it is"; the tens are whole songs, and from 30 on come the kinds of music
             guard let all = try? String(contentsOf: url, encoding: .utf8), let cut = all.firstIndex(of: "\n"), all.hasPrefix("// ") else { return nil }
             let file = url.deletingPathExtension().lastPathComponent
-            return Starter(name: String(file.dropFirst(3)), about: String(all[..<cut].dropFirst(3)), text: String(all[all.index(after: cut)...]), full: file.hasPrefix("1"))
+            return Starter(name: String(file.dropFirst(3)), about: String(all[..<cut].dropFirst(3)), text: String(all[all.index(after: cut)...]), shelf: file.hasPrefix("1") ? .whole : file < "30" ? .small : .kinds)
         }
     }()
 }

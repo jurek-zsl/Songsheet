@@ -32,8 +32,9 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(report.seconds, 2, accuracy: 1e-9)
     }
     func testStartersAreAllThere() {
-        XCTAssertEqual(Starter.all.count, 18)
-        XCTAssertEqual(Starter.all.filter(\.full).count, 6)
+        XCTAssertEqual(Starter.all.count, 31)
+        XCTAssertEqual(Starter.on(.whole).count, 6)
+        XCTAssertEqual(Starter.on(.kinds).count, 13)
         XCTAssertFalse(Starter.all.contains { $0.about.isEmpty || $0.text.hasPrefix("//") })
         XCTAssert(Shipped.guide().hasPrefix("# Noctave 2.0"))
     }

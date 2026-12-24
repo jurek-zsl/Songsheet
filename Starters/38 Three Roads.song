@@ -1,0 +1,36 @@
+// West African polyrhythm: three against two against four, over a bell that never stops
+# Three Roads
+
+tempo 116
+beats 12/8
+key F major
+play: bell, drums in, song x2, song high, break
+
+master: space 34
+
+[bell]
+agogo volume 85 pan -35 reverb 15: x . x . x x . x . x . x
+shaker volume 130 pan 40: x o o x o o x o o x o o
+
+[drums in]
+agogo volume 85 pan -35 reverb 15: x . x . x x . x . x . x
+shaker volume 130 pan 40: x o o x o o x o o x o o
+dundun reverb 12 pan 10: don . . . ka . don . don . ka . | don . . . ka . . don . don ka .
+dundun reverb 12 transpose 5 volume 75: . . ko . don . . . ko . don .
+djembe pan -25: bass . tone tone . slap bass . tone tone . slap
+djembe pan 25 volume 80: slap . tone . slap . tone . slap . tone .
+
+[song] like drums in
+kora pan -15 reverb 24: F3 C4 F4 A4 C5 F4 G4 C4 F4 E4 C4 A3 | Bb2 F3 Bb3 D4 F4 A4 G4 D4 Bb3 A3 G3 F3 | F3 C4 F4 A4 C5 F4 G4 C4 F4 E4 C4 A3 | C3 G3 C4 E4 G4 Bb4 A4 G4 E4 D4 C4 G3
+balafon pan 30 volume 95 reverb 14: [C5 .]:3 [A4 .]:3 [G4 A4 C5]:3 F4:3 | [D5 .]:3 [C5 .]:3 [Bb4 A4 G4]:3 F4:3
+upright volume 50: F2:4 C2:2 F2:3 A2:3 | Bb1:4 F2:2 Bb2:3 A2:3 | F2:4 C2:2 F2:3 E2:3 | C2:4 G2:2 C2:3 E2:3
+
+[song high] like song
+clap steps 1/4 volume 90 reverb 12: x . x .
+balafon pan 30 volume 105 reverb 14: F5 E5 C5 A4 C5 . F5 E5 C5 G4 A4 . | F5 D5 Bb4 A4 Bb4 . D5 C5 Bb4 G4 F4 . | A5 G5 F5 C5 F5 . G5 F5 C5 A4 C5 . | G5 E5 C5 Bb4 C5 . E5 D5 C5 G4 E4 .
+
+[break]
+agogo volume 85 pan -35 reverb 15: x . x . x x . x . x . x | x . x . x x . x . x . x | x . . . . . . . . . . .
+djembe: slap tone tone slap tone tone slap tone tone bass bass bass | [slap slap] tone tone [slap slap] tone tone bass . bass . slap . | bass+slap . . . . . . . . . . .
+dundun: don . . don . . don . . don don don | don . don . don . don . don . don . | don . . . . . . . . . . .
+kora reverb 34: F3 C4 F4 A4 C5 F5 E5 C5 A4 F4 C4 A3 | Bb2 F3 Bb3 D4 F4 Bb4 C3 G3 C4 E4 G4 C5 | F2+C3+F3+A3+C4+F4(roll):12
