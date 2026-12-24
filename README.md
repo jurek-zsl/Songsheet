@@ -76,4 +76,4 @@ All instruments are made by a synth. They are sketches: an electronic track soun
 
 ## Licence
 
-No licence has been chosen yet, so all rights are reserved for now.
+[MIT](LICENSE). That covers the app, the engine and the songs that come with it. Songs you write are yours.
