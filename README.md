@@ -24,8 +24,11 @@ epiano reverb 30: Cmaj7 | Am7
 - Plays while you write, lights up the notes that sound, and loops one part if you like.
 - Shows mistakes where they are and says what to write instead. The rest keeps playing.
 - Has a mixer, a beat grid and a list of sounds. They change the text, so the text is always the whole song.
-- Comes with 18 songs to start from, 6 of them full length.
-- Saves m4a, wav, or a wav file for each track.
+- Knows more than pop: quarter tones and other tunings, any metre, a tempo that breathes, slides and trills, orchestral and world instruments, lines that run against each other. [What works, and how well](docs/STYLES.md).
+- Records a voice or an instrument over the song, and plays your own sound files, SoundFonts and SFZ instruments.
+- Reads MIDI files, and writes down what you play on a MIDI keyboard or on the screen.
+- Comes with 31 songs: small ones to start from, whole ones, and thirteen kinds of music.
+- Saves m4a, wav, a wav file for each track, MIDI, or MusicXML for notation apps.
 - Lets Claude and Codex write, check, measure and play songs with you.
 
 ## Build it
@@ -44,7 +47,7 @@ Choose **Songsheet > Connect Claude and Codex**. The window shows the exact comm
 
 They can only reach songs in your songs folder (`Music/Songsheet` unless you choose another) and songs that are open in the app. An AI cannot hear, so it gets numbers: loudness, peaks, and the level and balance of each part and track.
 
-When we tried it, Claude wrote new songs by itself. Codex used all the tools and changed songs well, but would not compose a new one.
+When we tried it, Claude wrote new songs by itself; that was with Noctave 1.0. Codex uses all the tools, also with 2.0, but reworks a song that comes with the app rather than making up its own melody.
 
 ## The noctave tool
 
@@ -53,7 +56,8 @@ The same engine, for the Terminal. It is inside the app at `Songsheet.app/Conten
 ```
 noctave check song.song             problems, length and parts
 noctave measure song.song           loudness, peaks and balance
-noctave save song.song out.wav      also out.m4a, or a folder for separate tracks
+noctave save song.song out.wav      also .m4a, .mid, .musicxml, or a folder for separate tracks
+noctave import tune.mid out.song    a MIDI file as a song
 noctave play song.song
 noctave mcp                         the server for Claude, Codex and others
 ```
@@ -68,7 +72,7 @@ This needs Node as well. [Design notes](docs/DESIGN.md) say how it is built, how
 
 ## Limits
 
-Twelve equal notes in an octave, one tempo for each part, no sung words, no recording, no MIDI and no sheet music. All instruments are made by a synth. The guide has the full list.
+All instruments are made by a synth. They are sketches: an electronic track sounds as it should, a violin does not sound like a real one unless you load a SoundFont or SFZ instrument of your own. The singer only knows vowels. There is no sheet music on the screen. Nobody has listened to the songs yet; they were judged by measuring. [More](docs/STYLES.md).
 
 ## Licence
 

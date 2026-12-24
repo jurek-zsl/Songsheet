@@ -4,8 +4,8 @@
 
 | Folder | What it is |
 | --- | --- |
-| `Engine/` | Noctave itself, in JavaScript: `reader.js` turns text into bars and notes, `sound.js` makes the sound, `session.js` plays bar by bar, `pages.js` changes the text for the mixer and the beat grid. |
-| `Core/` | Swift around the engine: playing, saving, measuring, the MCP server. Used by the app and by the tool. |
+| `Engine/` | Noctave itself, in JavaScript: `tables.js` has the tunings, scales and rhythms, `reader.js` turns text into bars and notes, `instruments.js` and `sound.js` make the sound, `session.js` plays bar by bar, `pages.js` changes the text for the mixer and the beat grid, `midi.js` and `sheet.js` turn songs into MIDI and MusicXML, and MIDI into songs. |
+| `Core/` | Swift around the engine: playing, saving, recording, measuring, SoundFonts and SFZ (`SoundBank`), MIDI keyboards (`Keys`), the MCP server. Used by the app and by the tool. |
 | `App/` | The Mac app. AppKit documents and text editor, SwiftUI for the rest. |
 | `Tool/` | `noctave`, the program for the Terminal, which is also the MCP server. It is shipped inside the app. |
 | `Starters/` | The songs that come with the app. |
@@ -42,17 +42,24 @@ When the speakers or headphones change, macOS stops the audio engine. Songsheet 
 ## How it was checked
 
 - `Scripts/test.sh`: the language, the guide's own examples, the panels, the MCP server, the app together with the server, and the Swift core.
-- `Scripts/test.sh sound`: saves every track of all 18 songs and compares 417 files with `Tests/fingerprints.txt`, which came from the plugin's engine. If you change the sound on purpose, make that file again with `Scripts/fingerprints.sh`.
+- `Scripts/test.sh sound`: saves every track of all 31 songs and compares 690 files with `Tests/fingerprints.txt`. The 417 files of the first 18 songs came from the plugin's engine, so Noctave 2.0 sounds the same as 1.0, bit for bit.
+- `Tests/js/same.js` compares the reader with the one of 1.0, on songs and on random text.
+- `Tests/js/wild.js` throws nonsense at the reader: 12000 random texts and some made to be slow. None may take longer than a second. The first reader looped forever on `lead cut: C4`.
+- `Tests/js/pieces.js` compares thirteen pieces with numbers worked out by hand; see [STYLES.md](STYLES.md). If you change the sound on purpose, make that file again with `Scripts/fingerprints.sh`.
 - `Scripts/play-all.sh`: plays every song from start to end at volume 0 and compares each sample that comes out of the sound system. All 18 at once, on an M1: no gaps, no sample different.
 - `noctave playtest song.song 30 rate` changes the sample rate of the output while playing. `switch` and `unplug` change to a stand-in device and take it away.
 - Loudness was compared with ffmpeg's `ebur128` and agrees to a tenth.
 
-Not tested: moving to real headphones or a second real speaker while playing, macOS before 27 (it is built for 14 and newer), and Intel Macs. Nobody listened: the sound was judged by measuring.
+Not tested: a real microphone and a real MIDI keyboard (stand-ins were used), moving to real headphones or a second real speaker while playing, MusicXML in a notation app, macOS before 27 (it is built for 14 and newer), and Intel Macs. Nobody listened: the sound was judged by measuring.
+
+## Old songs stay as they are
+
+A new word never changes the meaning of an old one. If a song has a sound, sample or riff of its own with the name of a newer word, its own wins. In `reader.js`, `mine(name)` asks that, and `FRESH` and `MADE_LATER` list what came later. Whoever adds a word adds it there too, and then runs `same.js` and `Scripts/test.sh sound`.
 
 ## Where new things would go
 
-- **MIDI export**: `score.barEvents` in `reader.js` gives every note of a bar with its time in seconds, length, pitch and strength, already with swing and repeats. A writer in `Core/Export.swift` as a new `Exporter.Kind` needs nothing else.
-- **Other tunings**: pitches become frequencies in one function, `hertz` in `sound.js`, and note names become numbers in one place in `reader.js`. Numbers may have fractions, so quarter tones need a way to write them, and `hertz` a tuning.
-- **Tempo that changes slowly**: the length of a bar comes from `barSeconds` in `reader.js`, and `>` already means "from here to there" for knobs. `tempo 90>120` would make that length depend on the bar, and the times inside a bar bend in `barEvents`, the way swing does now.
+- **An instrument**: a function in `instruments.js`, its name in `FRESH` in `reader.js`, and a row in the guide. `Tests/js/instruments.js` measures tuning, level and clicks.
+- **A scale, tuning or rhythm**: a line in `tables.js`, with its source in `docs/SOURCES.md`.
+- **Consonants for the singer**: `singer` in `instruments.js` gets a vowel for each note. Consonants would be short noises and gaps between them. Someone has to listen while that is made, so it was left out.
 
 A change to what the reader accepts gets a new version number in `docs/NOCTAVE.md`.

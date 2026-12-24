@@ -5,7 +5,8 @@ final class MCPTools {
     static let instructions = """
         Songsheet plays music that is written as text, in a language called Noctave. When the user asks for music, you compose it \
         yourself: writing a song is writing text, like writing a small program, and you choose the chords, melody, beat and sounds. \
-        No score is needed from the user. Read the guide before you write: call noctave_guide first. Then create_song, read what it says about problems, and fix them until there are none. You cannot hear \
+        No score is needed from the user. Many kinds of music are possible: other tunings and metres, orchestra, songs with words; \
+        list_songs names a starter for each kind, and read_song shows how it is written. Read the guide before you write: call noctave_guide first. Then create_song, read what it says about problems, and fix them until there are none. You cannot hear \
         the result, so call measure_song and judge the numbers, and say to the user that you judged by measurement. play_song lets the \
         user hear it; while it plays, edit_song is heard from the next bar on. Write original music: never recreate an existing melody.
         """
