@@ -3,9 +3,10 @@ import CoreAudio
 import Foundation
 import SongsheetCore
 
-/// noctave playtest song.song seconds [switch]: plays a song at volume 0 through the real sound system, and compares what
+/// noctave playtest song.song seconds [switch|rate|unplug]: plays a song at volume 0 through the real sound system, and compares what
 /// comes out of the player with what the engine made, sample by sample. With "switch" the Mac's sound output is changed
-/// while it plays, and put back.
+/// while it plays, and put back; "rate" changes to one with another sample rate; "unplug" takes the other output away.
+/// The other output is a stand-in made of the real one: only real headphones can show that the sound moves to them.
 func playTest(_ song: (text: String, waves: [String: Wave]), seconds: Double, output: String?) throws {
     final class Tape: @unchecked Sendable {
         let lock = NSLock()
@@ -28,16 +29,20 @@ func playTest(_ song: (text: String, waves: [String: Wave]), seconds: Double, ou
     while player.moment() == nil, Date().timeIntervalSince(began) < 5 { usleep(2000) }
     let first = Date().timeIntervalSince(began)
     var switched = ""
-    if output == "switch" {
+    var moved = true
+    if let output {
+        let speakers = Output.current()  // the stand-in output is made of these, and the sound system goes straight to them
+        func look() -> (bar: Int, sounding: Bool) { (player.moment()?.bar.number ?? -1, [Output.current(), speakers].contains(where: Output.runs)) }
         Thread.sleep(forTimeInterval: seconds / 3)
-        let before = player.moment()
-        let back = try Output.change()
+        let before = look(), other = try Output.make(rate: output == "rate" ? 44100 : nil)
+        other.use()
         Thread.sleep(forTimeInterval: seconds / 3)
-        let during = player.counts, there = player.moment()
-        back()
+        let during = look(), there = Output.current() == other.device, restarts = player.counts.restarts
+        if output == "unplug" { other.unplug() } else { other.back() }
         Thread.sleep(forTimeInterval: seconds / 3)
-        let after = player.moment()
-        switched = " | output changed at bar \(before.map { "\($0.bar.number)" } ?? "?"), restarts \(during.restarts), then bar \(there.map { "\($0.bar.number)" } ?? "?"), back: restarts \(player.counts.restarts), bar \(after.map { "\($0.bar.number)" } ?? "?")"
+        let after = look()
+        moved = before.sounding && during.sounding && after.sounding && there && Output.current() == other.old && before.bar < during.bar && during.bar < after.bar && (output != "rate" || (restarts >= 1 && player.counts.restarts > restarts))
+        switched = " | bar \(before.bar), other output: bar \(during.bar), sounding \(during.sounding), restarts \(restarts); back: bar \(after.bar), sounding \(after.sounding), restarts \(player.counts.restarts)"
     } else { Thread.sleep(forTimeInterval: seconds) }
     let counts = player.counts
     player.stop()
@@ -57,7 +62,7 @@ func playTest(_ song: (text: String, waves: [String: Wave]), seconds: Double, ou
         }
     }
     let same = output != nil || (wrong == 0 && Double(compared) > (seconds - 1.5) * soundRate)
-    let good = counts.gaps == 0 && same && (output == nil || counts.restarts >= 1)
+    let good = counts.gaps == 0 && same && moved
     print("\(good ? "ok  " : "FAIL") first sound \(Int(first * 1000)) ms, \(counts.bars) bars, gaps \(counts.gaps), slowest bar \(Int(counts.slowestBar * 1000)) ms, \(output == nil ? "\(compared / 44100) s compared, \(wrong) samples differ" : "")\(switched)")
     exit(good ? 0 : 1)
 }
@@ -68,17 +73,48 @@ enum Output {
     }
     private static let system = AudioObjectID(kAudioObjectSystemObject)
 
-    private static func current() -> AudioObjectID {
+    static func current() -> AudioObjectID {
         var device = AudioObjectID(0), size = UInt32(4), address = property(kAudioHardwarePropertyDefaultOutputDevice)
         AudioObjectGetPropertyData(system, &address, 0, nil, &size, &device)
         return device
     }
+    /// Whether this program itself sends sound to it.
+    static func runs(_ device: AudioObjectID) -> Bool {
+        var on = UInt32(0), size = UInt32(4), address = property(kAudioDevicePropertyDeviceIsRunning)
+        AudioObjectGetPropertyData(device, &address, 0, nil, &size, &on)
+        return on != 0
+    }
     private static func use(_ device: AudioObjectID) {
         var device = device, address = property(kAudioHardwarePropertyDefaultOutputDevice)
         AudioObjectSetPropertyData(system, &address, 0, nil, 4, &device)
+        usleep(200_000)
     }
-    /// Makes a second output out of the one in use, at another speed, and changes to it. Gives a way back that also removes it.
-    static func change() throws -> () -> Void {
+    private static func rate(_ device: AudioObjectID) -> Double {
+        var rate = 0.0, size = UInt32(8), address = property(kAudioDevicePropertyNominalSampleRate)
+        AudioObjectGetPropertyData(device, &address, 0, nil, &size, &rate)
+        return rate
+    }
+    private static func set(_ device: AudioObjectID, rate: Double) {
+        var rate = rate, address = property(kAudioDevicePropertyNominalSampleRate)
+        AudioObjectSetPropertyData(device, &address, 0, nil, 8, &rate)
+        usleep(300_000)
+    }
+
+    /// A second output, made out of the one in use.
+    struct Other {
+        let old: AudioObjectID, device: AudioObjectID, oldRate: Double
+        func use() { Output.use(device) }
+        func back() {
+            Output.use(old)
+            unplug()
+        }
+        func unplug() {
+            AudioHardwareDestroyAggregateDevice(device)
+            usleep(300_000)
+            if Output.rate(old) != oldRate { Output.set(old, rate: oldRate) }
+        }
+    }
+    static func make(rate: Double?) throws -> Other {
         let old = current()
         var name: Unmanaged<CFString>?, size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size), address = property(kAudioDevicePropertyDeviceUID)
         guard AudioObjectGetPropertyData(old, &address, 0, nil, &size, &name) == noErr, let uid = name?.takeRetainedValue() as String? else { throw SongError("There is no sound output to test with.") }
@@ -86,19 +122,11 @@ enum Output {
             kAudioAggregateDeviceNameKey: "Songsheet test", kAudioAggregateDeviceUIDKey: "songsheet-test-\(getpid())",
             kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: uid]], kAudioAggregateDeviceMainSubDeviceKey: uid,
         ]
+        let oldRate = self.rate(old)
         var device = AudioObjectID(0)
         guard AudioHardwareCreateAggregateDevice(about as CFDictionary, &device) == noErr else { throw SongError("A second output could not be made.") }
         usleep(500_000)
-        use(device)
-        usleep(200_000)
-        guard current() == device else {
-            AudioHardwareDestroyAggregateDevice(device)
-            throw SongError("The output could not be changed.")
-        }
-        return {
-            use(old)
-            usleep(500_000)
-            AudioHardwareDestroyAggregateDevice(device)
-        }
+        if let rate { set(device, rate: rate) }
+        return Other(old: old, device: device, oldRate: oldRate)
     }
 }

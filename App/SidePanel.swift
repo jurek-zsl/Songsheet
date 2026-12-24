@@ -225,7 +225,7 @@ struct BeatView: View {
     var body: some View {
         let bars = max(1, model.section?.bars ?? 1), conductor = Conductor.shared
         let playing = conductor.owner === model && conductor.bar?.section == model.part ? conductor.bar?.bar : nil
-        let bar = min(chosen, bars - 1), rows = Reader.shared.beat(model.text, part: model.part, bar: bar)
+        let bar = min(chosen, bars - 1), named = model.tracks.contains { $0.sound == "drums" && $0.drum == nil }, rows = Reader.shared.beat(model.text, part: model.part, bar: bar)
         VStack(alignment: .leading, spacing: 14) {
             if bars > 1 {
                 HStack {
@@ -237,7 +237,8 @@ struct BeatView: View {
             ForEach(rows) { row in
                 if let track = model.report.track(row.id) { grid(row, track, bar, playing: playing == bar) }
             }
-            if rows.isEmpty { Text("No drums in this part yet.").foregroundStyle(.secondary) }
+            if rows.isEmpty, !named { Text("No drums in this part yet.").foregroundStyle(.secondary) }
+            if named { Text("The drums line has its hits written by name, so change that one in the text.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             let used = Set(rows.compactMap { model.report.track($0.id)?.drum })
             Menu("Add Drum") {
                 ForEach(Reader.shared.catalog.drums.filter { $0.value == 1 && !used.contains($0.key) }.keys.sorted(), id: \.self) { drum in

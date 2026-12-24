@@ -73,6 +73,7 @@ import Observation
             let text = self.text, revision = self.revision
             let read = await Task.detached(priority: .userInitiated) { (try? Reader.shared.read(text), (try? Reader.shared.marks(text)) ?? []) }.value
             guard revision == self.revision, let report = read.0 else { return }
+            document?.invalidateRestorableState()
             self.show(report, read.1)
         }
     }

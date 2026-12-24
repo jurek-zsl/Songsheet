@@ -54,6 +54,16 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
         MainActor.assumeIsolated { model.start(with: text) }
     }
 
+    // A song that was never saved comes back too when the app opens again, also one that was not changed yet.
+    override func encodeRestorableState(with coder: NSCoder) {
+        super.encodeRestorableState(with: coder)
+        if fileURL == nil { coder.encode(model.text as NSString, forKey: "song") }
+    }
+    override func restoreState(with coder: NSCoder) {
+        super.restoreState(with: coder)
+        if fileURL == nil, model.text.isEmpty, let text = coder.decodeObject(of: NSString.self, forKey: "song") { model.start(with: text as String) }
+    }
+
     /// Another program changed the file. If nothing here is unsaved, follow it; the music follows too.
     override nonisolated func presentedItemDidChange() {
         DispatchQueue.main.async { [weak self] in

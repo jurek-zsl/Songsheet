@@ -16,7 +16,7 @@ final class MCPTools {
         [
             "name": name, "title": title, "description": about,
             "inputSchema": ["type": "object", "properties": properties, "required": needs, "additionalProperties": false] as [String: Any],
-            "annotations": ["title": title, "readOnlyHint": reads, "destructiveHint": false, "idempotentHint": reads, "openWorldHint": outside] as [String: Any],
+            "annotations": ["title": title, "readOnlyHint": reads, "destructiveHint": name == "edit_song", "idempotentHint": reads, "openWorldHint": outside] as [String: Any],
         ]
     }
     private static func text(_ about: String) -> [String: Any] { ["type": "string", "description": about] }
