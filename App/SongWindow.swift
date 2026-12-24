@@ -13,6 +13,7 @@ struct SongWindow: View {
             Editor(model: model, size: Look.shared.size)
             if !model.problems.isEmpty { ProblemBar(model: model) }
             if let message = model.message { MessageBar(message: message) { model.message = nil } }
+            if let take = model.take { RecordingBar(take: take) { model.stopRecording() } }
             if let done = model.saving {
                 HStack {
                     Text("Saving")
@@ -41,6 +42,11 @@ struct SongWindow: View {
             Toggle(isOn: Binding { model.loop != nil } set: { model.setLoop($0) }) { Label("Loop", systemImage: "repeat") }
                 .help("Play only this part, again and again (⌘L)")
                 .disabled(!model.hasMusic)
+        }
+        ToolbarItem(placement: .navigation) {
+            Button { model.toggleRecording() } label: { Label(model.take == nil ? "Record" : "Stop Recording", systemImage: model.take == nil ? "mic" : "stop.circle.fill") }
+                .help(model.take == nil ? "Record yourself while the song plays from this part (⌘R)" : "Stop recording (⌘R)")
+                .tint(model.take == nil ? nil : .red)
         }
         ToolbarItem { TempoControl(model: model).disabled(!model.hasMusic) }
         ToolbarItem {
@@ -101,6 +107,29 @@ struct ProblemBar: View {
         .font(.callout)
         .padding(.horizontal, 14).padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.bar)
+        .overlay(alignment: .top) { Divider() }
+    }
+}
+
+struct RecordingBar: View {
+    let take: SongModel.Take
+    let stop: () -> Void
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "record.circle.fill").foregroundStyle(.red)
+            Text("Recording")
+            Text(Duration.seconds(take.seconds).formatted(.time(pattern: .minuteSecond))).monospacedDigit().foregroundStyle(.secondary)
+            // from silence at the left to -0 dB at the right; red where it is too loud
+            let level = take.peak > 0 ? max(0, 1 + 20 * log10(Double(take.peak)) / 60) : 0
+            Capsule().fill(.quaternary).frame(width: 160, height: 6)
+                .overlay(alignment: .leading) { Capsule().fill(take.peak > 0.97 ? .red : .green).frame(width: 160 * min(1, level), height: 6) }
+                .accessibilityLabel("Loudness").accessibilityValue("\(Int(level * 100)) percent")
+            Text("Headphones keep the song out of the recording.").font(.callout).foregroundStyle(.secondary).lineLimit(1)
+            Spacer()
+            Button("Stop", action: stop)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 8)
         .background(.bar)
         .overlay(alignment: .top) { Divider() }
     }

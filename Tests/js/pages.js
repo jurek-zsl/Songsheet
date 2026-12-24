@@ -29,6 +29,15 @@ text = 'kick: [x x] . x .\n'; ok(JSON.parse(P.beat(text, 0, 0))[0].cells === nul
 text = ''; apply(P.addSound(text, 0, 'pad')); ok(text === 'pad: Cm | Ab | Eb | Bb\n', 'on an empty page');
 { const r = JSON.parse(P.report('tempo 90\nlead mute cut 1>2: C4\nsample v: a.wav\n[a]\nbeats 3\nwobble: C4\nlead gate 3/16: C4')); ok(r.sections[0].beats === 3 && r.problems.length === 2 && r.samples.v === 'a.wav' && r.sampleAt.v[0] === 31, 'report ' + JSON.stringify(r)); ok(r.tracks.find(t => t.knobs.gate).knobs.gate.text === '3/16', 'a length in words'); }
 
+// a new recording: its two lines, and the place where the part begins in it
+{ const place = (t, part, offset, sec = 1, tempo = 240) => { // where a click that is 'at' seconds into the file is heard
+    text = t; apply(P.addTake(text, part, 'take1', 'Recordings/x.wav', offset)); const s = S.open(text, {}, -1); ok(!s.problems.length, 'take ' + JSON.stringify(s.problems) + text);
+    const out = []; let at = 0; s.bars.forEach((b, i) => { S.score.barEvents(s, b, i).filter(e => e.sound === 'take1').forEach(e => out.push([Math.round((at + e.at) * 1000), (e.cut || [0])[0]])); at += S.score.barSeconds(s, b); }); return out; };
+  const same = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ' ' + JSON.stringify(a));
+  same(place('tempo 240\nkick: x . . . | . . . .\n', 0, 0.35), [[0, 0.35]], 'the song began later than the recording'); ok(text.startsWith('sample take1: Recordings/x.wav\n'), 'sample line');
+  same(place('tempo 240\n[a]\nkick: x . . . | . . . .\n[b]\nkick: x\n', 0, -0.25), [[250, 0]], 'the recording began later'); same(place('tempo 240\n[a]\nkick: x . . . | . . . . | . . . .\n[b]\nkick: x\n', 0, -1.4), [[1400, 0]], 'much later'); ok(/\n\[a\]\nkick.*\ntake1 once: /.test(text), 'in its part ' + text);
+  same(place('', 0, 0), [[0, 0]], 'on an empty page'); ok(P.free('sample take1: a.wav\ntake2: C4', 'take') === 'take3', 'a free name'); }
+
 // each taste is a song without problems
 { const c = JSON.parse(P.catalog()); for (const n of [...Object.keys(c.sounds).filter(x => x !== 'drums'), ...Object.keys(c.drums)]) { const r = JSON.parse(P.report(P.taste('sound a: saw\nC4', n, ''))); ok(r.events > 0 && !r.problems.length, 'taste of ' + n); } for (const k of Object.keys(c.kits)) ok(!JSON.parse(P.report(P.taste('', '', k))).problems.length, 'taste of ' + k); }
 

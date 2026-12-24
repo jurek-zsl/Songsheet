@@ -39,6 +39,8 @@
 	<string>public.app-category.music</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Music you write as text, in Noctave.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Songsheet records what you sing or play, and puts it into your song. Nothing leaves this Mac.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSSupportsAutomaticTermination</key>

@@ -46,6 +46,7 @@
 		DF2F7C5797607FD510E2F06C /* libSongsheetCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 395B39B44AD37FAB4689C3D0 /* libSongsheetCore.a */; };
 		E05AEDE708C3D99517360908 /* Starters in Resources */ = {isa = PBXBuildFile; fileRef = 62C41774331995FB6E404A14 /* Starters */; };
 		E87FD7DDBC174E14C8F5452C /* MCPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3FA83ADB168F4634F970B2D /* MCPServer.swift */; };
+		F296C03AF9B695FD9D576D85 /* Recorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD10DA4FE68A263674B7718D /* Recorder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -121,6 +122,7 @@
 		B5D2A27EBD70630FD5290BAC /* Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
 		B8DFA656CF35BBA11D377A67 /* SongModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongModel.swift; sourceTree = "<group>"; };
 		BB405629A663905260EE1187 /* Welcome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Welcome.swift; sourceTree = "<group>"; };
+		BD10DA4FE68A263674B7718D /* Recorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recorder.swift; sourceTree = "<group>"; };
 		BE23495DF31B5688A1BDAA8C /* MCPTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPTools.swift; sourceTree = "<group>"; };
 		C928E2FF2795BBBAD5F1FFAF /* Render.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Render.swift; sourceTree = "<group>"; };
 		CD3B38A2B8743D8BAEFA4742 /* Measure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Measure.swift; sourceTree = "<group>"; };
@@ -250,6 +252,7 @@
 				CD3B38A2B8743D8BAEFA4742 /* Measure.swift */,
 				3B0F2E85E3DA2A441B6F98F5 /* Player.swift */,
 				1B8A59452DB6291F12C2AC81 /* Reader.swift */,
+				BD10DA4FE68A263674B7718D /* Recorder.swift */,
 				C928E2FF2795BBBAD5F1FFAF /* Render.swift */,
 				0BEBE3CBDC10FB5755F28049 /* Samples.swift */,
 				EFF77BE6CB0CC5A55575BB98 /* Script.swift */,
@@ -438,6 +441,7 @@
 				6CB79797EA632B2D94E88D24 /* Measure.swift in Sources */,
 				1081078356FD99DC02158309 /* Player.swift in Sources */,
 				02C12AC2BCD07F50404A1981 /* Reader.swift in Sources */,
+				F296C03AF9B695FD9D576D85 /* Recorder.swift in Sources */,
 				908F4413735999897D2360E3 /* Render.swift in Sources */,
 				4EF97F8FA2E478EDB8A62DCC /* Samples.swift in Sources */,
 				5F411C909F8E2D2DE59FA5BF /* Script.swift in Sources */,

@@ -140,6 +140,16 @@ public final class Player: @unchecked Sendable {
         }
     }
 
+    /// When the first sound of all is heard, on the clock of the Mac. Nil until it is known.
+    public func firstHeard() -> UInt64? {
+        lock.withLock {
+            guard playing, let anchor, numbers.bars > 0, numbers.restarts == 0 else { return nil }
+            let ago = AVAudioTime.hostTime(forSeconds: Double(anchor.sample) / soundRate)
+            // the limiter looks 256 samples ahead, so all sound comes out that much later than its place in the song
+            return anchor.host > ago ? anchor.host - ago + AVAudioTime.hostTime(forSeconds: latency + 256 / soundRate) : nil
+        }
+    }
+
     // MARK: on the queue
 
     private func give(_ song: Song, jump: Int?) throws {

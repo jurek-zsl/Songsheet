@@ -153,6 +153,7 @@ enum MainMenu {
             item("Play", #selector(SongDocument.togglePlay(_:)), "\r"),
             item("Play from This Part", #selector(SongDocument.playHere(_:)), "\r", [.command, .shift]),
             item("Loop This Part", #selector(SongDocument.toggleLoop(_:)), "l"), line(),
+            item("Record", #selector(SongDocument.toggleRecording(_:)), "r"), line(),
             item("Next Part", #selector(SongDocument.nextPart(_:)), "]"), item("Previous Part", #selector(SongDocument.previousPart(_:)), "["), line(),
             item("Faster", #selector(SongDocument.faster(_:)), "+", [.command, .option]), item("Slower", #selector(SongDocument.slower(_:)), "-", [.command, .option]), line(),
             item("Next Problem", #selector(SongDocument.nextProblem(_:)), "'"),

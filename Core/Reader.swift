@@ -199,6 +199,14 @@ public final class Reader: @unchecked Sendable {
         (try? with { try $0.call($0.root, "isScala", [text]).toBool() }) ?? false
     }
 
+    /// The lines for a new recording. `offset` is where in it the part begins, in seconds.
+    public func addTake(_ text: String, part: Int, name: String, file: String, offset: Double) -> TextChange? {
+        change("addTake", [text, part, name, file, offset])
+    }
+    public func freeName(_ text: String, _ stem: String) -> String {
+        (try? with { try $0.call($0.root, "free", [text, stem]).toString() }) ?? stem + "1"
+    }
+
     public func marks(_ text: String) throws -> [Mark] {
         try with { script in
             script.look(try script.call(script.root, "marks", [text]), as: Int32.self) { all in

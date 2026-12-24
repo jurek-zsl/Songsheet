@@ -180,6 +180,30 @@ function Pages() {
     if (/^(pad|glass|strings|violins|cellos|horns|accordion|synthstrings|choir|organ|supersaw)$/.test(s)) return s + ': Cm | Ab | Eb | Bb';
     return s + ': C4 Eb4 G4 - | Bb4 G4 Eb4 -';
   }
+  // a sample line and a line that plays a new recording once: [from, to, new text]. offset: where in it the part begins, in seconds.
+  function addTake(t, shown, name, file, offset) {
+    read(t);
+    var p = song.sections[shown],
+      change = line(t, shown, name + ' once: x(whole' + (offset > 0.0005 ? ', from ' + Math.round(offset * 1000) / 1000 : '') + ')'),
+      head = 'sample ' + name + ': ' + file + (song.sections[0] && song.sections[0].name ? '\n\n' : '\n'),
+      first = song.sections[0],
+      at = first && first.name ? first.start : 0,
+      wait = offset < -0.0005 ? -offset : 0;
+    if (wait && p && p.length) {
+      // the recording began after the part did: it waits so many seconds, as rests before it
+      var sec = score.barSeconds(song, { section: shown, bar: 0, place: 0, at: 0 }),
+        whole = Math.floor(wait / sec),
+        rest = Math.round((wait / sec - whole) * 10000) / 10000;
+      change[2] = change[2].replace(/: .*$/, ': ' + new Array(whole + 1).join('. | ') + (rest > 0.0005 ? '.:' + rest + ' x(whole):' + Math.round((1 - rest) * 10000) / 10000 : 'x(whole)'));
+    }
+    // one change that holds both places
+    return [at, change[1], head + t.slice(at, change[0]) + change[2]];
+  }
+  function free(t, stem) {
+    // a name with a number that the song does not use yet
+    read(t);
+    for (var i = 1; ; i++) if (!has(song.samples, stem + i) && !has(song.sounds, stem + i) && !new RegExp('\\b' + stem + i + '\\b').test(t)) return stem + i;
+  }
   function addSound(t, shown, name) {
     read(t);
     return line(t, shown, lineFor(name));
@@ -300,6 +324,8 @@ function Pages() {
     tempo: tempo,
     line: line,
     addSound: addSound,
+    addTake: addTake,
+    free: free,
     taste: taste,
     beat: beat,
     step: step,

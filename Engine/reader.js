@@ -237,6 +237,7 @@ function Score() {
     short: 'Cuts every note short',
     solo: 'Only this track is heard',
     mute: 'This track is not heard',
+    once: 'Plays its bars one time in the part, and is silent after them',
     legato: 'Every note flows into the next',
     staccato: 'Every note is half as long',
     strum: 'Plays a chord like a hand over strings',
@@ -2237,7 +2238,9 @@ function Score() {
     var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
     return x - Math.floor(x);
   }
-  function heard(song, t) {
+  function heard(song, t, bar) {
+    // bar: which bar of the part, for lines that play only once
+    if (t.words.once && bar !== undefined && !t.loop && bar >= t.bars.length) return false;
     return !t.words.mute && (!song.solo || !!t.words.solo);
   }
   function swing(song, where, t) {
@@ -2255,7 +2258,7 @@ function Score() {
       i,
       round;
     for (i = 0; i < where.bar; i++) before += of(song, { section: where.section, bar: i, at: where.at === undefined ? undefined : where.at - where.bar + i }, 'beats');
-    for (round = Math.floor(before / size + 1e-9); round * size < before + beats - 1e-9 && out.length < 4000; round++)
+    for (round = Math.floor(before / size + 1e-9); round * size < before + beats - 1e-9 && out.length < 4000 && !(round && t.words.once); round++)
       t.loop.events.forEach(function (e, index) {
         var q = round * size + e.t * t.loop.unit - before;
         if (q < -1e-9 || q >= beats - 1e-9) return;
@@ -2289,7 +2292,7 @@ function Score() {
         w = t.words;
       seen[key] = (seen[key] || 0) + 1;
       key += '/' + seen[key];
-      if ((!t.bars.length && !t.loop) || !heard(song, t)) return;
+      if ((!t.bars.length && !t.loop) || !heard(song, t, where.bar)) return;
       (t.loop ? looped(song, where, t) : t.bars[where.bar % t.bars.length]).forEach(function (e, index) {
         if (e.index !== undefined) index = e.index;
         var luck = (tick || 0) * 977 + t.id * 131 + index * 7 + song.seed * 7919;

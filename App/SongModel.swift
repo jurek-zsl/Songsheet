@@ -197,6 +197,86 @@ import Observation
         place = first
     }
 
+    // MARK: recording
+
+    /// A take that is being made.
+    @Observable final class Take {
+        let recorder: Recorder
+        let place: Int
+        var peak: Float = 0
+        var seconds = 0.0
+        @ObservationIgnored var timer: Timer?
+        @ObservationIgnored var heard: UInt64?
+        init(_ recorder: Recorder, place: Int) { (self.recorder, self.place) = (recorder, place) }
+    }
+    private(set) var take: Take?
+
+    func toggleRecording() { if take == nil { record() } else { stopRecording() } }
+
+    /// Records, and plays the song from the part that is shown, so that there is something to sing to.
+    private func record() {
+        refresh()
+        message = nil
+        let place = place
+        Task {
+            guard await Recorder.allowed() else {
+                message = Message(text: "Songsheet may not use the microphone. You can allow it in System Settings, under Privacy & Security, Microphone.", isError: true)
+                return
+            }
+            guard take == nil else { return }
+            let folder = (folder ?? Places.songs).appending(path: "Recordings", directoryHint: .isDirectory)
+            let name = Reader.shared.freeName(text, "take")
+            var number = 1
+            let song = (document?.displayName as NSString?)?.deletingPathExtension ?? "Song"
+            var file = folder.appending(path: "\(song) \(name).wav")
+            while FileManager.default.fileExists(atPath: file.path) {
+                number += 1
+                file = folder.appending(path: "\(song) \(name) (\(number)).wav")
+            }
+            let recorder = Recorder(to: file)
+            do { try recorder.start() } catch {
+                message = Message(text: error.localizedDescription, isError: true)
+                return
+            }
+            let take = Take(recorder, place: place)
+            self.take = take
+            if loop != nil { loop = nil }
+            if hasMusic { play(from: place) }
+            let timer = Timer(timeInterval: 0.05, repeats: true) { _ in MainActor.assumeIsolated { [weak self] in self?.lookAtTake() } }
+            RunLoop.main.add(timer, forMode: .common)
+            take.timer = timer
+        }
+    }
+    private func lookAtTake() {
+        guard let take else { return }
+        if take.heard == nil, isPlaying { take.heard = Conductor.shared.firstHeard() }
+        let now = take.recorder.look()
+        take.peak = max(now.peak, take.peak * 0.85)
+        take.seconds = now.seconds
+        if now.trouble != nil || now.seconds >= Recorder.longest { stopRecording() }
+    }
+    func stopRecording() {
+        guard let take else { return }
+        take.timer?.invalidate()
+        let heard = take.heard ?? (isPlaying ? Conductor.shared.firstHeard() : nil)
+        let offset = take.recorder.stop(heard: heard), trouble = take.recorder.look().trouble, long = take.seconds, file = take.recorder.file
+        if isPlaying { Conductor.shared.stop() }
+        self.take = nil
+        guard long > 0.05 else {
+            try? FileManager.default.removeItem(at: file)
+            message = Message(text: "Nothing was recorded. \(trouble ?? "")", isError: true)
+            return
+        }
+        add(take: file, at: take.place, offset: hasMusic ? offset : 0)
+        message = Message(text: trouble.map { "The recording stopped early: \($0)" } ?? "Recorded \(file.lastPathComponent)", file: file, isError: trouble != nil)
+    }
+    /// Writes the lines for a recording that belongs to the start of a part.
+    func add(take file: URL, at place: Int, offset: Double) {
+        let part = report.order.indices.contains(place) ? report.order[place] : 0, name = Reader.shared.freeName(text, "take")
+        let path = folder.map { file.isInside($0) ? file.real.path.dropFirst($0.real.path.count + 1).description : nil } ?? nil
+        apply(Reader.shared.addTake(text, part: part, name: name, file: path ?? (file.path as NSString).abbreviatingWithTildeInPath, offset: offset), undoName: "Add Recording")
+    }
+
     // MARK: sound files
 
     func export(_ kind: Exporter.Kind, to url: URL) {

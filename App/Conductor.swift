@@ -28,6 +28,7 @@ import Observation
     }
 
     func moment() -> Player.Moment? { player.moment() }
+    func firstHeard() -> UInt64? { player.firstHeard() }
 
     /// Where playing was started, for the moment before the first bar is heard.
     private(set) var began = 0

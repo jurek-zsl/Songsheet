@@ -50,6 +50,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.music
         NSPrincipalClass: NSApplication
+        NSMicrophoneUsageDescription: Songsheet records what you sing or play, and puts it into your song. Nothing leaves this Mac.
         NSHumanReadableCopyright: Music you write as text, in Noctave.
         NSSupportsAutomaticTermination: false
         NSSupportsSuddenTermination: false

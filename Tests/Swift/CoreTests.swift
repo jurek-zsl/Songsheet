@@ -93,6 +93,36 @@ final class CoreTests: XCTestCase {
         while let bar = try sound.next() { top = max(top, bar.left.map(abs).max() ?? 0) }
         XCTAssertGreaterThan(top, 0.01)
     }
+    /// A microphone that hears the song itself: put back into the song, the take must stand on the same place.
+    func testARecordingStandsWhereItWasSung() throws {
+        for (rate, early) in [(48000.0, 0.3), (44100.0, -0.12)] {  // the recording began before the song, or after it
+            let recorder = Recorder(to: folder.appending(path: "Recordings/take \(Int(rate)).wav"))
+            let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1))
+            try recorder.open(format)
+            let began: UInt64 = 5_000_000_000, step = 1024, click = Int(rate * (early + 0.5))  // sung half a second into the song
+            for n in 0..<60 {
+                let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(step)))
+                buffer.frameLength = AVAudioFrameCount(step)
+                for i in 0..<step { buffer.floatChannelData![0][i] = (0..<200).contains(n * step + i - click) ? 0.5 : 0 }
+                recorder.take(buffer, at: began + AVAudioTime.hostTime(forSeconds: Double(n * step) / rate))
+            }
+            XCTAssertEqual(recorder.look().peak, 0.5)
+            let heard = early >= 0 ? began + AVAudioTime.hostTime(forSeconds: early) : began - AVAudioTime.hostTime(forSeconds: -early)
+            let offset = recorder.stop(heard: heard)
+            XCTAssertEqual(offset, early, accuracy: 0.0001)
+            let song = "tempo 240\nmaster: space 0\nkick volume 0: x . . . | . . . .\n"
+            let change = try XCTUnwrap(Reader.shared.addTake(song, part: 0, name: "take1", file: "Recordings/\(recorder.file.lastPathComponent)", offset: offset))
+            let text = (song as NSString).replacingCharacters(in: change.range, with: change.text), report = try Reader.shared.read(text)
+            XCTAssertEqual(report.problems, [], text)
+            let found = SampleShelf().open(report, beside: folder), render = try Render(text, materials: found.materials)
+            XCTAssertEqual(found.missing, [:])
+            var all: [Float] = []
+            while let bar = try render.next() { all += bar.left }
+            let first = try XCTUnwrap(all.firstIndex { abs($0) > 0.02 })
+            // the limiter looks 256 samples ahead, for this sound as for all others
+            XCTAssertEqual(Double(first - 256) / 44100, 0.5, accuracy: 0.001, text)
+        }
+    }
     func testScalaFiles() throws {
         try Data("! two.scl\nTwo notes\n 2\n 3/2\n 2/1\n".utf8).write(to: folder.appending(path: "two.scl"))
         try Data("not a scale".utf8).write(to: folder.appending(path: "bad.scl"))

@@ -178,6 +178,7 @@ Words between the sound and the colon change it. They can be put together: `lead
 | `short` | Cuts every note short |
 | `mute` | This line is not heard |
 | `solo` | Only lines with solo are heard |
+| `once` | A line that is shorter than its part plays one time and does not start again |
 
 ## Effects
 
@@ -318,7 +319,7 @@ piano: Am | F | C | G
 
 ### Recording in Songsheet
 
-The microphone button records you while the song plays. macOS asks once whether Songsheet may use the microphone. The take is kept beside the song in a folder called Recordings, and a `sample` line and a line with `x(whole, from …)` are written for you, so that it starts together with the part. Use headphones, or the song is recorded too.
+The microphone button records you while the song plays. macOS asks once whether Songsheet may use the microphone. The take is kept beside the song in a folder called Recordings, and a `sample` line and a line with `once` and `x(whole, from …)` are written for you, so that it starts together with the part. Use headphones, or the song is recorded too.
 
 ## Words and the singer
 
@@ -328,7 +329,7 @@ A `lyrics:` line goes under the line that it is sung to:
 tempo 84
 key G major
 singer: 5@3 1 2 3 | 5 - 3 - | 2 3 [2 1] 7@3 | 1 - - -
-lyrics: Morn-ing on the | wa-ter, | slow and sil- ver | light
+lyrics: Morn-ing on the | wa-ter, | slow and sil-ver _ | light
 piano: G | D | C D | G
 ```
 

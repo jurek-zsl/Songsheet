@@ -86,6 +86,7 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
     }
 
     override func close() {
+        if model.take != nil { model.stopRecording() }
         if Conductor.shared.owner === model { Conductor.shared.stop() }
         super.close()
     }
@@ -95,6 +96,7 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
     @objc func togglePlay(_ sender: Any?) { model.togglePlay() }
     @objc func playHere(_ sender: Any?) { model.play(from: model.place) }
     @objc func toggleLoop(_ sender: Any?) { model.toggleLoop() }
+    @objc func toggleRecording(_ sender: Any?) { model.toggleRecording() }
     @objc func nextPart(_ sender: Any?) { model.step(1) }
     @objc func previousPart(_ sender: Any?) { model.step(-1) }
     @objc func faster(_ sender: Any?) { model.changeTempo(by: 2) }
@@ -112,6 +114,9 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
         case #selector(toggleLoop(_:)):
             menu?.state = model.loop == nil ? .off : .on
             return music
+        case #selector(toggleRecording(_:)):
+            menu?.title = model.take == nil ? "Record" : "Stop Recording"
+            return true
         case #selector(playHere(_:)), #selector(faster(_:)), #selector(slower(_:)): return music
         case #selector(nextPart(_:)), #selector(previousPart(_:)): return model.report.order.count > 1
         case #selector(nextProblem(_:)): return !model.problems.isEmpty
