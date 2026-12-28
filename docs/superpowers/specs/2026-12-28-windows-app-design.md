@@ -114,21 +114,27 @@ The Connect window shows the exact command and runs it only on a click. It finds
 ## The app
 
 ```
-┌ Harbour Lights ×│ Nerve Riot × │ + ────────────────────── – □ × ┐
-│ File  Edit  Song  View  Help                                     │
-│ ▶ Play   ⟲ Loop    ♩ 92                              Panel ▣     │
-├──────────────────────────────────────────┬───────────────────────┤
-│ [verse ▓▓▓░░░][verse ░░░░░░]             │ Mixer  Beat  Sounds   │
-├──────────────────────────────────────────┤                       │
-│ tempo 92                                 │ kick    ▂▅▁  ──●───   │
-│ [verse]                                  │ snare   ▁▃▁  ───●──   │
-│ kick: x . (x) .                          │ bass    ▃▂▁  ──●───   │
-│ bas: C2 - G2 .   ⟨no sound "bas"⟩        │  reverb      ─●────   │
-│ ~~~                                      │                       │
-├──────────────────────────────────────────┤                       │
-│ 1 problem: line 4 …                Next  │                       │
-└──────────────────────────────────────────┴───────────────────────┘
+┌ ♪ │ Chrome Beach × │ Nerve Riot ×  + ──────────────── – □ × ┐
+│ File  Edit  Song  View  Help                 Export   ▣   ⚙  │
+│ ╭──────────────────────────────────────╮ ╭──────────────────╮ │
+│ │  4  tempo 122                        │ │ Mixer Beat Sounds│ │
+│ │ 14  [waves]                          │ │ ● waves   4 bars │ │
+│ │ 15  kick 909: x x (x) x              │ │ kick 909    M  S │ │
+│ │ 19  bas duck 60: . F2  ⟨no "bas"⟩    │ │ ────●──────  100 │ │
+│ │ ⓧ Line 19: There is no sound…  Show  │ │ ▂▂▂▂             │ │
+│ ╰──────────────────────────────────────╯ ╰──────────────────╯ │
+│ ⏮ (▶) ⏭ ⟲   [shore ▓▓▓▓▓▓][waves ▓▓░░░░][waves ░░░░░░]  122  │
+│             waves, bar 1 of 4               0:08 / 0:24  BPM  │
+└───────────────────────────────────────────────────────────────┘
 ```
+
+The look, approved from a drawing on 2026-12-28 **[you]**:
+
+- The window is Mica, so the wallpaper's colours come through softly. Songs are tabs in the title bar, and the chosen tab and the menu row are one surface.
+- The text and the side panel are two cards with round corners.
+- **The player is at the bottom**, and the song is its seek bar: each part is a block as long as it lasts, fills while it plays, and is clicked to go there. This replaces the play buttons and the parts map at the top.
+- The Windows accent colour is used for the play button, sliders and chosen things. Only parts, coloured words and lit notes have colours of our own, the same as on the Mac.
+- Segoe UI Variable for the window, Cascadia Mono for songs, Segoe Fluent Icons for icons.
 
 - Songs open as tabs in a window, as in Notepad. The Mac app prefers tabs too. **[call]**
 - Light and dark follow Windows. Controls, menus and icons are the Windows ones, not copies of the Mac's.
