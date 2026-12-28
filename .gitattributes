@@ -1,0 +1,9 @@
+# the engine, the songs and the tests are compared byte by byte, so they are the same on Windows too
+Engine/** text eol=lf
+Starters/** text eol=lf
+Tests/** text eol=lf
+docs/**/*.md text eol=lf
+*.cs text eol=lf
+*.sh text eol=lf
+*.png binary
+*.webp binary

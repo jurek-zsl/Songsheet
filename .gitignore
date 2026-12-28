@@ -10,3 +10,7 @@ reference/
 *.wav
 *.m4a
 *.aiff
+# the Windows version
+bin/
+obj/
+.superpowers/

@@ -1,0 +1,8 @@
+<Project>
+  <!-- programs and tests carry the engine, the starters and the guide, taken from where they are in the repository -->
+  <ItemGroup Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">
+    <Content Include="$(MSBuildThisFileDirectory)../Engine/*.js" LinkBase="Engine" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(MSBuildThisFileDirectory)../Starters/*.song" LinkBase="Starters" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(MSBuildThisFileDirectory)../docs/NOCTAVE.md" Link="NOCTAVE.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
