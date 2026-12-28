@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace Songsheet.Core.Tests;
 
 public class SafePathTests : Home
@@ -86,9 +84,9 @@ public class SafePathTests : Home
         Assert.True(SafePath.IsInside(Path.Combine(songs, "A.SONG").ToUpperInvariant(), songs));
         Assert.False(SafePath.IsInside(@"\\?\" + Path.Combine(songs, "a.song"), songs));
         Assert.False(SafePath.IsInside(@"\\.\" + Path.Combine(songs, "a.song"), songs));
-        Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{Path.Combine(songs, "junction")}\" \"{other}\"") { CreateNoWindow = true })!.WaitForExit();
-        Assert.True(Directory.Exists(Path.Combine(songs, "junction")));
+        Junction(Path.Combine(songs, "junction"), other);
         Assert.False(SafePath.IsInside(Path.Combine(songs, "junction", "x.song"), songs));
+        Directory.Delete(Path.Combine(songs, "junction")); // clearing up everything at once stops at such a link
     }
 
     [Fact]

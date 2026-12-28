@@ -50,7 +50,14 @@ public sealed class Exporter(ISoundFiles files)
         }
         catch (IOException e) when (FileWork.IsFull(e)) { throw new SongError(FileWork.Full, e); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new SongError("The file could not be made: " + e.Message, e); }
-        finally { if (Directory.Exists(room)) Directory.Delete(room, true); }
+        finally { CleanUp(room); }
+    }
+
+    /// <summary>What is left must not make a finished save look failed: an old folder can hold links that Windows does not let go of.</summary>
+    private static void CleanUp(string room)
+    {
+        try { if (Directory.Exists(room)) Directory.Delete(room, true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     private static IEnumerable<RenderBar> Bars(Render render, Action<double>? progress, CancellationToken cancel)

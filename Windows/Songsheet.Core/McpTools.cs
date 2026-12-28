@@ -298,9 +298,10 @@ public sealed class McpTools(ISoundFiles files, IAppLink app)
         string[] songs = Directory.Exists(folder) ? [.. new FileSystemEnumerable<string>(folder, (ref FileSystemEntry e) => e.ToFullPath(),
             new() { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System })
         {
-            ShouldIncludePredicate = (ref FileSystemEntry e) => !e.IsDirectory && e.FileName.EndsWith(".song", StringComparison.OrdinalIgnoreCase),
+            // names that begin with a dot are hidden, also on Windows, which does not know that itself
+            ShouldIncludePredicate = (ref FileSystemEntry e) => !e.IsDirectory && !e.FileName.StartsWith('.') && e.FileName.EndsWith(".song", StringComparison.OrdinalIgnoreCase),
             // links to folders may go round in a circle
-            ShouldRecursePredicate = (ref FileSystemEntry e) => !e.Attributes.HasFlag(FileAttributes.ReparsePoint) || e.ToFileSystemInfo().LinkTarget is null,
+            ShouldRecursePredicate = (ref FileSystemEntry e) => !e.FileName.StartsWith('.') && (!e.Attributes.HasFlag(FileAttributes.ReparsePoint) || e.ToFileSystemInfo().LinkTarget is null),
         }.Select(SafePath.Real).Distinct().Order(StringComparer.Ordinal)] : [];
         List<string> lines = [$"Songs folder: {Places.Songs}"];
         lines.AddRange(songs.Take(500).Select(s => $"- {(SafePath.IsInside(s, folder) ? Path.GetRelativePath(folder, s) : s)}{(open.Contains(s, SafePath.Same) ? " (open in the app)" : "")}"));

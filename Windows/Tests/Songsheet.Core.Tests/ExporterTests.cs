@@ -118,6 +118,20 @@ public class ExporterTests : Home
     }
 
     [Fact]
+    public void AnOldFolderWithALinkInItIsReplaced()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows has these links.");
+        Directory.CreateDirectory(At("Tracks"));
+        Directory.CreateDirectory(At("Mine"));
+        File.WriteAllText(At("Mine", "keep.txt"), "mine");
+        Junction(At("Tracks", "junction"), At("Mine"));
+        Assert.Equal(At("Tracks"), exporter.Save(Tiny, new(), ExportKind.Tracks, At("Tracks"), replacing: true));
+        Assert.Equal(4, Directory.GetFileSystemEntries(At("Tracks")).Length);
+        Assert.Equal("mine", File.ReadAllText(At("Mine", "keep.txt")));
+        foreach (var left in Directory.GetDirectories(Folder, "junction", SearchOption.AllDirectories)) Directory.Delete(left);
+    }
+
+    [Fact]
     public void NotesInAndOut()
     {
         const string song = "tempo 100\n[a]\npiano: C4 D4 E4 F4\nkick: x...x...x...x...\n";
