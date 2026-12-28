@@ -49,9 +49,10 @@ const bad = async (re, name, args) => { const r = await call(name, args); assert
   fs.writeFileSync(outside, 'C4');
   for (const p of [outside, '../secret.song', '/etc/hosts', '~/x.song']) await bad(/outside the songs folder/, 'read_song', { path: p });
   await bad(/outside the songs folder/, 'edit_song', { path: outside, text: 'D4' });
-  fs.symlinkSync(outside, path.join(songs, 'link.song'));
-  await bad(/outside the songs folder/, 'read_song', { path: 'link.song' });
-  assert.match(await good('create_song', { name: '../../Sly', text: 'C4' }), new RegExp('Songs/'));
+  let link = true;
+  try { fs.symlinkSync(outside, path.join(songs, 'link.song')); } catch (e) { if (process.platform !== 'win32') throw e; link = false; console.log('skipped: this PC does not allow making links'); }
+  if (link) await bad(/outside the songs folder/, 'read_song', { path: 'link.song' });
+  assert.match(await good('create_song', { name: '../../Sly', text: 'C4' }), /Songs[\\/]/);
   assert(!fs.existsSync(path.join(home, '../Sly.song')));
   assert.match(await good('check_song', { text: 'sample s: /etc/hosts\ns: x' }), /outside the songs folder/);
 

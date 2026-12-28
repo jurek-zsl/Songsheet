@@ -10,6 +10,6 @@
     <ProjectReference Include="../../Songsheet.Core/Songsheet.Core.csproj" />
     <ProjectReference Include="../../noctave/noctave.csproj" />
     <Using Include="Xunit" />
-    <None Include="measured/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="tools.json;measured/*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

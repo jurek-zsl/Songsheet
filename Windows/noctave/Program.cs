@@ -10,6 +10,7 @@ const string usage = """
     noctave measure song.song [part]       loudness, peaks and balance, as JSON
     noctave save song.song out.wav         also out.m4a, .mid, .musicxml, or a folder for separate tracks
     noctave import music.mid out.song      makes a song from a MIDI file
+    noctave mcp                            server for Claude, Codex and other MCP clients
     """;
 
 CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
@@ -41,6 +42,9 @@ int Run()
 {
     switch (args.FirstOrDefault())
     {
+        case "mcp":
+            McpServer.Run(new McpTools(files, new NoApp()));
+            return 0;
         case "guide":
             output.WriteLine(Shipped.Guide());
             return 0;

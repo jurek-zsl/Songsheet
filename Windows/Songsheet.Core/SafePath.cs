@@ -6,7 +6,8 @@ namespace Songsheet.Core;
 public static class SafePath
 {
     private const int MostLinks = 40;
-    private static readonly StringComparison Compare = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    /// <summary>Whether two real paths are the same file.</summary>
+    public static StringComparer Same { get; } = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
     /// <summary>
     /// The real place of a file, also of one that is not there yet: links and junctions in the folders above it are followed too.
@@ -44,7 +45,7 @@ public static class SafePath
     public static bool IsInside(string path, string folder)
     {
         string[] mine = Parts(Real(path)), theirs = Parts(Real(folder));
-        if (mine.Length <= theirs.Length || !theirs.Index().All(p => p.Item.Equals(mine[p.Index], Compare))) return false;
+        if (mine.Length <= theirs.Length || !theirs.Index().All(p => Same.Equals(p.Item, mine[p.Index]))) return false;
         if (!OperatingSystem.IsWindows()) return true;
         // \\?\ and \\.\ switch off the checks of Windows; a colon names a hidden stream; device names are no files
         return !path.StartsWith(@"\\?\") && !path.StartsWith(@"\\.\") && !mine[theirs.Length..].Any(p => p.Contains(':') || IsDevice(p));

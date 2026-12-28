@@ -1,0 +1,385 @@
+[
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Read the language guide"
+  },
+  "description": "The whole guide to Noctave, the language songs are written in: every rule, sound, effect and limit, with examples. Read it before writing a song.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "noctave_guide",
+  "title": "Read the language guide"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "List sounds"
+  },
+  "description": "All instruments, drums, drum kits, hand drums, effects with their ranges, words, chords, ways to play a note, scales, tunings and named rhythms, in short form.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_sounds",
+  "title": "List sounds"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "List songs"
+  },
+  "description": "The songs in the songs folder, the songs open in the app, and the starter songs that come with it.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "list_songs",
+  "title": "List songs"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Read a song"
+  },
+  "description": "The text of a song. Give either path or starter.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "path": {
+     "description": "The song's file: a name in the songs folder such as \"Rainy Day.song\", or a whole path.",
+     "type": "string"
+    },
+    "starter": {
+     "description": "The name of a starter song, from list_songs.",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "read_song",
+  "title": "Read a song"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Check a song"
+  },
+  "description": "Reads a song and gives every problem with its line and column, the length, and the parts. Give either path or text.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "path": {
+     "description": "The song's file: a name in the songs folder such as \"Rainy Day.song\", or a whole path.",
+     "type": "string"
+    },
+    "text": {
+     "description": "Noctave text that is not in a file.",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "check_song",
+  "title": "Check a song"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "Create a song"
+  },
+  "description": "Makes a new .song file in the songs folder from text that you wrote in Noctave, and checks it. It never replaces a file.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "description": "The name of the song, without folders.",
+     "type": "string"
+    },
+    "text": {
+     "description": "The whole song in Noctave.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "text"
+   ],
+   "type": "object"
+  },
+  "name": "create_song",
+  "title": "Create a song"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "Edit a song"
+  },
+  "description": "Changes a song and checks it. Give edits, or text for the whole song. If the song is open in the app, the change appears there, can be undone, and is heard from the next bar on if it is playing. The version before the change stays in the file's version history.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "edits": {
+     "description": "Small changes, made in order. Each old text must be in the song exactly once.",
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "new": {
+        "description": "What takes its place.",
+        "type": "string"
+       },
+       "old": {
+        "description": "The text to replace.",
+        "type": "string"
+       }
+      },
+      "required": [
+       "old",
+       "new"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "path": {
+     "description": "The song's file: a name in the songs folder such as \"Rainy Day.song\", or a whole path.",
+     "type": "string"
+    },
+    "text": {
+     "description": "The whole new text, in place of the old.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "type": "object"
+  },
+  "name": "edit_song",
+  "title": "Edit a song"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "Measure a song"
+  },
+  "description": "Renders a song without playing it and measures it, because you cannot hear it: length; loudness in LUFS (streaming services play at about -14, quiet music sits near -20); true peak; clipped samples; how the energy is spread from deep to bright in percent; stereo width (0 is mono, above 1 is mostly sides); the same for each part; and the level of each track before reverb and master. A track more than 20 dB below the others is hardly heard.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "part": {
+     "description": "Only this part: its name, or its number in the play line, counted from 1.",
+     "type": "string"
+    },
+    "path": {
+     "description": "The song's file: a name in the songs folder such as \"Rainy Day.song\", or a whole path.",
+     "type": "string"
+    },
+    "text": {
+     "description": "Noctave text that is not in a file.",
+     "type": "string"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "name": "measure_song",
+  "title": "Measure a song"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "Save as a sound, MIDI or sheet music file"
+  },
+  "description": "Saves a song as a sound file, a MIDI file or MusicXML (sheet music for notation programs) in the folder Renders inside the songs folder. It never replaces a file.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "format": {
+     "description": "m4a is small, wav is full quality, tracks is a folder with one wav for each track, mid and musicxml hold the notes of the whole song without its sound and recordings. m4a if left out.",
+     "enum": [
+      "m4a",
+      "wav",
+      "tracks",
+      "mid",
+      "musicxml"
+     ],
+     "type": "string"
+    },
+    "part": {
+     "description": "Only this part: its name, or its number in the play line, counted from 1.",
+     "type": "string"
+    },
+    "path": {
+     "description": "The song's file: a name in the songs folder such as \"Rainy Day.song\", or a whole path.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "type": "object"
+  },
+  "name": "render_song",
+  "title": "Save as a sound, MIDI or sheet music file"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "Make a song from a MIDI file"
+  },
+  "description": "Reads a .mid file in the songs folder and makes a new song from it, as Noctave text with tempo, bars, parts, sounds and lines. Only for music that the user may use.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "description": "The name of the new song. The name of the file if left out.",
+     "type": "string"
+    },
+    "path": {
+     "description": "The MIDI file: a name in the songs folder, or a whole path inside it.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "type": "object"
+  },
+  "name": "import_midi",
+  "title": "Make a song from a MIDI file"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "Open in the app"
+  },
+  "description": "Shows a song in the Songsheet app. Starts the app if needed.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "path": {
+     "description": "The song's file: a name in the songs folder such as \"Rainy Day.song\", or a whole path.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "type": "object"
+  },
+  "name": "open_song",
+  "title": "Open in the app"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "Play in the app"
+  },
+  "description": "Plays a song aloud in the Songsheet app, for the user to hear. It goes round and round until it is stopped. Starts the app if needed.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "loop": {
+     "description": "Play only that part, again and again.",
+     "type": "boolean"
+    },
+    "part": {
+     "description": "Start from this part: its name, or its number in the play line, counted from 1.",
+     "type": "string"
+    },
+    "path": {
+     "description": "The song's file: a name in the songs folder such as \"Rainy Day.song\", or a whole path.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "type": "object"
+  },
+  "name": "play_song",
+  "title": "Play in the app"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": false,
+   "readOnlyHint": false,
+   "title": "Stop"
+  },
+  "description": "Stops the music in the app.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "stop_playing",
+  "title": "Stop"
+ },
+ {
+  "annotations": {
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": false,
+   "readOnlyHint": true,
+   "title": "What is playing"
+  },
+  "description": "Whether the app is running, which songs are open in it, and what it is playing.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "name": "playing_now",
+  "title": "What is playing"
+ }
+]

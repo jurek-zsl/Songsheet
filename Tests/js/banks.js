@@ -1,6 +1,6 @@
-// node Tests/js/banks.js : makes a small SoundFont and an SFZ instrument, plays them with the built tool, and looks at the sound; then hands it damaged files
+// node Tests/js/banks.js path/to/noctave : makes a small SoundFont and an SFZ instrument, plays them with the built tool, and looks at the sound; then hands it damaged files
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync, spawn } = require('child_process'), { hertz, cents, level } = require('./render.js');
-const tool = path.join(__dirname, '../../build/Songsheet.app/Contents/MacOS/noctave'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songsheet-banks-'));
+const tool = process.argv[2] || path.join(__dirname, '../../build/Songsheet.app/Contents/MacOS/noctave'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'songsheet-banks-'));
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } }, r3 = (x) => Math.round(x * 1000) / 1000;
 const at = (n) => path.join(dir, n), RATE = 22050;
