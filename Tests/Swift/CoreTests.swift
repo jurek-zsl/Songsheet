@@ -57,6 +57,23 @@ final class CoreTests: XCTestCase {
         let music = try Exporter.save(tiny, as: .m4a, to: folder.appending(path: "a.m4a")), whole = try AVAudioFile(forReading: tracks.appending(path: "everything.wav"))
         XCTAssertEqual(Double(try AVAudioFile(forReading: music).length), Double(whole.length), accuracy: 4096)
     }
+    func testALoopIsOnePartWithItsLoopPoints() throws {
+        let made = try Exporter.save(tiny, as: .loop, to: folder.appending(path: "a.wav"), place: 1), file = try AVAudioFile(forReading: made)
+        XCTAssertEqual(file.length, 44100)
+        let points = SFZ.loop(in: made)
+        XCTAssertEqual(points.start, 0)
+        XCTAssertEqual(points.end, 44099)  // the last sample that is played, not the one after it
+        let data = try Data(contentsOf: made)
+        XCTAssertEqual(data.count, 44 + 44100 * 4 + 68)
+        XCTAssertEqual(data[4..<8].reversed().reduce(0) { $0 << 8 | Int($1) }, data.count - 8)
+        XCTAssertEqual(SFZ.loop(in: try Exporter.save(tiny, as: .wav, to: folder.appending(path: "b.wav"))).end, 0)
+        XCTAssertEqual(try AVAudioFile(forReading: Exporter.save(tiny, as: .loop, to: folder.appending(path: "c.wav"))).length, 88200)
+    }
+    func testKindsAreFoundByTheEndingOfTheFile() {
+        XCTAssertEqual(["wav", "WAV", "m4a", "mid", "musicxml", ""].map(Exporter.Kind.init(ending:)), [.wav, .wav, .m4a, .mid, .musicxml, .tracks])
+        XCTAssertNil(Exporter.Kind(ending: "loop"))
+        XCTAssertNil(Exporter.Kind(ending: "tracks"))
+    }
     func testCancellingLeavesNothing() throws {
         var count = 0
         XCTAssertThrowsError(try Exporter.save(tiny, as: .wav, to: folder.appending(path: "a.wav"), cancelled: { count += 1; return count > 1 })) { XCTAssert($0 is CancellationError) }

@@ -3,7 +3,8 @@ using System.Text;
 
 namespace Songsheet.Core;
 
-public enum ExportKind { M4a, Wav, Tracks, Mid, MusicXml }
+/// <summary>Loop is a wav file of one round, of the song or of one part, that goes round and round without a seam.</summary>
+public enum ExportKind { M4a, Wav, Loop, Tracks, Mid, MusicXml }
 
 /// <summary>Saves songs as sound files, or as files with notes.</summary>
 public sealed class Exporter(ISoundFiles files)
@@ -34,7 +35,7 @@ public sealed class Exporter(ISoundFiles files)
             }
             else
             {
-                using var render = new Render(text, materials, place, stems: kind == ExportKind.Tracks);
+                using var render = new Render(text, materials, place, stems: kind == ExportKind.Tracks, looped: kind == ExportKind.Loop);
                 var bars = Bars(render, progress, cancel);
                 switch (kind)
                 {
@@ -43,7 +44,7 @@ public sealed class Exporter(ISoundFiles files)
                         files.SaveM4a(made, bars.Select(b => (b.Left, b.Right)));
                         break;
                     case ExportKind.Tracks: SaveTracks(made, report, bars); break;
-                    default: SaveWav(made, bars); break;
+                    default: SaveWav(made, bars, looped: kind == ExportKind.Loop); break;
                 }
             }
             return Move(made, target, replacing, room);
@@ -76,7 +77,7 @@ public sealed class Exporter(ISoundFiles files)
         var need = kind switch
         {
             ExportKind.M4a => (report.Seconds + 10) * 40000,
-            ExportKind.Wav => one,
+            ExportKind.Wav or ExportKind.Loop => one,
             ExportKind.Tracks => one * (1 + report.Sections.SelectMany(s => s.Tracks).Distinct().Count()),
             _ => 1e7,
         };
@@ -86,11 +87,11 @@ public sealed class Exporter(ISoundFiles files)
         if (left < need) throw new SongError(FileWork.Full);
     }
 
-    private static void SaveWav(string path, IEnumerable<RenderBar> bars)
+    private static void SaveWav(string path, IEnumerable<RenderBar> bars, bool looped)
     {
         using var writer = new WavWriter(path);
         foreach (var bar in bars) writer.Add(bar.Left, bar.Right);
-        writer.Finish();
+        writer.Finish(looped);
     }
 
     private static void SaveTracks(string folder, Report report, IEnumerable<RenderBar> bars)

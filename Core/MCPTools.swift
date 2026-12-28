@@ -47,7 +47,7 @@ final class MCPTools {
             ["path": text(song), "text": text("Noctave text that is not in a file."), "part": text(part)], reads: true),
         tool(
             "render_song", "Save as a sound, MIDI or sheet music file", "Saves a song as a sound file, a MIDI file or MusicXML (sheet music for notation programs) in the folder Renders inside the songs folder. It never replaces a file.",
-            ["path": text(song), "format": ["type": "string", "enum": ["m4a", "wav", "tracks", "mid", "musicxml"], "description": "m4a is small, wav is full quality, tracks is a folder with one wav for each track, mid and musicxml hold the notes of the whole song without its sound and recordings. m4a if left out."] as [String: Any], "part": text(part)],
+            ["path": text(song), "format": ["type": "string", "enum": ["m4a", "wav", "loop", "tracks", "mid", "musicxml"], "description": "m4a is small, wav is full quality, loop is a wav of one round (of the part, or of the whole song) that repeats without a seam and has loop points for samplers and games, tracks is a folder with one wav for each track, mid and musicxml hold the notes of the whole song without its sound and recordings. m4a if left out."] as [String: Any], "part": text(part)],
             needs: ["path"]),
         tool("import_midi", "Make a song from a MIDI file", "Reads a .mid file in the songs folder and makes a new song from it, as Noctave text with tempo, bars, parts, sounds and lines. Only for music that the user may use.", ["path": text("The MIDI file: a name in the songs folder, or a whole path inside it."), "name": text("The name of the new song. The name of the file if left out.")], needs: ["path"]),
         tool("open_song", "Open in the app", "Shows a song in the Songsheet app. Starts the app if needed.", ["path": text(song)], needs: ["path"]),
@@ -139,10 +139,10 @@ final class MCPTools {
             return (lines + song.missing.values.sorted()).joined(separator: "\n")
         case "render_song":
             let file = try find(need("path")), text = try read(file), song = try ready(text, file.deletingLastPathComponent())
-            guard let kind = Exporter.Kind(rawValue: try say("format") ?? "m4a") else { throw SongError("The format is m4a, wav, tracks, mid or musicxml.") }
+            guard let kind = Exporter.Kind(rawValue: try say("format") ?? "m4a") else { throw SongError("The format is m4a, wav, loop, tracks, mid or musicxml.") }
             let part = try say("part"), place = try placeOf(part, in: song.report)
             if kind.isNotes, place != nil { throw SongError("MIDI and MusicXML files are made of the whole song, so leave part out.") }
-            let title = file.deletingPathExtension().lastPathComponent + (place.map { " - " + song.report.sections[song.report.order[$0]].name } ?? "")
+            let title = file.deletingPathExtension().lastPathComponent + (place.map { " - " + song.report.sections[song.report.order[$0]].name } ?? "") + (kind == .loop ? " loop" : "")
             let target = Places.songs.appending(path: "Renders").appending(path: Self.clean(title) + (kind.ending.isEmpty ? "" : "." + kind.ending))
             let saved = try Exporter.save(text, materials: song.materials, as: kind, to: target, place: place, cancelled: cancelled)
             if kind.isNotes { return "Saved \(saved.path)" + (song.report.sampleAt.isEmpty ? "" : "\nRecordings and sound files are not in it, only notes.") }

@@ -53,7 +53,7 @@ The language is called **Noctave**, from *note* and *octave*. [The guide](docs/N
 <tr><td width="190"><b>Your own sounds</b></td><td>Record a voice, load sound files, SoundFonts and SFZ instruments, or describe a synth in words.</td></tr>
 <tr><td width="190"><b>Mixing</b></td><td>Buses, reverb, delay, filters that move, ducking, and a master with loudness.</td></tr>
 <tr><td width="190"><b>Any metre, any tuning</b></td><td>Changing metres, tempo that breathes, quarter tones, scales of your own, lines that run against each other.</td></tr>
-<tr><td width="190"><b>In and out</b></td><td>Reads MIDI. Saves m4a, wav, one file for each track, MIDI, and MusicXML for notation apps.</td></tr>
+<tr><td width="190"><b>In and out</b></td><td>Reads MIDI. Saves m4a, wav, seamless loops of one part, one file for each track, MIDI, and MusicXML for notation apps.</td></tr>
 <tr><td width="190"><b>31 songs inside</b></td><td>Small ones to start from, whole ones, and one for each of thirteen kinds of music.</td></tr>
 </table>
 
@@ -101,6 +101,7 @@ The same engine is inside the app, at `Songsheet.app/Contents/MacOS/noctave`.
 noctave check song.song             problems, length and parts
 noctave measure song.song           loudness, peaks and balance
 noctave save song.song out.wav      also .m4a, .mid, .musicxml, or a folder for separate tracks
+noctave loop song.song out.wav b    part b as a loop without a seam, with loop points
 noctave import tune.mid out.song    a MIDI file as a song
 ```
 

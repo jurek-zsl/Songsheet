@@ -39,24 +39,27 @@ public sealed class WavWriter : IDisposable
         }
     }
 
-    public void Finish()
+    /// <summary><paramref name="looped"/> marks the whole file as one loop, for samplers, game engines and music programs.</summary>
+    public void Finish(bool looped = false)
     {
-        if (Frames * 4 >= uint.MaxValue - 64) throw new SongError("This song is too long for a wav file.");
+        if (Frames * 4 >= uint.MaxValue - 128) throw new SongError("This song is too long for a wav file.");
+        var marks = looped ? Loop((uint)Frames) : [];
+        file.Write(marks);
         file.Position = 0;
-        file.Write(Head((uint)(Frames * 4)));
+        file.Write(Head((uint)(Frames * 4), (uint)marks.Length));
         file.Flush(flushToDisk: true);
         // a file that did not fit on the disk must never look finished
-        if (file.Length != HeadSize + Frames * 4) throw new SongError(FileWork.Full);
+        if (file.Length != HeadSize + Frames * 4 + marks.Length) throw new SongError(FileWork.Full);
     }
 
     public void Dispose() => file.Dispose();
 
-    private static byte[] Head(uint size)
+    private static byte[] Head(uint size, uint more = 0)
     {
         var head = new byte[HeadSize];
         var h = head.AsSpan();
         "RIFF"u8.CopyTo(h);
-        BinaryPrimitives.WriteUInt32LittleEndian(h[4..], 36 + size);
+        BinaryPrimitives.WriteUInt32LittleEndian(h[4..], 36 + size + more);
         "WAVEfmt "u8.CopyTo(h[8..]);
         BinaryPrimitives.WriteUInt32LittleEndian(h[16..], 16);
         BinaryPrimitives.WriteUInt16LittleEndian(h[20..], 1);
@@ -68,5 +71,17 @@ public sealed class WavWriter : IDisposable
         "data"u8.CopyTo(h[36..]);
         BinaryPrimitives.WriteUInt32LittleEndian(h[40..], size);
         return head;
+    }
+
+    /// <summary>The "smpl" piece of a wav file, with one loop from the first sample to the last.</summary>
+    private static byte[] Loop(uint frames)
+    {
+        // its size; maker, product, nanoseconds of a sample, note (C4), its fraction, two for film, how many loops, nothing more; then the loop:
+        // number, forward, first sample, last sample, fraction, and 0 for without end
+        uint[] numbers = [60, 0, 0, 22676, 60, 0, 0, 0, 1, 0, 0, 0, 0, Math.Max(frames, 1) - 1, 0, 0];
+        var piece = new byte[4 + numbers.Length * 4];
+        "smpl"u8.CopyTo(piece);
+        for (var i = 0; i < numbers.Length; i++) BinaryPrimitives.WriteUInt32LittleEndian(piece.AsSpan(4 + 4 * i), numbers[i]);
+        return piece;
     }
 }

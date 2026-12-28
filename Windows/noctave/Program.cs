@@ -9,6 +9,7 @@ const string usage = """
     noctave check song.song                problems, length and parts
     noctave measure song.song [part]       loudness, peaks and balance, as JSON
     noctave save song.song out.wav         also out.m4a, .mid, .musicxml, or a folder for separate tracks
+    noctave loop song.song out.wav [part]  one round, to go round and round without a seam
     noctave import music.mid out.song      makes a song from a MIDI file
     noctave mcp                            server for Claude, Codex and other MCP clients
     """;
@@ -38,6 +39,9 @@ string FileAt(int n) => args.Length > n ? Path.GetFullPath(args[n]) : throw new 
     return (text, materials);
 }
 
+int? PlaceAt(int n, string text) =>
+    args.Length > n ? Reader.Shared.Read(text).Place(args[n]) ?? throw new SongError($"There is no part called \"{args[n]}\".") : null;
+
 int Run()
 {
     switch (args.FirstOrDefault())
@@ -59,8 +63,7 @@ int Run()
         case "measure":
         {
             var (text, materials) = Song(FileAt(1));
-            int? place = args.Length > 2 ? Reader.Shared.Read(text).Place(args[2]) ?? throw new SongError($"There is no part called \"{args[2]}\".") : null;
-            output.WriteLine(Measurements.Measure(text, materials, place).ToJson(indented: true));
+            output.WriteLine(Measurements.Measure(text, materials, PlaceAt(2, text)).ToJson(indented: true));
             return 0;
         }
         case "save":
@@ -77,6 +80,14 @@ int Run()
                 _ => throw new SongError("The file name ends in .wav, .m4a, .mid or .musicxml, or has no ending for a folder of tracks."),
             };
             output.WriteLine(new Exporter(files).Save(text, materials, kind, target));
+            return 0;
+        }
+        case "loop":
+        {
+            var target = FileAt(2);
+            var (text, materials) = Song(FileAt(1));
+            if (!Path.GetExtension(target).Equals(".wav", StringComparison.OrdinalIgnoreCase)) throw new SongError("A loop is a wav file, so the file name ends in .wav.");
+            output.WriteLine(new Exporter(files).Save(text, materials, ExportKind.Loop, target, place: PlaceAt(3, text)));
             return 0;
         }
         case "import":

@@ -4,6 +4,7 @@ import JavaScriptCore
 public let soundRate = 44100.0
 
 /// Makes a whole song, or one part of it, bar by bar, as fast as it goes. Use it from one thread.
+/// With `looped` it is one round that can go round and round without a seam; the bars before that round are empty.
 final class Render {
     struct Bar {
         let left: [Float]
@@ -17,9 +18,9 @@ final class Render {
     private let script: Script
     private let whole: JSValue
 
-    init(_ text: String, materials: Materials, place: Int? = nil, stems: Bool = false) throws {
+    init(_ text: String, materials: Materials, place: Int? = nil, stems: Bool = false, looped: Bool = false) throws {
         script = try Script(files: ["tables", "reader", "instruments", "sound", "session"], root: "Studio")
-        whole = try script.call(script.root, "Whole", [text, script.hand(materials), place ?? -1, stems])
+        whole = try script.call(script.root, looped ? "Loop" : "Whole", [text, script.hand(materials), place ?? -1, stems])
         bars = Int(whole.forProperty("bars").toInt32())
         guard bars > 0 else { throw SongError("There is no music in this song yet.") }
     }

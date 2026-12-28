@@ -96,6 +96,22 @@ public class ExporterTests : Home
     }
 
     [Fact]
+    public void ALoopIsOnePartWithItsLoopPoints()
+    {
+        var data = File.ReadAllBytes(exporter.Save(Tiny, new(), ExportKind.Loop, At("a.wav"), place: 1));
+        const int sound = 44100 * 4;
+        Assert.Equal(44 + sound + 68, data.Length);
+        Assert.Equal(data.Length - 8, BitConverter.ToInt32(data, 4));
+        Assert.Equal(sound, BitConverter.ToInt32(data, 40));
+        var points = data.AsSpan(44 + sound);
+        Assert.True(points.StartsWith("smpl"u8));
+        // the size, then nine numbers of which the last but one is how many loops there are, then the loop: the last sample is the last that is played
+        Assert.Equal([60, 0, 0, 22676, 60, 0, 0, 0, 1, 0, 0, 0, 0, 44099, 0, 0], Enumerable.Range(0, 16).Select(i => BitConverter.ToInt32(data, 48 + sound + 4 * i)));
+        Assert.Equal(44 + 88200 * 4 + 68, new FileInfo(exporter.Save(Tiny, new(), ExportKind.Loop, At("b.wav"))).Length);
+        Assert.Equal(["a.wav", "b.wav"], There);
+    }
+
+    [Fact]
     public void ASongWithoutMusicIsNotSaved()
     {
         Assert.Equal("There is no music in this song yet.", Assert.Throws<SongError>(() => exporter.Save("// nothing", new(), ExportKind.Wav, At("a.wav"))).Message);

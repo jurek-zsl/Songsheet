@@ -175,5 +175,73 @@ function Studio() {
     };
   }
 
-  return { score: score, lights: lights, open: open, Live: Live, Whole: Whole };
+  // One round of the whole song, or of one place of it, that can go round and round without a seam. It plays round and
+  // round until what rings on has settled, and gives the round after that. Until then the bars that next() gives are empty.
+  function Loop(text, waves, place) {
+    var LATE = 256, // the limiter looks this far ahead, so all sound comes out this much later
+      BLEND = 882, // 20 ms
+      SETTLED = 10, // seconds; the longest reverb needs 8
+      song = open(text, waves, place),
+      desk = engine.Desk(),
+      many = song.bars.length,
+      seconds = song.bars.reduce(function (sum, where) {
+        return sum + score.barSeconds(song, where);
+      }, 0),
+      warm = many * Math.max(1, Math.ceil(SETTLED / seconds)),
+      k = 0,
+      at = 0, // how much sound was made
+      from = Infinity, // where the round that is given starts and ends
+      to = Infinity,
+      settled = 0,
+      last = [new Float32Array(BLEND), new Float32Array(BLEND)]; // what came just before that round
+
+    // keeps the last bit of what was made so far
+    function keep(side, w) {
+      var both = new Float32Array(BLEND + w.length);
+      both.set(last[side]);
+      both.set(w, BLEND);
+      last[side] = both.slice(-BLEND);
+    }
+    function piece(side, w, start) {
+      var a = Math.max(from, start),
+        b = Math.min(to, start + w.length);
+      if (a >= b) return new Float32Array(0);
+      var out = w.slice(a - start, b - start);
+      // the end goes over into what came before the start, so the step from the last sample to the first is one that was played
+      for (var i = Math.max(a, to - BLEND); i < b; i++) {
+        var x = (i - (to - BLEND) + 1) / BLEND;
+        out[i - a] = out[i - a] * (1 - x) + last[side][i - (to - BLEND)] * x;
+      }
+      return out;
+    }
+    return {
+      bars: many ? warm + many + 1 : 0,
+      next: function () {
+        if (!many || k > warm + many) return null;
+        var where = song.bars[k % many],
+          // chance is thrown the same in every round, so that the end leads into the start
+          bar = desk.bar(song, score, where, k % many, false),
+          start = at;
+        at += bar.n;
+        k++;
+        if (k === warm) {
+          settled = at;
+          from = at + LATE;
+        }
+        if (k <= warm) {
+          keep(0, bar.L);
+          keep(1, bar.R);
+        } else if (k === warm + 1) {
+          keep(0, bar.L.subarray(0, LATE));
+          keep(1, bar.R.subarray(0, LATE));
+        }
+        if (k === warm + many) to = from + at - settled;
+        var L = piece(0, bar.L, start),
+          R = piece(1, bar.R, start);
+        return { L: L, R: R, n: L.length, place: where.place, stems: null, names: [] };
+      },
+    };
+  }
+
+  return { score: score, lights: lights, open: open, Live: Live, Whole: Whole, Loop: Loop };
 }

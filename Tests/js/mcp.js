@@ -63,7 +63,10 @@ const bad = async (re, name, args) => { const r = await call(name, args); assert
   assert(fs.statSync(file).size > 1e5 && file.includes('Renders'));
   assert.match(await good('render_song', { path: 'Test Tune', format: 'wav' }), /Saved/); // a second one gets another name
   await bad(/no part called/i, 'render_song', { path: 'Test Tune', part: 'zzz' });
-  await bad(/m4a, wav, tracks, mid or musicxml/, 'render_song', { path: 'Test Tune', format: 'mp3' });
+  const loop = (await good('render_song', { path: 'Test Tune', format: 'loop', part: 'b' })).replace('Saved ', '').trim();
+  assert(/Test Tune - b loop\.wav$/.test(loop) && fs.readFileSync(loop).includes('smpl'), loop);
+  assert.match(await good('render_song', { path: 'Test Tune', format: 'loop' }), /Test Tune loop\.wav/);
+  await bad(/m4a, wav, loop, tracks, mid or musicxml/, 'render_song', { path: 'Test Tune', format: 'mp3' });
   const mid = (await good('render_song', { path: 'Test Tune', format: 'mid' })).replace('Saved ', '').trim();
   assert.strictEqual(fs.readFileSync(mid).toString('latin1', 0, 4), 'MThd');
   assert.match(fs.readFileSync((await good('render_song', { path: 'Test Tune', format: 'musicxml' })).replace('Saved ', '').trim(), 'utf8'), /<score-partwise/);

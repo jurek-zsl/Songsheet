@@ -84,6 +84,16 @@ public class ToolTests : Home
     }
 
     [Fact]
+    public void ALoopOfOnePart()
+    {
+        Song(Tiny);
+        Assert.Equal((0, At("b.wav") + "\n"), (Run("loop", "a.song", "b.wav", "b") is var said ? said.Code : 0, said.Text));
+        Assert.Equal(44 + 44100 * 4 + 68, new FileInfo(At("b.wav")).Length);
+        Assert.Equal("There is no part called \"z\".\n", Run("loop", "a.song", "c.wav", "z").Errors);
+        Assert.Equal("A loop is a wav file, so the file name ends in .wav.\n", Run("loop", "a.song", "c.m4a").Errors);
+    }
+
+    [Fact]
     public void MistakesAreExplained()
     {
         Assert.StartsWith("noctave guide  ", Run().Errors);

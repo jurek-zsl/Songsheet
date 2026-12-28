@@ -65,7 +65,7 @@ public sealed class McpTools(ISoundFiles files, IAppLink app)
                 ["format"] = new JsonObject
                 {
                     ["type"] = "string", ["enum"] = new JsonArray([.. kinds.Keys.Select(k => JsonValue.Create(k))]),
-                    ["description"] = "m4a is small, wav is full quality, tracks is a folder with one wav for each track, mid and musicxml hold the notes of the whole song without its sound and recordings. m4a if left out.",
+                    ["description"] = "m4a is small, wav is full quality, loop is a wav of one round (of the part, or of the whole song) that repeats without a seam and has loop points for samplers and games, tracks is a folder with one wav for each track, mid and musicxml hold the notes of the whole song without its sound and recordings. m4a if left out.",
                 },
                 ["part"] = Words(PartAbout),
             }, ["path"]),
@@ -84,7 +84,7 @@ public sealed class McpTools(ISoundFiles files, IAppLink app)
 
     private static readonly OrderedDictionary<string, ExportKind> kinds = new()
     {
-        ["m4a"] = ExportKind.M4a, ["wav"] = ExportKind.Wav, ["tracks"] = ExportKind.Tracks, ["mid"] = ExportKind.Mid, ["musicxml"] = ExportKind.MusicXml,
+        ["m4a"] = ExportKind.M4a, ["wav"] = ExportKind.Wav, ["loop"] = ExportKind.Loop, ["tracks"] = ExportKind.Tracks, ["mid"] = ExportKind.Mid, ["musicxml"] = ExportKind.MusicXml,
     };
     public static IReadOnlySet<string> Names { get; } = List().Select(t => t!["name"]!.GetValue<string>()).ToHashSet();
 
@@ -223,12 +223,12 @@ public sealed class McpTools(ISoundFiles files, IAppLink app)
         var text = ReadText(file);
         var (report, materials, missing) = Ready(text, Path.GetDirectoryName(file)!);
         var format = given.Say("format") ?? "m4a";
-        if (!kinds.TryGetValue(format, out var kind)) throw new SongError("The format is m4a, wav, tracks, mid or musicxml.");
+        if (!kinds.TryGetValue(format, out var kind)) throw new SongError("The format is m4a, wav, loop, tracks, mid or musicxml.");
         var place = PlaceOf(given.Say("part"), report);
         var notes = kind is ExportKind.Mid or ExportKind.MusicXml;
         if (notes && place is not null) throw new SongError("MIDI and MusicXML files are made of the whole song, so leave part out.");
-        var title = SafePath.Clean(Path.GetFileNameWithoutExtension(file) + (place is { } p ? " - " + NameAt(report, p) : ""));
-        var saved = new Exporter(files).Save(text, materials, kind, Path.Combine(Places.Songs, "Renders", title + (kind == ExportKind.Tracks ? "" : "." + format)), place: place, cancel: cancel);
+        var title = SafePath.Clean(Path.GetFileNameWithoutExtension(file) + (place is { } p ? " - " + NameAt(report, p) : "") + (kind == ExportKind.Loop ? " loop" : ""));
+        var saved = new Exporter(files).Save(text, materials, kind, Path.Combine(Places.Songs, "Renders", title + kind switch { ExportKind.Tracks => "", ExportKind.Loop => ".wav", _ => "." + format }), place: place, cancel: cancel);
         if (notes) return $"Saved {saved}{(report.SampleAt.Count == 0 ? "" : "\nRecordings and sound files are not in it, only notes.")}";
         return string.Join('\n', [$"Saved {saved}", .. missing]);
     }

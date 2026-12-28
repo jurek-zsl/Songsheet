@@ -60,6 +60,7 @@ struct SongWindow: View {
             Menu {
                 Button("Music File (m4a)…") { model.document?.export(.m4a) }
                 Button("Full Quality (wav)…") { model.document?.export(.wav) }
+                Button("Loop of This Part (wav)…") { model.document?.export(.loop) }
                 Button("Separate Tracks…") { model.document?.export(.tracks) }
                 Divider()
                 Button("MIDI File…") { model.document?.export(.mid) }

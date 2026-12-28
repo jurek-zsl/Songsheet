@@ -330,7 +330,7 @@ import Observation
 
     // MARK: sound files
 
-    func export(_ kind: Exporter.Kind, to url: URL) {
+    func export(_ kind: Exporter.Kind, to url: URL, place: Int? = nil) {
         guard saving == nil else { return }
         saving = 0
         message = nil
@@ -341,7 +341,7 @@ import Observation
                 Result {
                     var said = 0.0
                     return try Exporter.save(
-                        text, materials: Conductor.shelf.open(report, beside: folder).materials, as: kind, to: url, replacing: true,
+                        text, materials: Conductor.shelf.open(report, beside: folder).materials, as: kind, to: url, replacing: true, place: place,
                         progress: { done in
                             guard done - said > 0.01 || done == 1 else { return }
                             said = done

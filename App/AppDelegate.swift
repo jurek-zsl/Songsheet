@@ -133,6 +133,7 @@ enum MainMenu {
             sub("Export", [
                 item("Music File (m4a)…", #selector(SongDocument.exportSong(_:)), "e", tag: 0),
                 item("Full Quality (wav)…", #selector(SongDocument.exportSong(_:)), "e", [.command, .shift], tag: 1),
+                item("Loop of This Part (wav)…", #selector(SongDocument.exportSong(_:)), tag: 5),
                 item("Separate Tracks…", #selector(SongDocument.exportSong(_:)), tag: 2), line(),
                 item("MIDI File…", #selector(SongDocument.exportSong(_:)), tag: 3), item("Sheet Music (MusicXML)…", #selector(SongDocument.exportSong(_:)), tag: 4),
             ]), line(),

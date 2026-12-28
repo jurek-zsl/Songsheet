@@ -111,7 +111,7 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
     @objc func slower(_ sender: Any?) { model.changeTempo(by: -2) }
     @objc func nextProblem(_ sender: Any?) { model.showNextProblem() }
     @objc func togglePanel(_ sender: Any?) { withAnimation { model.panelShown.toggle() } }
-    @objc func exportSong(_ sender: NSMenuItem) { export([.m4a, .wav, .tracks, .mid, .musicxml][sender.tag]) }
+    @objc func exportSong(_ sender: NSMenuItem) { export([.m4a, .wav, .tracks, .mid, .musicxml, .loop][sender.tag]) }
     @objc func toggleKeys(_ sender: Any?) { withAnimation(.snappy(duration: 0.2)) { model.keysShown.toggle() } }
     @objc func toggleKeyTake(_ sender: Any?) { model.toggleKeyTake() }
 
@@ -149,13 +149,18 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
     func export(_ kind: Exporter.Kind) {
         guard let window = windowForSheet else { return }
         let panel = NSSavePanel()
-        let name = (displayName as NSString).deletingPathExtension
+        let name = (displayName as NSString).deletingPathExtension, place = model.place
         panel.nameFieldStringValue = name
         panel.directoryURL = fileURL?.deletingLastPathComponent() ?? Places.songs.deletingLastPathComponent()
         panel.canCreateDirectories = true
         switch kind {
         case .m4a: (panel.allowedContentTypes, panel.message) = ([UTType("com.apple.m4a-audio")!], "A small file, good for sharing.")
         case .wav: (panel.allowedContentTypes, panel.message) = ([.wav], "Full quality, sixteen bits.")
+        case .loop:
+            panel.allowedContentTypes = [.wav]
+            let part = model.report.sections.indices.contains(model.part) ? model.report.sections[model.part].name.replacing("/", with: "-") : ""
+            panel.nameFieldStringValue = name + (part.isEmpty ? "" : " - " + part) + " loop"
+            panel.message = "One round of the part that is shown, which repeats without a seam. Has loop points for samplers and games."
         case .mid: (panel.allowedContentTypes, panel.message) = ([.midi], "The notes, for other music programs. Your own sounds become the nearest usual ones.")
         case .musicxml: (panel.allowedContentTypes, panel.message) = ([UTType(filenameExtension: "musicxml") ?? .xml], "Sheet music, for notation programs.")
         case .tracks:
@@ -165,7 +170,7 @@ extension UTType { static let song = UTType(exportedAs: "io.github.jurek-zsl.son
         }
         panel.beginSheetModal(for: window) { [self] answer in
             guard answer == .OK, let url = panel.url else { return }
-            model.export(kind, to: url)
+            model.export(kind, to: url, place: kind == .loop ? place : nil)
         }
     }
 }

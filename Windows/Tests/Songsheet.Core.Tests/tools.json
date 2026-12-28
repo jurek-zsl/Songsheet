@@ -232,10 +232,11 @@
    "additionalProperties": false,
    "properties": {
     "format": {
-     "description": "m4a is small, wav is full quality, tracks is a folder with one wav for each track, mid and musicxml hold the notes of the whole song without its sound and recordings. m4a if left out.",
+     "description": "m4a is small, wav is full quality, loop is a wav of one round (of the part, or of the whole song) that repeats without a seam and has loop points for samplers and games, tracks is a folder with one wav for each track, mid and musicxml hold the notes of the whole song without its sound and recordings. m4a if left out.",
      "enum": [
       "m4a",
       "wav",
+      "loop",
       "tracks",
       "mid",
       "musicxml"

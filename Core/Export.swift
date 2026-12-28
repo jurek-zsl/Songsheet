@@ -33,22 +33,35 @@ final class WavWriter {
             frames += n
         }
     }
-    func close() throws {
-        guard frames * 4 < Int(UInt32.max) - 64 else { throw SongError("This song is too long for a wav file.") }
+    /// `looped` marks the whole file as one loop, for samplers, game engines and music programs.
+    func close(looped: Bool = false) throws {
+        guard frames * 4 < Int(UInt32.max) - 128 else { throw SongError("This song is too long for a wav file.") }
+        let marks = looped ? Self.loop(frames) : Data()
+        try file.write(contentsOf: marks)
         try file.seek(toOffset: 0)
-        try file.write(contentsOf: Self.head(frames * 4))
+        try file.write(contentsOf: Self.head(frames * 4, and: marks.count))
         try file.synchronize()
         try file.close()
         // a file that did not fit on the disk must never look finished
-        guard (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? Int == 44 + frames * 4 else { throw Exporter.full }
+        guard (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? Int == 44 + frames * 4 + marks.count else { throw Exporter.full }
     }
-    private static func head(_ size: Int) -> Data {
+    private static func head(_ size: Int, and more: Int = 0) -> Data {
         var data = Data()
         func word(_ s: String) { data.append(contentsOf: s.utf8) }
         func number<N: FixedWidthInteger>(_ n: N) { withUnsafeBytes(of: n.littleEndian) { data.append(contentsOf: $0) } }
-        word("RIFF"); number(UInt32(truncatingIfNeeded: 36 + size)); word("WAVEfmt ")
+        word("RIFF"); number(UInt32(truncatingIfNeeded: 36 + size + more)); word("WAVEfmt ")
         number(UInt32(16)); number(UInt16(1)); number(UInt16(2)); number(UInt32(44100)); number(UInt32(44100 * 4)); number(UInt16(4)); number(UInt16(16))
         word("data"); number(UInt32(truncatingIfNeeded: size))
+        return data
+    }
+    /// The "smpl" piece of a wav file, with one loop from the first sample to the last.
+    private static func loop(_ frames: Int) -> Data {
+        var data = Data("smpl".utf8)
+        // its size; maker, product, nanoseconds of a sample, note (C4), its fraction, two for film, how many loops, nothing more; then the loop:
+        // number, forward, first sample, last sample, fraction, and 0 for without end
+        for n in [60, 0, 0, 22676, 60, 0, 0, 0, 1, 0, 0, 0, 0, max(0, frames - 1), 0, 0] {
+            withUnsafeBytes(of: UInt32(n).littleEndian) { data.append(contentsOf: $0) }
+        }
         return data
     }
 }
@@ -56,8 +69,20 @@ final class WavWriter {
 /// Saves songs as sound files.
 public enum Exporter {
     public enum Kind: String, CaseIterable, Sendable {
-        case m4a, wav, tracks, mid, musicxml
-        public var ending: String { self == .tracks ? "" : rawValue }
+        /// `loop` is a wav file of one round, of the song or of one part, that goes round and round without a seam.
+        case m4a, wav, loop, tracks, mid, musicxml
+        public var ending: String {
+            switch self {
+            case .tracks: ""
+            case .loop: "wav"
+            default: rawValue
+            }
+        }
+        /// The kind that a file name asks for. A wav is the whole song, not a loop.
+        public init?(ending: String) {
+            guard let kind = Self.allCases.first(where: { $0 != .loop && $0.ending == ending.lowercased() }) else { return nil }
+            self = kind
+        }
         /// Notes instead of sound.
         public var isNotes: Bool { self == .mid || self == .musicxml }
     }
@@ -84,8 +109,8 @@ public enum Exporter {
             return try move(made, to: target, replacing: replacing)
         }
         do {
-            let render = try Render(text, materials: materials, place: place, stems: kind == .tracks)
-            let made = room.appending(path: "song" + (kind == .tracks ? "" : "." + kind.ending))
+            let render = try Render(text, materials: materials, place: place, stems: kind == .tracks, looped: kind == .loop)
+            let made = room.appending(path: "song" + (kind.ending.isEmpty ? "" : "." + kind.ending))
             var done = 0
             func each(_ body: (Render.Bar) throws -> Void) throws {
                 while let bar = try render.next() {
@@ -96,10 +121,10 @@ public enum Exporter {
                 }
             }
             switch kind {
-            case .wav:
+            case .wav, .loop:
                 let writer = try WavWriter(made)
                 try each { try writer.add($0.left, $0.right) }
-                try writer.close()
+                try writer.close(looped: kind == .loop)
             case .m4a:
                 try saveM4A(made, each)
             case .mid, .musicxml: break
@@ -120,7 +145,7 @@ public enum Exporter {
         let one = (report.seconds + 10) * soundRate * 4
         let need = switch kind {
         case .m4a: (report.seconds + 10) * 40000
-        case .wav: one
+        case .wav, .loop: one
         case .mid, .musicxml: 1e7
         case .tracks: one * Double(1 + Set(report.sections.flatMap(\.tracks)).count)
         }

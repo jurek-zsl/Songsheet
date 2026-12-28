@@ -729,6 +729,8 @@ grand: C4+E4+G4(p) - G4(ff) -
 
 **A song into a MIDI file.** Export > MIDI File keeps every note, its time, strength and tuning, swing, ornaments, slides, words and part names. Each sound becomes the nearest one of the usual list of 128. A line that is not tuned in half steps gets a channel for each note that sounds at the same time, with its own pitch bend. Recordings, chopped drum loops and effects are not in it.
 
+**A part as a loop.** Export > Loop of This Part writes a wav file of the part that is shown, exactly as long as its bars, which goes round and round without a seam: what rings on after the last bar is heard at the start. The file has loop points, which samplers, game engines and many music programs read. Chance and choices are thrown once, so each round is the same.
+
 **Sheet music.** Export > Sheet Music writes a MusicXML file, which notation programs open and print. It holds what is written, not how it is played: swing, `late` and chance are left out. Notes between the notes are written as parts of a half step, and drums share one staff.
 
 **A keyboard.** Song > Show Keyboard shows a piano for the mouse, and listens to every MIDI keyboard that is connected. Choose its sound at the left.

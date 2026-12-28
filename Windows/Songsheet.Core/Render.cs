@@ -8,7 +8,10 @@ namespace Songsheet.Core;
 /// </summary>
 public sealed record RenderBar(float[] Left, float[] Right, int Place, IReadOnlyList<(string Name, float[] Left, float[] Right)> Stems);
 
-/// <summary>Makes a whole song, or one part of it, bar by bar, as fast as it goes. Use it from one thread.</summary>
+/// <summary>
+/// Makes a whole song, or one part of it, bar by bar, as fast as it goes. Use it from one thread.
+/// Looped, it is one round that can go round and round without a seam; the bars before that round are empty.
+/// </summary>
 public sealed class Render : IDisposable
 {
     public const int Rate = 44100;
@@ -18,11 +21,11 @@ public sealed class Render : IDisposable
 
     public int Bars { get; }
 
-    public Render(string text, Materials materials, int? place = null, bool stems = false)
+    public Render(string text, Materials materials, int? place = null, bool stems = false, bool looped = false)
     {
         try
         {
-            whole = script.Call(script.Root, "Whole", text, materials.Hand(script), place ?? -1, stems) as ScriptObject ?? throw new SongError("The sound engine gave no answer.");
+            whole = script.Call(script.Root, looped ? "Loop" : "Whole", text, materials.Hand(script), place ?? -1, stems) as ScriptObject ?? throw new SongError("The sound engine gave no answer.");
             Bars = Convert.ToInt32(whole["bars"]);
             if (Bars <= 0) throw new SongError("There is no music in this song yet.");
         }
