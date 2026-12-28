@@ -8,6 +8,7 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" Version="4.0.4" />
     <ProjectReference Include="../../Songsheet.Core/Songsheet.Core.csproj" />
+    <ProjectReference Include="../../noctave/noctave.csproj" />
     <Using Include="Xunit" />
     <None Include="measured/*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
