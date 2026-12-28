@@ -2,7 +2,12 @@ namespace Songsheet.Core;
 
 internal static class FileWork
 {
-    /// <summary>Puts a finished file or folder in its place. If that does not work, what was there is still there.</summary>
+    public const string Full = "There is not enough room on the disk.";
+
+    /// <summary>112 and 39 on Windows, 28 elsewhere.</summary>
+    public static bool IsFull(IOException e) => OperatingSystem.IsWindows() ? (e.HResult & 0xFFFF) is 112 or 39 : e.HResult == 28;
+
+    /// <summary>Puts a finished file in its place. If that does not work, what was there is still there.</summary>
     public static void Replace(string made, string target)
     {
         try { File.Move(made, target, overwrite: true); }

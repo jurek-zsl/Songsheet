@@ -19,9 +19,7 @@ public sealed class Materials
     public ScriptObject Hand(Script script)
     {
         var all = script.Object();
-        var scales = script.Object();
-        foreach (var (path, text) in Scales) scales[path] = text;
-        all[".scl"] = scales;
+        all[".scl"] = HandScales(script);
         foreach (var (name, wave) in Waves) all[name] = script.Array(script.Floats32(wave.Left), script.Floats32(wave.Right));
         foreach (var (name, bank) in Banks)
         {
@@ -31,6 +29,13 @@ public sealed class Materials
             all[name] = made;
         }
         return all;
+    }
+
+    internal ScriptObject HandScales(Script script)
+    {
+        var scales = script.Object();
+        foreach (var (path, text) in Scales) scales[path] = text;
+        return scales;
     }
 
     private static ScriptObject Hand(Script script, Zone z, object[] sounds)
