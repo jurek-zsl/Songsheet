@@ -31,4 +31,34 @@ All 690 sound files made from the starters are the same as those the engine make
 
 ## The editor
 
-Not tried yet.
+WinUIEdit 0.0.5-prerelease (Scintilla) in WinUI 3, Windows App SDK 2.7.2, on a screen at 100%. **Not chosen yet:** the owner has not typed in it so far. They have seen the window and said about its look: "Looks good to me".
+
+The test types into Nerve Riot, scrolls, and switches word wrap and dark and light by itself, while eight lights move on about 30 times a second.
+
+| | 30 minutes, 19,231 changes |
+| --- | --- |
+| Crashes | 0 |
+| Frames a second | 206 to 272 |
+| Longest frame | 114 ms while starting, 82 ms after that, mostly 32 to 54 ms |
+| Reading the song after a change, on another thread | 14 to 32 ms |
+| Painting colours, problems, player and mixer | 10 to 18 ms |
+| Memory | 299 MB in the first 3 minutes, level at 321 to 326 MB after about 10 |
+
+These are the values of single reports about 3 minutes apart, except for the longest frame, the changes and the memory, which are of the whole run.
+
+- **Right:** colours after emoji and Polish letters, wavy lines, the problem at the end of its line, lights that leave nothing behind, dark and light, and one undo for a change that the app makes.
+- **The text after the test:** after the 30 minutes it was not as before. The test had typed below the last line, where Scintilla gives -1 for a place, and so did not delete its words again. This was shown in a run of its own. With that corrected, 61 rounds in 2 minutes left the text exactly as it was. The 30 minutes were not repeated.
+- **Size:** the output folder of the test is 294 MB, not made smaller in any way.
+
+**Weak for screen readers.** From its source (July 2026): the text, the selection, and the line or word at the caret can be read. Moving by word or line, finding text, and letters outside ASCII one by one do not work. If this editor is chosen, the app has to provide these itself.
+
+**For the app:**
+
+- Check a place against the length of the text before every change.
+- Clear lights over the whole text each time, because typing moves them.
+- Use Cascadia Mono. Cascadia Code joins signs such as `>-`.
+- Choose the first tab after the tabs are loaded, not before.
+- Parts too short for their name show none, only the tooltip.
+- Without word wrap, the scroll bar covers the last line, so the text needs room below it.
+
+**Not tried:** typing by a person, a touchpad, Polish letters from the keyboard, Narrator, other scaling than 100%, a second screen, and input for Chinese or Japanese.
