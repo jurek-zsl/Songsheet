@@ -48,7 +48,7 @@ public class ToolTests : Home
     {
         var said = Run("check", Song(Tiny));
         Assert.Equal((0, "2 bars, 2.0 seconds, 9 notes and hits, 0 problems\n"), (said.Code, said.Text));
-        Assert.Contains("\"seconds\": 2.", Run("measure", At("a.song")).Text);
+        Assert.Matches(@"""loudness_lufs"": -\d+\.\d", Run("measure", At("a.song")).Text);
     }
 
     [Fact]
