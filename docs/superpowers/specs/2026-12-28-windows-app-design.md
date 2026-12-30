@@ -149,7 +149,9 @@ This is the biggest risk. It needs coloured words, marks under problems, the pro
 
 **Choice: WinUIEdit [call]**, which is Scintilla, the editor in Notepad++, inside a WinUI 3 control. Scintilla has each of these built in (container styling, indicators, end-of-line annotations). Its licence allows free use. The port calls itself not ready for production, and has open reports about touchpad scrolling, a drawing crash with very large areas, and the Chinese input window standing in the wrong place.
 
-**If it fails step 1:** TextControlBox, which is WinUI 3, MIT and active since 2023, with our own drawing for lights and problems. LoomEditor has the right functions, but it is under three months old and calls itself pre-alpha.
+**It passed step 1** on 30 December; see `docs/WINDOWS-PROOF.md`. It is weak for screen readers, so the app adds what is missing: moving by word and line, finding text, and letters outside ASCII.
+
+**The second choice was** TextControlBox, which is WinUI 3, MIT and active since 2023, with our own drawing for lights and problems. LoomEditor has the right functions, but it is under three months old and calls itself pre-alpha.
 
 The app only talks to a small `ISongEditor` (text, change, colours, problems, lights, selection, scroll), so changing the editor stays in one place.
 

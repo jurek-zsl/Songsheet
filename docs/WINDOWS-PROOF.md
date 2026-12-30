@@ -29,9 +29,9 @@ Memory stayed at 80 to 85 MB. Sound began 276 to 442 ms after the start of the p
 
 All 690 sound files made from the starters are the same as those the engine makes in Node, apart from rounding by one step in 5 of the songs. The Mac gives the same counts.
 
-## The editor
+## The editor: passed
 
-WinUIEdit 0.0.5-prerelease (Scintilla) in WinUI 3, Windows App SDK 2.7.2, on a screen at 100%. **Not chosen yet:** the owner has not typed in it so far. They have seen the window and said about its look: "Looks good to me".
+WinUIEdit 0.0.5-prerelease (Scintilla) in WinUI 3, Windows App SDK 2.7.2, on a screen at 100%. **Chosen.** The owner typed in it for two minutes on 30 December while the lights moved, and was asked about fast typing, scrolling, other letters and undo. Their words: "okay everything you asked for works". While they typed, the longest frame was 66 ms.
 
 The test types into Nerve Riot, scrolls, and switches word wrap and dark and light by itself, while eight lights move on about 30 times a second.
 
@@ -50,7 +50,7 @@ These are the values of single reports about 3 minutes apart, except for the lon
 - **The text after the test:** after the 30 minutes it was not as before. The test had typed below the last line, where Scintilla gives -1 for a place, and so did not delete its words again. This was shown in a run of its own. With that corrected, 61 rounds in 2 minutes left the text exactly as it was. The 30 minutes were not repeated.
 - **Size:** the output folder of the test is 294 MB, not made smaller in any way.
 
-**Weak for screen readers.** From its source (July 2026): the text, the selection, and the line or word at the caret can be read. Moving by word or line, finding text, and letters outside ASCII one by one do not work. If this editor is chosen, the app has to provide these itself.
+**Weak for screen readers.** From its source (July 2026): the text, the selection, and the line or word at the caret can be read. Moving by word or line, finding text, and letters outside ASCII one by one do not work. The app has to provide these itself.
 
 **For the app:**
 
@@ -61,4 +61,6 @@ These are the values of single reports about 3 minutes apart, except for the lon
 - Parts too short for their name show none, only the tooltip.
 - Without word wrap, the scroll bar covers the last line, so the text needs room below it.
 
-**Not tried:** typing by a person, a touchpad, Polish letters from the keyboard, Narrator, other scaling than 100%, a second screen, and input for Chinese or Japanese.
+**Not known:** whether a touchpad was among what the owner tried.
+
+**Not tried:** Polish letters from the keyboard (the PC has English and Russian), Narrator, other scaling than 100%, a second screen, and input for Chinese or Japanese.
