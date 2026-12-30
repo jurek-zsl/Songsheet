@@ -52,6 +52,24 @@ When the speakers or headphones change, macOS stops the audio engine. Songsheet 
 
 Not tested: a real microphone and a real MIDI keyboard (stand-ins were used), moving to real headphones or a second real speaker while playing, MusicXML in a notation app, macOS before 27 (it is built for 14 and newer), and Intel Macs. Nobody listened: the sound was judged by measuring.
 
+## Windows
+
+The Windows version is a program of its own around the same engine. Nothing in `Engine/` or `Starters/` is copied or changed; the build takes them from there. It is being made: `noctave.exe` is there, the app is not yet.
+
+| Folder | What it is |
+| --- | --- |
+| `Windows/Songsheet.Core/` | What `Core/` is on the Mac, in C#: files, saving, measuring, SoundFonts, the player, the MCP server. The engine runs in V8 through ClearScript. No Windows code, so it is built and tested on a Mac too. |
+| `Windows/Songsheet.Windows/` | What only Windows has: playing through WASAPI, reading mp3 and m4a and saving m4a through Media Foundation. |
+| `Windows/noctave/` | `noctave.exe`, with the same commands as on the Mac. |
+
+The player works as on the Mac. The sound system's own thread only copies finished bars; it waits for nothing and makes no garbage. When another output is chosen, Windows moves the sound there; only when that fails does the player open the output again, at the place where it stopped.
+
+- `Windows/test.ps1`: the engine's own tests in Node, the MCP server, and the C# tests. `-Sound` also compares 690 saved tracks with the engine in Node: none may differ by more than one step of sixteen bits.
+- `noctave playtest song.song`: plays a song at volume 0 through the real sound system and compares each sample. All 31 songs, eight at a time: no gaps, no sample different.
+- What was tried on a real PC, and what was not, is in [WINDOWS-PROOF.md](WINDOWS-PROOF.md).
+
+Not tested: Windows on ARM. `noctave.exe` is built for it, and nobody has run it.
+
 ## Making a release
 
 `Scripts/release.sh` builds for Apple Silicon and Intel, signs with a Developer ID certificate, has Apple check the app and the disk image, and writes `build/Songsheet-<version>.dmg` with its SHA-256. Both kinds of processor make the same sound, sample for sample. Before that, set the version in `project.yml` and run `xcodegen generate`, `Scripts/test.sh sound` and `Scripts/play-all.sh`.
