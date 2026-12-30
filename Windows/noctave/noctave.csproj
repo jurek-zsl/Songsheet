@@ -4,5 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Songsheet.Core/Songsheet.Core.csproj" />
+    <ProjectReference Include="../Songsheet.Windows/Songsheet.Windows.csproj" />
   </ItemGroup>
 </Project>

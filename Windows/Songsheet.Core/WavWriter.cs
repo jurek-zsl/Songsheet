@@ -18,7 +18,7 @@ public sealed class WavWriter : IDisposable
     }
 
     /// <summary>Rounds exactly as the JavaScript engine does.</summary>
-    private static short Sixteen(float x) => (short)Math.Floor((double)Math.Clamp(x, -1f, 1f) * 32767 + 0.5);
+    public static short Sixteen(float x) => (short)Math.Floor((double)Math.Clamp(x, -1f, 1f) * 32767 + 0.5);
 
     public void Add(float[] left, float[] right)
     {

@@ -118,12 +118,17 @@ public sealed class PlayerTests : IDisposable
     public void WhatIsHeardIsWhatWasMade()
     {
         var bars = Bars((Text, -1, 0, 24));
+        List<float[]> made = [];
+        player.Made += (_, left, right) => made.Add([.. left.Zip(right).SelectMany(pair => new[] { pair.First, pair.Second })]);
         Start(new(Text));
         var twenty = Joined(bars.Take(20));
         MoveTo(twenty.Length / 2, bars, Output);
         Same(twenty, [.. Output.Got]);
         Assert.Equal((0, 0), (player.Numbers.Gaps, player.Numbers.Restarts));
         Assert.Equal([1f], Output.Volumes);
+        player.Stop();
+        player.Finish();
+        Same(twenty, Joined(made.Take(20)));
     }
 
     [Fact]

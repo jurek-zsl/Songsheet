@@ -84,6 +84,9 @@ public sealed class Player : IDisposable
     /// <summary>Called on the player's own thread when playing ends by itself.</summary>
     public event Action<string>? Failed;
 
+    /// <summary>Called on the player's own thread with every bar it made. For tests.</summary>
+    public event Action<Bar, float[], float[]>? Made;
+
     public Player(Func<ISoundOutput> outputs, bool silent)
     {
         (this.outputs, this.silent) = (outputs, silent);
@@ -261,6 +264,7 @@ public sealed class Player : IDisposable
                 Bars = Number("bars"), Place = Number("place"), Name = made["name"] as string ?? "", Peaks = peaks, Lights = lights,
             };
             var past = Math.Min(Position(), asking);
+            Made?.Invoke(bar, left, right);
             ready = [.. ready.Where(p => p.End > past), new(bar, left, right)];
             count++;
             end += left.Length;

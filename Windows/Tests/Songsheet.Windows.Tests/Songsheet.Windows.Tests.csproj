@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <ProjectReference Include="../../Songsheet.Windows/Songsheet.Windows.csproj" />
+    <Using Include="Xunit" />
+    <Using Include="Songsheet.Core" />
+    <Using Include="Songsheet.Core.Tests" />
+    <Compile Include="../Songsheet.Core.Tests/Home.cs;../Songsheet.Core.Tests/Sounds.cs" LinkBase="Shared" />
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatform"><_Parameter1>windows10.0.17763</_Parameter1></AssemblyAttribute>
+  </ItemGroup>
+</Project>

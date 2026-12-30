@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="Songsheet.Core/Songsheet.Core.csproj" />
+  <Project Path="Songsheet.Windows/Songsheet.Windows.csproj" />
   <Project Path="noctave/noctave.csproj" />
   <Project Path="Tests/Songsheet.Core.Tests/Songsheet.Core.Tests.csproj" />
+  <Project Path="Tests/Songsheet.Windows.Tests/Songsheet.Windows.Tests.csproj" />
 </Solution>
