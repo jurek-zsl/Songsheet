@@ -26,7 +26,14 @@ public class PlainFiles : ISoundFiles
     }
 
     protected virtual WaveStream Open(string path) =>
-        Path.GetExtension(path).ToLowerInvariant() is ".aif" or ".aiff" or ".aifc" ? new AiffFileReader(path) : new WaveFileReader(path);
+        Path.GetExtension(path).ToLowerInvariant() is ".aif" or ".aiff" or ".aifc" ? Aiff(path) : new WaveFileReader(path);
+
+    /// <summary>NAudio leaves a file open that is no AIFF, so the first look goes through a stream that is closed here.</summary>
+    private static AiffFileReader Aiff(string path)
+    {
+        using (var look = File.OpenRead(path)) new AiffFileReader(look).Dispose();
+        return new(path);
+    }
 
     /// <summary>Through sixteen bits, as on the Mac, so that songs with recordings sound the same.</summary>
     public Wave Read(string path)

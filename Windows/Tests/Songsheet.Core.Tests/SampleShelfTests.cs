@@ -112,4 +112,12 @@ public class SampleShelfTests : Home
         Assert.Empty(shelf.Open(Read($"sample a: {At("My Zażółć", "hit one.wav")}"), null).Missing);
         Assert.Empty(shelf.Open(Read(@"sample a: My Zażółć\hit one.wav"), Folder).Missing);
     }
+
+    [Theory, InlineData("a.wav"), InlineData("a.aif")]
+    public void AFileThatIsNoSoundIsLetGo(string name)
+    {
+        File.WriteAllText(At(name), "la la la");
+        Assert.Throws<SongError>(() => new PlainFiles().Read(At(name)));
+        File.Open(At(name), FileMode.Open, FileAccess.ReadWrite, FileShare.None).Dispose(); // nobody holds it any more
+    }
 }

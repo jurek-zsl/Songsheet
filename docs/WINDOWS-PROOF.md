@@ -64,3 +64,13 @@ These are the values of single reports about 3 minutes apart, except for the lon
 **Not known:** whether a touchpad was among what the owner tried.
 
 **Not tried:** Polish letters from the keyboard (the PC has English and Russian), Narrator, other scaling than 100%, a second screen, and input for Chinese or Japanese.
+
+## The real player: silent tests passed
+
+On 30 December, with the player that the app will use, at volume 0. `noctave playtest` compares what the sound system was given with what the engine made.
+
+- All 31 songs from start to end, eight at a time, in 366 s: no gaps, no restarts, no sample different, and the clock never went back.
+- The first sound came after 830 ms at most (No Clock), the slowest bar took 561 ms (No Clock). The processor was 18% busy on average, 87% at most.
+- In the test window the lights stayed on the notes that sound, also when the text above them changed.
+
+**Not tried yet:** listening to it, changing headphones, sleep.
