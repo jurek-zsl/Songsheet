@@ -147,18 +147,16 @@ public sealed class Exporter(ISoundFiles files)
         }
         if (replacing && Directory.Exists(target))
         {
-            // the old folder goes away only when the new one is there
-            var old = Path.Combine(room, "old");
-            try { Directory.Move(target, old); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw FileWork.Held(target, e); }
-            try { Directory.Move(made, target); }
-            catch { Directory.Move(old, target); throw; }
+            // beside the room and not in it, because the room is always deleted
+            var old = room + "-old";
+            FileWork.ReplaceFolder(made, target, old);
+            CleanUp(old);
             return target;
         }
         var free = target;
         for (var n = 2; Path.Exists(free); n++)
             free = Path.Combine(Path.GetDirectoryName(target)!, $"{Path.GetFileNameWithoutExtension(target)} {n}{Path.GetExtension(target)}");
-        if (tracks) Directory.Move(made, free); else File.Move(made, free);
+        if (tracks) FileWork.MoveFolder(made, free); else File.Move(made, free);
         return free;
     }
 }

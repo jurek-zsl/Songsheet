@@ -14,6 +14,30 @@ internal static class FileWork
         catch (Exception e) when (IsHeld(e, target)) { throw Held(target, e); }
     }
 
+    /// <summary>Windows sometimes refuses to move a folder whose files were just written, probably because another program still reads one. It lasts a moment.</summary>
+    public static void MoveFolder(string made, string target, Action<string, string>? move = null)
+    {
+        for (var wait = 10; ; wait *= 2)
+        {
+            try { (move ?? Directory.Move)(made, target); return; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && wait <= 1280 && Directory.Exists(made) && !Path.Exists(target)) { Thread.Sleep(wait); }
+        }
+    }
+
+    /// <summary>Puts a finished folder in the place of another, which is kept in <paramref name="old"/> until the new one is there.</summary>
+    public static void ReplaceFolder(string made, string target, string old, Action<string, string>? move = null)
+    {
+        try { (move ?? Directory.Move)(target, old); } // no waiting: here it can mean that somebody has it open
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw Held(target, e); }
+        try { MoveFolder(made, target, move); }
+        catch
+        {
+            try { MoveFolder(old, target, move); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new SongError($"{Path.GetFileName(target)} could not be replaced. What was in it is safe, in {old}.", e); }
+            throw;
+        }
+    }
+
     public static SongError Held(string target, Exception e) => new($"{Path.GetFileName(target)} is open in another program. Close it there, or choose another name.", e);
 
     /// <summary>Windows says "in use" (32, 33) or, when a file cannot be replaced, "access denied".</summary>
