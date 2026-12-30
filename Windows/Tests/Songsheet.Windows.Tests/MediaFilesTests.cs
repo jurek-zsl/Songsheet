@@ -28,7 +28,7 @@ public class MediaFilesTests : Home
     [Fact]
     public void TheM4aHasTheBestRateWindowsGives()
     {
-        var made = new Exporter(files).Save(File.ReadAllText(Shipped.PathOf("Starters/Chrome Beach.song")), new(), ExportKind.M4a, At("a.m4a"));
+        var made = new Exporter(files).Save(File.ReadAllText(Shipped.PathOf("Starters/05 Chrome Beach.song")), new(), ExportKind.M4a, At("a.m4a"));
         var best = MediaFoundationEncoder.GetEncodeBitrates(AudioSubtypes.MFAudioFormat_AAC, 44100, 2).Max();
         Assert.Equal(best, MediaFiles.BestRate);
         using var file = new MediaFoundationReader(made);
