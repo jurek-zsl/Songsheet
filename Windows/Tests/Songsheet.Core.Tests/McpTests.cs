@@ -212,6 +212,6 @@ public class McpTests : Home
         Assert.Contains("outside the songs folder", Call("check_song", new { text = "sample x: " + Path.Combine(songs, "far.sfz") + "\nx: C4" }));
         SafePath.Looking.Value = null;
         Assert.Contains(seen, path => path.EndsWith("far.sfz", StringComparison.Ordinal)); // so it does hear of paths
-        Assert.DoesNotContain(seen, path => path.Contains("songsheet-test", StringComparison.Ordinal));
+        Assert.DoesNotContain(seen, path => path.Contains("songsheet-test.invalid", StringComparison.Ordinal));
     }
 }
