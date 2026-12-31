@@ -204,12 +204,14 @@ public class McpTests : Home
     public void AnotherComputerIsNotAsked(string tool)
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows has these paths.");
-        // a name that no computer can have: asking the network for it takes seconds
-        var clock = System.Diagnostics.Stopwatch.StartNew();
+        System.Collections.Concurrent.ConcurrentQueue<string> seen = [];
+        SafePath.Looking.Value = seen.Enqueue;
         Assert.Contains("outside the songs folder", Refused(tool, new { path = @"\\songsheet-test.invalid\share\a.song" }));
         Assert.Contains("outside the songs folder", Call("check_song", new { text = @"sample x: \\songsheet-test.invalid\share\a.wav" + "\nx: x" }));
         File.WriteAllText(Path.Combine(songs, "far.sfz"), @"<region> sample=\\songsheet-test.invalid\share\a.wav");
         Assert.Contains("outside the songs folder", Call("check_song", new { text = "sample x: " + Path.Combine(songs, "far.sfz") + "\nx: C4" }));
-        Assert.InRange(clock.Elapsed.TotalSeconds, 0, .5);
+        SafePath.Looking.Value = null;
+        Assert.Contains(seen, path => path.EndsWith("far.sfz", StringComparison.Ordinal)); // so it does hear of paths
+        Assert.DoesNotContain(seen, path => path.Contains("songsheet-test", StringComparison.Ordinal));
     }
 }

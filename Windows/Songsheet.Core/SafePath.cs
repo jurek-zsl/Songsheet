@@ -37,8 +37,12 @@ public static class SafePath
         return here;
     }
 
+    /// <summary>For tests: hears of every path that is looked at on the disk.</summary>
+    internal static AsyncLocal<Action<string>?> Looking { get; } = new();
+
     private static string? Target(string path)
     {
+        Looking.Value?.Invoke(path);
         try { return (Directory.Exists(path) ? new DirectoryInfo(path) : (FileSystemInfo)new FileInfo(path)).LinkTarget; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
