@@ -13,11 +13,13 @@ public static class SafePath
     /// The real place of a file, also of one that is not there yet: links and junctions in the folders above it are followed too.
     /// Links that go round in a circle, and paths that cannot be, lead to the root, which is inside nothing.
     /// </summary>
-    public static string Real(string path)
+    public static string Real(string path) => TryReal(path) ?? Path.GetPathRoot(Path.GetFullPath("."))!;
+
+    private static string? TryReal(string path)
     {
         var links = 0;
-        try { return Follow(Path.GetFullPath(path), ref links); }
-        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return Path.GetPathRoot(Path.GetFullPath("."))!; }
+        try { return Follow(Path.GetFullPath(path), ref links) is var real && links <= MostLinks ? real : null; }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return null; }
     }
 
     private static string Follow(string path, ref int links)
@@ -44,11 +46,26 @@ public static class SafePath
     /// <summary>Whether this file is below a folder, after following links in both.</summary>
     public static bool IsInside(string path, string folder)
     {
-        string[] mine = Parts(Real(path)), theirs = Parts(Real(folder));
+        if (TryReal(folder) is not { } border || !MayBeInside(path, folder) || TryReal(path) is not { } real) return false;
+        string[] mine = Parts(real), theirs = Parts(border);
         if (mine.Length <= theirs.Length || !theirs.Index().All(p => Same.Equals(p.Item, mine[p.Index]))) return false;
         if (!OperatingSystem.IsWindows()) return true;
         // \\?\ and \\.\ switch off the checks of Windows; a colon names a hidden stream; device names are no files
         return !path.StartsWith(@"\\?\") && !path.StartsWith(@"\\.\") && !mine[theirs.Length..].Any(p => p.Contains(':') || IsDevice(p));
+    }
+
+    /// <summary>
+    /// Whether a path is on the same disk as a folder. It is told from the names alone. Windows signs in to another computer as soon as
+    /// a path there is looked at, so a path that a song or Claude gives must pass here before anything else.
+    /// </summary>
+    internal static bool MayBeInside(string path, string folder)
+    {
+        try
+        {
+            var root = Path.GetPathRoot(Path.GetFullPath(path));
+            return Same.Equals(root, Path.GetPathRoot(Path.GetFullPath(folder))) || Same.Equals(root, Path.GetPathRoot(Real(folder)));
+        }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { return false; }
     }
 
     private static string[] Parts(string path) =>
@@ -72,8 +89,10 @@ public static class SafePath
     }
 
     /// <summary>"~/Music" is in the user's own folder.</summary>
-    public static string Expand(string path) =>
-        path == "~" || path.StartsWith("~/") || path.StartsWith(@"~\")
-            ? Path.GetFullPath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), path[1..].TrimStart('/', '\\')))
-            : path;
+    public static string Expand(string path)
+    {
+        if (path != "~" && !path.StartsWith("~/") && !path.StartsWith(@"~\")) return path;
+        try { return Path.GetFullPath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), path[1..].TrimStart('/', '\\'))); }
+        catch (ArgumentException) { return path; } // no file can be called that
+    }
 }

@@ -105,4 +105,23 @@ public class ToolTests : Home
         Song("sample s: none.wav\ns: x", "b.song");
         Assert.Equal("The sound file for \"s\" could not be opened: there is no file at none.wav.\n", Run("check", "b.song").Errors);
     }
+
+    [Fact]
+    public void ASongThatHasOnlyBegunIsChecked()
+    {
+        var said = Run("check", Song("tempo 90>120"));
+        Assert.Equal((0, ""), (said.Code, said.Errors));
+        Assert.StartsWith("0 bars, 0.0 seconds", said.Text);
+    }
+
+    [Fact]
+    public void APathThatCannotBeIsNoCrash()
+    {
+        var said = Run("check", Song("sample s: ~/a\0b.wav\ns: x"));
+        Assert.DoesNotContain("   at ", said.Errors);
+        Assert.InRange(said.Code, 0, 1);
+    }
+
+    [Fact]
+    public void SecondsWithACommaAreNotFifteen() => Assert.Equal("\"1,5\" is not a number of seconds.", Run("play", Song("piano: C4"), "1,5").Errors.Trim());
 }

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -92,6 +93,7 @@ internal static partial class Sfz
         private readonly Dictionary<string, Sound> sounds = [];
         private readonly List<Zone> zones = [];
         private readonly List<float[]> recordings = [];
+        private readonly Stopwatch clock = new(); // of the text alone, without the sound files
         private long total;
 
         public SoundBank Bank(string text)
@@ -109,8 +111,10 @@ internal static partial class Sfz
                 }
                 own = [];
             }
+            clock.Start();
             foreach (Match hit in Piece().Matches(Plain(text)))
             {
+                if (clock.ElapsedMilliseconds > Patience) throw new SongError(TooLarge); // the regex only looks at the time of one match
                 if (hit.Groups[1].Success) { Close(); level = hit.Groups[1].Value; }
                 else own[hit.Groups[2].Value] = hit.Groups[3].Value.Trim();
             }
@@ -121,10 +125,13 @@ internal static partial class Sfz
         private Sound Open(string name)
         {
             if (sounds.TryGetValue(name, out var known)) return known;
-            var file = SafePath.Real(Path.Combine(folder, name));
-            if (!allowed(file)) throw new SongError($"{name} is outside the songs folder.");
+            var whole = Path.Combine(folder, name);
+            if (!allowed(whole)) throw new SongError($"{name} is outside the songs folder."); // first, because looking at a file on another computer signs in there
+            var file = SafePath.Real(whole);
             if (!File.Exists(file)) throw new SongError($"it needs {name}, and there is no such file.");
+            clock.Stop();
             var wave = files.Read(file);
+            clock.Start();
             var one = wave.Left.AsSpan().SequenceEqual(wave.Right);
             total += (long)wave.Left.Length * (one ? 1 : 2);
             if (total > SoundBank.Most) throw new SongError(SoundBank.TooLarge);
@@ -136,10 +143,12 @@ internal static partial class Sfz
 
         private void Region(Dictionary<string, string> own)
         {
-            Dictionary<string, string> set = [];
-            foreach (var level in new[] { levels.GetValueOrDefault("control"), levels.GetValueOrDefault("global"), levels.GetValueOrDefault("master"), levels.GetValueOrDefault("group"), own })
-                foreach (var (word, value) in level ?? []) set[word] = value;
-            string? Text(string key) => set.GetValueOrDefault(key);
+            Dictionary<string, string>?[] near = [own, levels.GetValueOrDefault("group"), levels.GetValueOrDefault("master"), levels.GetValueOrDefault("global"), levels.GetValueOrDefault("control")];
+            string? Text(string key)
+            {
+                foreach (var level in near) if (level?.GetValueOrDefault(key) is { } value) return value;
+                return null;
+            }
             double Number(string key, double usual) =>
                 double.TryParse(Text(key), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) && double.IsFinite(n) ? n : usual;
             double Within(string key, double usual, double low, double high) => Math.Clamp(Number(key, usual), low, high);

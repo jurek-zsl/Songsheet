@@ -65,6 +65,7 @@ public sealed class Player : IDisposable
     private long origin, end; // where the output's own clock began, and where the ready sound ends
     private int count;
     private double slowest;
+    private int mine; // the turn that is played
     private bool more; // notes of the coming bar to prepare
     private long retry;
 
@@ -75,6 +76,7 @@ public sealed class Player : IDisposable
 
     // these are read from anywhere, behind the lock
     private bool playing;
+    private int turn; // counts how often Play was asked for
     private readonly List<Bar> heard = [];
     private ISoundOutput? output;
     private bool lost;
@@ -99,16 +101,27 @@ public sealed class Player : IDisposable
 
     // from outside
 
+    /// <summary>After Dispose nothing is done any more: a click can still be on its way.</summary>
+    private bool Ask(Action job)
+    {
+        try { asked.Add(job); return true; }
+        catch (InvalidOperationException) { return false; }
+    }
+
     public void Play(Song song, int from = 0)
     {
+        int now;
         lock (gate)
         {
+            if (asked.IsAddingCompleted) return;
+            now = ++turn;
             playing = true;
             heard.Clear();
             numbers = default;
         }
-        asked.Add(() =>
+        Ask(() =>
         {
+            mine = now;
             Shut();
             script = new Script(["tables", "reader", "instruments", "sound", "session"], "Studio");
             live = (ScriptObject)script.Call(script.Root, "Live")!;
@@ -121,7 +134,7 @@ public sealed class Player : IDisposable
     }
 
     /// <summary>Takes a changed song. With a jump it goes to that place in the play line at the next bar.</summary>
-    public void Change(Song song, int? jump = null) => asked.Add(() => { if (live is not null) Give(song, jump); });
+    public void Change(Song song, int? jump = null) => Ask(() => { if (live is not null) Give(song, jump); });
 
     public void Stop()
     {
@@ -130,22 +143,21 @@ public sealed class Player : IDisposable
             playing = false;
             heard.Clear();
         }
-        asked.Add(Shut);
+        Ask(Shut);
     }
 
     /// <summary>Waits until everything asked for is done. For tests, and for quitting without a click.</summary>
     public void Finish()
     {
         using var done = new ManualResetEventSlim();
-        asked.Add(done.Set);
-        done.Wait();
+        if (Ask(done.Set)) done.Wait();
     }
 
     public void Dispose()
     {
         if (asked.IsAddingCompleted) return;
         Stop();
-        asked.CompleteAdding();
+        lock (gate) asked.CompleteAdding();
         if (Thread.CurrentThread != maker) maker.Join();
     }
 
@@ -210,6 +222,7 @@ public sealed class Player : IDisposable
                 Shut();
                 lock (gate)
                 {
+                    if (mine != turn) continue; // it was asked to play again meanwhile
                     playing = false;
                     heard.Clear();
                 }
@@ -235,6 +248,7 @@ public sealed class Player : IDisposable
             Reopen();
             return;
         }
+        Position(); // an output that goes away only knows what it said last
         Fill();
         if (Ahead <= .4) return;
         // the notes of the coming bar, one at a time, while there is nothing else to do

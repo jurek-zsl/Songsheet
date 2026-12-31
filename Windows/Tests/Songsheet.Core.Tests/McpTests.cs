@@ -189,4 +189,27 @@ public class McpTests : Home
         Assert.Equal("""{"action":"play","path":"a","place":1,"loop":true}""", new LinkRequest(LinkAction.Play) { Path = "a", Place = 1, Loop = true }.ToJson());
         Assert.Equal(new("a", null, "", 1, 2, false), LinkReply.FromJson("""{"playing":{"song":"a","part":"","bar":1,"bars":2,"looping":false}}""").Playing);
     }
+
+    [Fact]
+    public void ASongsFolderThatIsNoneOpensNothing()
+    {
+        File.WriteAllText(At("settings.json"), "{\"Songs\":\"\"}");
+        File.WriteAllText(At("out.song"), "piano: C4");
+        Assert.Contains("outside the songs folder", Refused("read_song", new { path = At("out.song") }));
+    }
+
+    [Theory]
+    [InlineData("read_song")]
+    [InlineData("import_midi")]
+    public void AnotherComputerIsNotAsked(string tool)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows has these paths.");
+        // a name that no computer can have: asking the network for it takes seconds
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Contains("outside the songs folder", Refused(tool, new { path = @"\\songsheet-test.invalid\share\a.song" }));
+        Assert.Contains("outside the songs folder", Call("check_song", new { text = @"sample x: \\songsheet-test.invalid\share\a.wav" + "\nx: x" }));
+        File.WriteAllText(Path.Combine(songs, "far.sfz"), @"<region> sample=\\songsheet-test.invalid\share\a.wav");
+        Assert.Contains("outside the songs folder", Call("check_song", new { text = "sample x: " + Path.Combine(songs, "far.sfz") + "\nx: C4" }));
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0, .5);
+    }
 }

@@ -16,6 +16,9 @@ public interface ISoundFiles
 public class PlainFiles : ISoundFiles
 {
     public const double Longest = 600;
+    // what a file says about itself is not to be believed: memory and time grow with these
+    private const int MostRate = 768000, MostSides = 32;
+    private const long MostFrames = 600L * 192000;
 
     public virtual void SaveM4a(string path, IEnumerable<(float[] Left, float[] Right)> bars) => throw new SongError("m4a files can only be made on Windows.");
 
@@ -45,19 +48,22 @@ public class PlainFiles : ISoundFiles
             using var file = Open(path);
             rate = file.WaveFormat.SampleRate;
             var sides = file.WaveFormat.Channels;
-            if (rate < 1 || sides < 1) throw new SongError("this kind of sound file cannot be used.");
+            if (rate is < 1 or > MostRate || sides is < 1 or > MostSides) throw new SongError("this kind of sound file cannot be used.");
             var sound = file.ToSampleProvider();
             var chunk = new float[32768 * sides];
             for (int got; (got = sound.Read(chunk)) > 0;)
             {
-                for (var i = 0; i + sides <= got; i += sides) { left.Add(chunk[i]); right.Add(chunk[sides > 1 ? i + 1 : i]); }
-                if (left.Count > Longest * rate) throw new SongError("sound files can be ten minutes long at most.");
+                for (var i = 0; i + sides <= got; i += sides) { left.Add(Sane(chunk[i])); right.Add(Sane(chunk[sides > 1 ? i + 1 : i])); }
+                if (left.Count > Math.Min(Longest * rate, MostFrames)) throw new SongError("sound files can be ten minutes long at most.");
             }
         }
         catch (Exception e) when (e is not (SongError or OutOfMemoryException)) { throw new SongError("this is not a sound file Windows can read.", e); }
         if (left.Count == 0) throw new SongError("this sound file is empty.");
         return new(Sixteen(Resample.To44100([.. left], rate)), Sixteen(Resample.To44100([.. right], rate)));
     }
+
+    /// <summary>One number that is none would spread through every filter, and silence the rest of the song.</summary>
+    private static float Sane(float number) => float.IsFinite(number) ? number : 0;
 
     private static float[] Sixteen(float[] side)
     {

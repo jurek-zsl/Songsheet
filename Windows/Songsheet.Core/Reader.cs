@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.ClearScript;
 
 namespace Songsheet.Core;
@@ -36,7 +37,7 @@ public readonly record struct BeatStep
 }
 
 /// <summary>Reads Noctave, and works out the text changes behind the mixer and the beat grid. Safe to use from any thread.</summary>
-public sealed class Reader
+public sealed partial class Reader
 {
     public static Reader Shared { get; } = new();
 
@@ -55,9 +56,23 @@ public sealed class Reader
     }
     private object? Ask(string method, params object?[] arguments) => With(s => s.Call(s.Root, method, arguments));
     private string Text(string method, params object?[] arguments) => Ask(method, arguments) as string ?? throw new SongError("The sound engine gave no answer.");
-    private T Json<T>(string method, params object?[] arguments) => JsonSerializer.Deserialize<T>(Text(method, arguments), json)!;
+    private T Json<T>(string method, params object?[] arguments)
+    {
+        var said = Text(method, arguments);
+        // half an emoji is no text for .NET; the engine writes it as \ud83c, and whole ones as they are
+        if (said.Contains(@"\ud", StringComparison.Ordinal)) said = HalfSign().Replace(said, @"\ufffd");
+        try { return JsonSerializer.Deserialize<T>(said, json)!; }
+        catch (JsonException e) { throw new SongError("The sound engine gave an answer that cannot be read.", e); }
+    }
 
-    public Report Read(string text) => Json<Report>("report", text);
+    [GeneratedRegex(@"(?<=(?<!\\)(?:\\\\)*)\\ud[89a-f][0-9a-f]{2}")] private static partial Regex HalfSign();
+
+    public Report Read(string text)
+    {
+        var report = Json<Report>("report", text);
+        // a part without a bar has no tempo of its own yet
+        return report.Sections.All(s => s.Tempo > 0) ? report : report with { Sections = [.. report.Sections.Select(s => s.Tempo > 0 ? s : s with { Tempo = report.Tempo })] };
+    }
 
     /// <summary>Whether a text is a Scala file with a scale in it.</summary>
     public bool IsScala(string text) => Ask("isScala", text) is true;

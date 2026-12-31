@@ -235,8 +235,9 @@ public sealed class McpTools(ISoundFiles files, IAppLink app)
 
     private string ImportMidi(Given given)
     {
-        var file = SafePath.Real(Path.Combine(Places.Songs, SafePath.Expand(given.Need("path"))));
-        if (!SafePath.IsInside(file, Places.Songs))
+        var whole = Path.Combine(Places.Songs, SafePath.Expand(given.Need("path")));
+        var file = SafePath.MayBeInside(whole, Places.Songs) ? SafePath.Real(whole) : whole;
+        if (!SafePath.IsInside(whole, Places.Songs))
             throw new SongError($"{Path.GetFileName(file)} is outside the songs folder ({Places.Songs}). Ask the user to put it there, or to open it with File, Import MIDI File in the app.");
         byte[] data;
         try { data = File.ReadAllBytes(file); }
@@ -261,7 +262,7 @@ public sealed class McpTools(ISoundFiles files, IAppLink app)
         var whole = Path.Combine(Places.Songs, SafePath.Expand(path));
         if (!Path.GetExtension(whole).Equals(".song", StringComparison.OrdinalIgnoreCase)) whole += ".song";
         // the path as it was given is looked at too, because Windows leaves parts of odd ones out
-        var file = SafePath.Real(whole);
+        var file = SafePath.MayBeInside(whole, Places.Songs) ? SafePath.Real(whole) : whole;
         if (!SafePath.IsInside(whole, Places.Songs) && !IsOpen(file))
             throw new SongError($"{path} is outside the songs folder ({Places.Songs}). Only songs in there can be reached, or songs the user has open in the Songsheet app.");
         return File.Exists(file) ? file : throw new SongError($"There is no song at {file}. Call list_songs.");
@@ -286,8 +287,7 @@ public sealed class McpTools(ISoundFiles files, IAppLink app)
         Directory.CreateDirectory(Places.Songs);
         var path = Path.Combine(Places.Songs, plain + ".song");
         if (Path.Exists(path)) throw new SongError($"There is a song called {Path.GetFileName(path)} already. Choose another name, or use edit_song.");
-        using var file = new FileStream(path, FileMode.CreateNew);
-        file.Write(Encoding.UTF8.GetBytes(SongFile.Plain(text)));
+        SongFile.Create(path, text);
         return path;
     }
 

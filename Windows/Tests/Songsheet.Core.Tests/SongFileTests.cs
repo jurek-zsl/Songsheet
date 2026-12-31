@@ -61,4 +61,15 @@ public class SongFileTests : Home
         File.WriteAllText(At("settings.json"), "broken");
         Assert.Equal(At("Songs"), Places.Songs);
     }
+
+    [Fact]
+    public void ANewFileIsWholeOrNotThere()
+    {
+        SongFile.Create(Song, "a\nż\n");
+        Assert.Equal("a\nż\n"u8.ToArray(), File.ReadAllBytes(Song));
+        Assert.ThrowsAny<IOException>(() => SongFile.Create(Song, "other")); // it never replaces one
+        Assert.Equal("a\nż\n"u8.ToArray(), File.ReadAllBytes(Song));
+        Assert.ThrowsAny<Exception>(() => SongFile.Create(At("b.song"), new string('a', 100_000) + "\ud83c")); // it stops in the middle
+        Assert.Equal([Song], Directory.GetFileSystemEntries(Folder));
+    }
 }

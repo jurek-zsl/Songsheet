@@ -132,4 +132,26 @@ public class ReaderTests
     [Fact]
     public void ManyThreadsCanRead() =>
         Parallel.For(0, 40, i => Assert.Equal(i % 5 + 1, Reader.Shared.Read("piano: " + string.Join(" ", Enumerable.Repeat("C4", i % 5 + 1))).Events));
+
+    [Theory]
+    [InlineData("tempo 90>120")]
+    [InlineData("tempo 90>120\n[a]\n[b]\npiano: C4")]
+    public void ASongThatHasOnlyBegunIsRead(string text)
+    {
+        var report = Reader.Shared.Read(text);
+        Assert.All(report.Sections, s => Assert.True(double.IsFinite(s.Seconds) && s.Tempo is >= 90 and <= 120, $"{s.Seconds} seconds at {s.Tempo}"));
+        Assert.True(double.IsFinite(report.Seconds));
+        Assert.Equal(0, report.Sections[0].Seconds);
+    }
+
+    [Fact]
+    public void HalfAnEmojiIsAProblemAndNoCrash()
+    {
+        var problem = Assert.Single(Reader.Shared.Read("piano: C4 \ud83c").Problems);
+        Assert.Equal(new TextRange(10, 1), problem.Range);
+        Assert.Contains("\ufffd", problem.Text);
+    }
+
+    [Fact]
+    public void ABackslashBeforeAUIsLeftAlone() => Assert.Contains(@"\ud83c", Assert.Single(Reader.Shared.Read(@"piano: C4 \ud83c").Problems).Text);
 }

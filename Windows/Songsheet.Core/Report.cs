@@ -52,8 +52,9 @@ public sealed record Report
     {
         public required string Name { get; init; }
         public required int Bars { get; init; }
-        public required double Seconds { get; init; }
-        public required double Tempo { get; init; }
+        /// <summary>The engine says nothing here for a part without a bar in it.</summary>
+        [JsonConverter(typeof(NothingIsZero))] public required double Seconds { get; init; }
+        [JsonConverter(typeof(NothingIsZero))] public required double Tempo { get; init; }
         public required double Beats { get; init; }
         public required int Start { get; init; }
         public required IReadOnlyList<int> Tracks { get; init; }
@@ -99,6 +100,13 @@ public sealed record Report
             if (string.Equals(Sections[Order[i]].Name, wanted, StringComparison.OrdinalIgnoreCase)) return i;
         return int.TryParse(wanted, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var n) && n >= 1 && n <= Order.Count ? n - 1 : null;
     }
+}
+
+internal sealed class NothingIsZero : JsonConverter<double>
+{
+    public override bool HandleNull => true;
+    public override double Read(ref Utf8JsonReader reader, Type type, JsonSerializerOptions options) => reader.TokenType == JsonTokenType.Null ? 0 : reader.GetDouble();
+    public override void Write(Utf8JsonWriter writer, double value, JsonSerializerOptions options) => writer.WriteNumberValue(value);
 }
 
 public enum Ink { Word, Drum, Note, Chord, Section, Rest, Comment }

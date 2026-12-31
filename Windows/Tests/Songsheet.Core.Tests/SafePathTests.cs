@@ -96,4 +96,37 @@ public class SafePathTests : Home
         Assert.Equal(Path.Combine(home, "Music", "a.wav"), SafePath.Expand("~/Music/a.wav"));
         Assert.Equal("a~b", SafePath.Expand("a~b"));
     }
+
+    [Fact]
+    public void AFolderThatIsNoneHasNothingInside()
+    {
+        File.WriteAllText(At("mine.txt"), "mine");
+        Assert.False(SafePath.IsInside(At("mine.txt"), ""));
+        Link(At("one"), At("two"), folder: true);
+        Link(At("two"), At("one"), folder: true);
+        Assert.False(SafePath.IsInside(At("mine.txt"), At("one")));
+        // but a whole disk can be the songs folder
+        Assert.True(SafePath.IsInside(At("mine.txt"), Path.GetPathRoot(Folder)!));
+    }
+
+    [Fact]
+    public void AnImpossiblePathInTheOwnFolderIsNoCrash()
+    {
+        Assert.Equal("~/a\0b.wav", SafePath.Expand("~/a\0b.wav"));
+        Assert.False(SafePath.IsInside(SafePath.Expand("~/a\0b.wav"), Folder));
+    }
+
+    [Theory]
+    [InlineData(@"\\server\share\a.wav")]
+    [InlineData("//server/share/a.wav")]
+    [InlineData(@"\\?\UNC\server\share\a.wav")]
+    [InlineData(@"\\.\pipe\a.wav")]
+    [InlineData(@"Q:\a.wav")]
+    public void AnotherComputerOrDiskIsKnownWithoutLooking(string path)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows has these paths.");
+        Assert.False(SafePath.MayBeInside(path, songs));
+        Assert.True(SafePath.MayBeInside(Path.Combine(songs, "a.wav"), songs));
+        Assert.True(SafePath.MayBeInside(@"\\server\share\Songs\a.wav", @"\\server\share\Songs"));
+    }
 }

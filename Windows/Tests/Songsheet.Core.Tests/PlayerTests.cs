@@ -7,14 +7,17 @@ namespace Songsheet.Core.Tests;
 public sealed class FakeOutput(bool works = true) : ISoundOutput
 {
     private FillSound? fill;
-    private long given, heard;
+    private long given, heard, said;
+    private volatile bool gone;
 
     public List<float> Got { get; } = [];
     public List<float> Volumes { get; } = [];
     public bool Closed { get; private set; }
     /// <summary>How much the sound system has asked for and not played yet.</summary>
     public int Late { get; init; }
-    public long Heard => Interlocked.Read(ref heard);
+    /// <summary>An output that is gone does not know how far it came, only what it said last.</summary>
+    public bool Forgets { get; init; }
+    public long Heard => Forgets && gone ? said : said = Interlocked.Read(ref heard);
     public float Volume { set => Volumes.Add(value); }
     public event Action? Lost;
 
@@ -25,7 +28,11 @@ public sealed class FakeOutput(bool works = true) : ISoundOutput
     }
     public void Close() => Closed = true;
     public void Dispose() => Close();
-    public void Lose() => Lost?.Invoke();
+    public void Lose()
+    {
+        gone = true;
+        Lost?.Invoke();
+    }
 
     public void Move(int frames)
     {
@@ -283,5 +290,53 @@ public sealed class PlayerTests : IDisposable
         var before = GC.GetAllocatedBytesForCurrentThread();
         for (var i = 0; i < 10; i++) player.Fill(some);
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
+    [Fact]
+    public void MusicDoesNotGoBackWhenNobodyAskedForTheTime()
+    {
+        const string slow = "tempo 60\npiano: C4 E4 G4 C5 | D4 F4 A4 D5";
+        next.Enqueue(new() { Forgets = true });
+        var bars = Bars((slow, -1, 0, 4));
+        Start(new(slow));
+        var first = Output;
+        MoveTo(3 * 44100, bars, first); // in the middle of the first bar
+        Thread.Sleep(200);
+        first.Lose();
+        Until(() => player.Numbers.Restarts == 1, "the new output");
+        Output.Move(10000);
+        Same(Joined(bars).AsSpan(2 * 3 * 44100, 20000), [.. Output.Got]);
+    }
+
+    [Fact]
+    public void AnOldFailureDoesNotEndTheNewSong()
+    {
+        using var hold = new ManualResetEventSlim();
+        var works = new Queue<bool>([false, true]);
+        FakeOutput? last = null;
+        using var two = new Player(() => { hold.Wait(); return last = new(works.Dequeue()); }, silent: false);
+        two.Failed += why => failed = why;
+        two.Play(new(Text));
+        two.Play(new(Text));
+        hold.Set();
+        two.Finish();
+        last!.Move(1000);
+        Assert.True(two.IsPlaying);
+        Assert.NotNull(two.Now());
+        Assert.False(last.Closed);
+        Assert.Null(failed);
+    }
+
+    [Fact]
+    public void AfterTheEndNothingHappens()
+    {
+        player.Dispose();
+        player.Play(new(Text));
+        player.Change(new(Text));
+        player.Stop();
+        player.Finish();
+        player.Dispose();
+        Assert.False(player.IsPlaying);
+        Assert.Empty(outputs);
     }
 }

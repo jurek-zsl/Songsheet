@@ -134,15 +134,15 @@ public class ExporterTests : Home
     }
 
     [Fact]
-    public void AnOldFolderWithALinkInItIsReplaced()
+    public void AFolderWithALinkInItIsNotReplaced()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows has these links.");
         Directory.CreateDirectory(At("Tracks"));
         Directory.CreateDirectory(At("Mine"));
         File.WriteAllText(At("Mine", "keep.txt"), "mine");
         Junction(At("Tracks", "junction"), At("Mine"));
-        Assert.Equal(At("Tracks"), exporter.Save(Tiny, new(), ExportKind.Tracks, At("Tracks"), replacing: true));
-        Assert.Equal(4, Directory.GetFileSystemEntries(At("Tracks")).Length);
+        Assert.Equal(At("Tracks 2"), exporter.Save(Tiny, new(), ExportKind.Tracks, At("Tracks"), replacing: true));
+        Assert.Equal(4, Directory.GetFileSystemEntries(At("Tracks 2")).Length);
         Assert.Equal("mine", File.ReadAllText(At("Mine", "keep.txt")));
         foreach (var left in Directory.GetDirectories(Folder, "junction", SearchOption.AllDirectories)) Directory.Delete(left);
     }
@@ -159,5 +159,25 @@ public class ExporterTests : Home
         Assert.Equal(2, XDocument.Parse(File.ReadAllText(At("a.musicxml"))).Root!.Elements("part").Count());
         Assert.Equal("This is not a MIDI file that can be read.", Assert.Throws<SongError>(() => Exchange.Song([1, 2, 3], "a")).Message);
         Assert.Equal("This MIDI file is too large.", Assert.Throws<SongError>(() => Exchange.Song(new byte[20_000_000], "a")).Message);
+    }
+
+    [Theory]
+    [InlineData("thesis.docx")]
+    [InlineData("Holiday/photo.jpg")]
+    public void AFolderWithOtherThingsInItIsNeverReplaced(string other)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(At("Music", other))!);
+        File.WriteAllText(At("Music", other), "mine");
+        Assert.Equal(At("Music 2"), exporter.Save(Tiny, new(), ExportKind.Tracks, At("Music"), replacing: true));
+        Assert.Equal("mine", File.ReadAllText(At("Music", other)));
+        Assert.Equal(["Music", "Music 2"], There);
+    }
+
+    [Fact]
+    public void AnEmptyFolderIsUsed()
+    {
+        Directory.CreateDirectory(At("Tracks"));
+        Assert.Equal(At("Tracks"), exporter.Save(Tiny, new(), ExportKind.Tracks, At("Tracks"), replacing: true));
+        Assert.Equal(["Tracks"], There);
     }
 }

@@ -182,4 +182,47 @@ public class SoundBankTests : Home
         Assert.Equal(440, Sounds.Hertz(left, 440), 0.5);
         Assert.True(left[44100..52920].Max() > 0.02, "it goes on past its recording");
     }
+
+    [Fact]
+    public void WhetherAFileIsAllowedIsAskedBeforeItIsLookedAt()
+    {
+        File.WriteAllText(At("a.sfz"), @"<region> sample=\\server\share\a.wav");
+        string? asked = null;
+        Assert.Throws<SongError>(() => Read(At("a.sfz"), allowed: path => { asked = path; return false; }));
+        Assert.Equal("//server/share/a.wav", asked);
+    }
+
+    [Fact]
+    public void ManyWordsAndManyRegionsAreNoWork()
+    {
+        var text = new StringBuilder("<global>\n");
+        for (var i = 0; i < 20000; i++) text.Append(System.Globalization.CultureInfo.InvariantCulture, $"a{i}=1\n");
+        for (var i = 0; i < 20000; i++) text.Append("<region>\n");
+        File.WriteAllText(At("a.sfz"), text.ToString());
+        var clock = Stopwatch.StartNew();
+        Assert.Throws<SongError>(() => Read(At("a.sfz")));
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0, 3);
+    }
+
+    [Fact]
+    public void ManySlowLinesAreGivenUpTogether()
+    {
+        File.WriteAllText(At("a.sfz"), string.Concat(Enumerable.Repeat("a=b" + new string(' ', 12000) + ".\n", 300)));
+        var clock = Stopwatch.StartNew();
+        Assert.Throws<SongError>(() => Read(At("a.sfz")));
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0, 9);
+    }
+
+    [Fact]
+    public void ASoundFontOfNothingIsRefusedAtOnce()
+    {
+        using (var file = File.Create(At("a.sf2")))
+        {
+            file.Write("RIFF\0\0\0\0sfbk"u8);
+            file.SetLength(40_000_000);
+        }
+        var clock = Stopwatch.StartNew();
+        Assert.Equal("this SoundFont is damaged.", Assert.Throws<SongError>(() => Read(At("a.sf2"))).Message);
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0, .5);
+    }
 }

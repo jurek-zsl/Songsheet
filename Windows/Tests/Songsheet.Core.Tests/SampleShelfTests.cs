@@ -120,4 +120,33 @@ public class SampleShelfTests : Home
         Assert.Throws<SongError>(() => new PlainFiles().Read(At(name)));
         File.Open(At(name), FileMode.Open, FileAccess.ReadWrite, FileShare.None).Dispose(); // nobody holds it any more
     }
+
+    /// <summary>A wav file with any head, also a wrong one.</summary>
+    private string Wav(int rate, short sides, short bits, short kind, byte[] data)
+    {
+        using var file = new BinaryWriter(File.Create(At("odd.wav")));
+        file.Write("RIFF"u8); file.Write(36 + data.Length); file.Write("WAVEfmt "u8); file.Write(16); file.Write(kind); file.Write(sides); file.Write(rate);
+        file.Write(rate * 4); file.Write((short)(sides * bits / 8)); file.Write(bits); file.Write("data"u8); file.Write(data.Length); file.Write(data);
+        return At("odd.wav");
+    }
+
+    [Theory]
+    [InlineData(100_000_000, 1)]
+    [InlineData(44100, 16000)]
+    public void AHeadThatPromisesTooMuchIsRefused(int rate, short sides) =>
+        Assert.Equal("this kind of sound file cannot be used.", Assert.Throws<SongError>(() => new PlainFiles().Read(Wav(rate, sides, 16, 1, new byte[2 * sides]))).Message);
+
+    [Theory]
+    [InlineData(44100)]
+    [InlineData(48000)]
+    public void OneBrokenNumberDoesNotSilenceTheSong(int rate)
+    {
+        var sound = Sounds.Tone(440, rate, 0.3);
+        (sound[2000], sound[2100], sound[2200]) = (float.NaN, float.PositiveInfinity, float.NegativeInfinity);
+        var path = Wav(rate, 1, 32, 3, [.. sound.SelectMany(BitConverter.GetBytes)]);
+        Assert.All(new PlainFiles().Read(path).Left, v => Assert.True(float.IsFinite(v)));
+        const string song = "tempo 240\nsample s: odd.wav\ns: x . . . | . . . .\npiano: C4 E4 G4 C5 | C4 E4 G4 C5";
+        using var render = new Render(song, shelf.Open(Read(song), Folder).Materials);
+        for (var i = 0; i < 2; i++) Assert.InRange(render.Next()!.Left.Max(), 0.01f, 1f);
+    }
 }

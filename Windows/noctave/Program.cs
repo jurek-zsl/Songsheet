@@ -33,7 +33,7 @@ catch (Exception e) when (e is SongError or IOException or UnauthorizedAccessExc
 ISoundOutput Speakers() => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763) ? new WasapiOutput() : throw new SongError("Songs can only be played on Windows.");
 
 double? SecondsAt(int n) =>
-    args.Length <= n ? null : double.TryParse(args[n], out var seconds) && seconds is > 0 and <= 86400 ? seconds : throw new SongError($"\"{args[n]}\" is not a number of seconds.");
+    args.Length <= n ? null : double.TryParse(args[n], NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds) && seconds is > 0 and <= 86400 ? seconds : throw new SongError($"\"{args[n]}\" is not a number of seconds.");
 
 string FileAt(int n) => args.Length > n ? Path.GetFullPath(args[n]) : throw new SongError(usage);
 
@@ -128,7 +128,7 @@ int Run()
             var (text, said) = Exchange.Song(data, Path.GetFileNameWithoutExtension(source));
             foreach (var line in said) errors.WriteLine(line);
             if (Path.Exists(target)) throw new SongError($"{target} is there already.");
-            using (var file = new FileStream(target, FileMode.CreateNew)) file.Write(utf8.GetBytes(text));
+            SongFile.Create(target, text);
             output.WriteLine(target);
             return 0;
         }

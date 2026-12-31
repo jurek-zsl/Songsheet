@@ -67,10 +67,13 @@ internal sealed class SoundFont : IDisposable
             if ((got = RandomAccess.Read(file, bytes[done..], from + done)) == 0) throw new SongError("this SoundFont is damaged.");
     }
 
+    private int pieces;
+
     private void Look(long at, long to, int deep)
     {
         while (at + 8 <= to)
         {
+            if (++pieces > 1000) throw new SongError("this SoundFont is damaged."); // a real one has about thirty
             var head = Load(at, 8);
             var name = head.Word(0, 4);
             long size = head.U32(4), body = at + 8, end = Math.Min(to, body + size);

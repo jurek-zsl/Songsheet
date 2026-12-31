@@ -26,16 +26,21 @@ public sealed record SongFile(string Text, bool Crlf)
     internal static string Plain(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
 
     /// <summary>The file is made beside the old one and then takes its place, so it is never half written.</summary>
-    public static void Write(string path, string text, bool crlf)
+    public static void Write(string path, string text, bool crlf) => Make(path, text, crlf, made => FileWork.Replace(made, path));
+
+    private static void Make(string path, string text, bool crlf, Action<string> move)
     {
         var made = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, $".{Guid.NewGuid():N}.tmp");
         try
         {
             File.WriteAllText(made, crlf ? Plain(text).Replace("\n", "\r\n") : Plain(text), strict);
-            FileWork.Replace(made, path);
+            move(made);
         }
         finally { File.Delete(made); }
     }
+
+    /// <summary>A new file. An IOException if there is one already.</summary>
+    public static void Create(string path, string text) => Make(path, text, crlf: false, made => File.Move(made, path));
 
     /// <summary>Windows has no version history of its own, so what was there is copied into Songsheet's folder.</summary>
     public static void KeepVersion(string path)

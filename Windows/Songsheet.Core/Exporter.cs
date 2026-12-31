@@ -11,7 +11,7 @@ public sealed class Exporter(ISoundFiles files)
 {
     /// <summary>
     /// Makes the files beside the target and moves them there when they are complete, so a half-made file is never left behind.
-    /// The target is a file, or a folder for tracks. Without <paramref name="replacing"/> a free name is chosen. Gives where it was saved.
+    /// The target is a file, or a folder for tracks. Without <paramref name="replacing"/>, and beside a folder that holds other things than tracks, a free name is chosen. Gives where it was saved.
     /// </summary>
     public string Save(string text, Materials materials, ExportKind kind, string target, bool replacing = false, int? place = null,
         Action<double>? progress = null, CancellationToken cancel = default)
@@ -137,6 +137,10 @@ public sealed class Exporter(ISoundFiles files)
         return $"{(part.Length == 0 ? "song" : part)} - {sound}{(bits[2] == "1" ? "" : " " + bits[2])}";
     }
 
+    /// <summary>A folder with anything else in it is not ours to replace: somebody may have chosen their whole Music folder.</summary>
+    private static bool HoldsOnlyTracks(string folder) => Directory.EnumerateFileSystemEntries(folder).All(e =>
+        !Directory.Exists(e) && (Path.GetExtension(e).Equals(".wav", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(e).ToLowerInvariant() is "desktop.ini" or "thumbs.db" or ".ds_store"));
+
     private static string Move(string made, string target, bool replacing, string room)
     {
         var tracks = Directory.Exists(made);
@@ -145,7 +149,7 @@ public sealed class Exporter(ISoundFiles files)
             FileWork.Replace(made, target);
             return target;
         }
-        if (replacing && Directory.Exists(target))
+        if (replacing && Directory.Exists(target) && HoldsOnlyTracks(target))
         {
             // beside the room and not in it, because the room is always deleted
             var old = room + "-old";

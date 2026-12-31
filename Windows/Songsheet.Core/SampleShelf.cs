@@ -38,7 +38,9 @@ public sealed class SampleShelf(ISoundFiles files)
     {
         var expanded = SafePath.Expand(path);
         if (!Path.IsPathFullyQualified(expanded) && beside is null) throw new SongError("save the song first, or write the whole path, such as ~/Music/loop.wav.");
-        var real = SafePath.Real(Path.IsPathFullyQualified(expanded) ? expanded : Path.Combine(beside!, expanded));
+        var whole = Path.IsPathFullyQualified(expanded) ? expanded : Path.Combine(beside!, expanded);
+        if (inside is not null && !inside.Any(folder => SafePath.MayBeInside(whole, folder))) throw new SongError($"{path} is outside the songs folder.");
+        var real = SafePath.Real(whole);
         if (!Allowed(real, inside)) throw new SongError($"{path} is outside the songs folder.");
         return real;
     }
